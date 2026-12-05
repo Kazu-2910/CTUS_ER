@@ -23,6 +23,65 @@
             }
         })();
     </script>
+    <script>
+    function openCtdtView(btn) {
+        // 1. Đánh dấu active cho nút CTĐT trên sidebar
+        const sidebar = btn.parentElement;
+        sidebar.querySelectorAll('button, a, .nav-item, .sidebar-item').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+
+        // 2. Ẩn các tab nội dung khác bên phải sidebar và hiện khung CTĐT
+        const ctdtView = document.getElementById('ctdt-view');
+        const mainContainer = ctdtView.parentElement;
+        Array.from(mainContainer.children).forEach(child => {
+            if (child.id !== 'ctdt-view' && child.tagName !== 'CANVAS') {
+                if (!child.dataset.hasSavedDisplay) {
+                    child.dataset.prevDisplay = child.style.display || '';
+                    child.dataset.hasSavedDisplay = '1';
+                }
+                child.style.display = 'none';
+            }
+        });
+        ctdtView.style.display = 'block';
+
+        // 3. Đồng bộ danh sách học kỳ & giao diện Sáng/Tối sang ctdt.html
+        const frame = document.getElementById('ctdtFrame');
+        if (frame && frame.contentWindow && typeof frame.contentWindow.syncFromParent === 'function') {
+            frame.contentWindow.syncFromParent();
+        }
+    }
+
+    // Tự động ẩn khung CTĐT khi bấm chuyển sang bất kỳ mục nào khác trên sidebar
+    document.addEventListener('click', function (e) {
+        const navCtdt = document.getElementById('nav-ctdt');
+        const ctdtView = document.getElementById('ctdt-view');
+        if (!navCtdt || !ctdtView) return;
+
+        const clickedItem = e.target.closest('button, a, .nav-item, .sidebar-item');
+        if (clickedItem && navCtdt.parentElement.contains(clickedItem) && clickedItem !== navCtdt) {
+            navCtdt.classList.remove('active');
+            if (ctdtView.style.display !== 'none') {
+                ctdtView.style.display = 'none';
+                Array.from(ctdtView.parentElement.children).forEach(child => {
+                    if (child.id !== 'ctdt-view' && child.tagName !== 'CANVAS') {
+                        child.style.display = child.dataset.prevDisplay || '';
+                        delete child.dataset.hasSavedDisplay;
+                    }
+                });
+            }
+        }
+    });
+</script>
+<script>
+window.addEventListener("message", function (event) {
+    if (event.data && event.data.type === "CTDT_RESIZE" && event.data.height) {
+        const frame = document.getElementById("ctdtFrame");
+        if (frame) {
+            frame.style.height = event.data.height + "px";
+        }
+    }
+});
+</script>
     <style>
         :root {
             --primary: #4351b5; 
@@ -2973,18 +3032,12 @@
                         </span>
                         <span class="menu-label">SINH VIÊN 5 TỐT</span>
                     </div>
-                    <div class="menu-item" id="nav-desktop-relax" onclick="window.location.href='thugian.html'" title="Thư giãn">
-                    <span class="menu-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="6" y1="11" x2="10" y2="11"></line>
-                            <line x1="8" y1="9" x2="8" y2="13"></line>
-                            <line x1="15" y1="12" x2="15.01" y2="12"></line>
-                            <line x1="18" y1="10" x2="18.01" y2="10"></line>
-                            <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path>
-                        </svg>
-                    </span>
-                    <span class="menu-label">THƯ GIÃN</span>
-                </div>
+                    <div class="menu-item" id="nav-desktop-ctdt" onclick="switchTab('ctdt')" title="Chương trình đào tạo [CTĐT]">
+                        <span class="menu-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                        </span>
+                        <span class="menu-label">CTĐT</span>
+                    </div>
                 </div>
 
                 <div class="sidebar-profile">
@@ -3025,8 +3078,8 @@
                 <div class="menu-item" id="nav-mobile-sv5t" onclick="switchTab('sv5t')">
                     <span class="m-icon">🏅</span><span class="m-label">SV 5 TỐT</span>
                 </div>
-                <div class="menu-item" id="nav-mobile-relax" onclick="window.location.href='thugian.html'">
-                    <span class="m-icon">🎮</span><span class="m-label">THƯ GIÃN</span>
+                <div class="menu-item" id="nav-mobile-ctdt" onclick="switchTab('ctdt')">
+                    <span class="m-icon">🎓</span><span class="m-label">CTĐT</span>
                 </div>
                 <div class="menu-item" id="nav-mobile-profile" onclick="switchTab('profile', event)">
                     <span class="m-icon">👤</span><span class="m-label">HỒ SƠ</span>
@@ -3883,6 +3936,10 @@
                             <a class="sv5t-unit-btn" href="VCTN.pdf" onclick="return openSv5tUnitLink(this, event)">Viện Công nghệ sinh học và Thực phẩm</a>
                         </div>
                     </div>
+                </div>
+
+                <div id="tab-ctdt" class="tab-content" style="display: none; padding: 0; height: auto; min-height: 75vh; overflow: visible;">
+                    <iframe id="ctdtFrame" src="ctdt.html" scrolling="no" style="width:100%; height:950px; border:none; overflow:hidden; display:block;"></iframe>
                 </div>
 
                 <!-- TAB 6: THÔNG TIN SINH VIÊN -->
@@ -4784,21 +4841,31 @@
             document.getElementById('tab-proposal').style.display = 'none';
             document.getElementById('tab-core').style.display = 'none'; 
             if (document.getElementById('tab-sv5t')) document.getElementById('tab-sv5t').style.display = 'none';
+            if (document.getElementById('tab-ctdt')) document.getElementById('tab-ctdt').style.display = 'none';
             if (document.getElementById('tab-profile')) document.getElementById('tab-profile').style.display = 'none';
             
             document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
             
             const headerBtn = document.getElementById('main-add-btn');
             const semesterBox = document.querySelector('.semester-selector');
+            const tabOverview = document.getElementById('tab-overview');
+            const mainHeader = (headerBtn && tabOverview)
+                ? Array.from(tabOverview.parentElement.children).find(el => el.contains(headerBtn))
+                : null;
+
+            // Ẩn thanh header chung khi vào tab CTĐT (vì CTĐT đã có thanh header & bộ lọc toàn khóa riêng)
+            if (mainHeader) {
+                mainHeader.style.display = (tabId === 'ctdt') ? 'none' : '';
+            }
 
             // 1. Nút "+ Thêm hoạt động": Chỉ hiện ở Tổng quan và Nòng cốt
             if (headerBtn) {
                 headerBtn.style.display = (tabId === 'overview' || tabId === 'core') ? 'inline-flex' : 'none';
             }
 
-            // 2. Khung chọn "Học kỳ": Hiện ở mọi tab TRỪ tab Đề xuất
+            // 2. Khung chọn "Học kỳ": Hiện ở mọi tab TRỪ tab Đề xuất và CTĐT
             if (semesterBox) {
-                semesterBox.style.display = (tabId === 'proposal') ? 'none' : 'flex';
+                semesterBox.style.display = (tabId === 'proposal' || tabId === 'ctdt') ? 'none' : 'flex';
             }
 
             if (tabId === 'overview') {
@@ -4841,6 +4908,36 @@
                 document.getElementById('nav-desktop-sv5t').classList.add('active');
                 document.getElementById('nav-mobile-sv5t').classList.add('active');
                 renderSv5tTab();
+// --- CHÈN ĐOẠN MỤC 2 VÀO NGAY ĐÂY ---
+            } else if (tabId === 'ctdt') {
+                const ctdtTab = document.getElementById('tab-ctdt');
+                if (ctdtTab) {
+                    ctdtTab.style.display = 'block';
+                    triggerTabEntrance('tab-ctdt');
+                }
+                const navDeskCtdt = document.getElementById('nav-desktop-ctdt');
+                const navMobCtdt = document.getElementById('nav-mobile-ctdt');
+                if (navDeskCtdt) navDeskCtdt.classList.add('active');
+                if (navMobCtdt) navMobCtdt.classList.add('active');
+
+                const frame = document.getElementById('ctdtFrame');
+                const semSelect = document.querySelector('.semester-selector select');
+                if (frame && frame.contentWindow) {
+                    // Gửi qua postMessage trước (chạy được trên cả file:// lẫn web)
+                    frame.contentWindow.postMessage({
+                        type: 'SYNC_SEMESTERS',
+                        semesterData: typeof semesterData !== 'undefined' ? semesterData : null,
+                        currentSemester: semSelect ? semSelect.value : '',
+                        isDark: document.body.classList.contains('dark-mode')
+                    }, '*');
+
+                    // Bọc try-catch để không bị văng lỗi đỏ khi mở file trực tiếp trên máy
+                    try {
+                        if (typeof frame.contentWindow.syncFromParent === 'function') {
+                            frame.contentWindow.syncFromParent();
+                        }
+                    } catch (err) {}
+                }
             } else if (tabId === 'profile') {
                 const profTab = document.getElementById('tab-profile');
                 profTab.style.display = 'block';
@@ -4861,6 +4958,58 @@
                 }
             }
         }
+        function isMainAppDark() {
+            return document.body.classList.contains('dark-mode') ||
+                   document.body.classList.contains('dark') ||
+                   document.documentElement.classList.contains('dark-mode') ||
+                   document.documentElement.classList.contains('dark') ||
+                   document.body.getAttribute('data-theme') === 'dark' ||
+                   document.documentElement.getAttribute('data-theme') === 'dark';
+        }
+
+        function sendSyncToCtdt() {
+            const frame = document.getElementById('ctdtFrame');
+            const semSelect = document.querySelector('.semester-selector select');
+            if (!frame || !frame.contentWindow) return;
+
+            frame.contentWindow.postMessage({
+                type: 'SYNC_SEMESTERS',
+                semesterData: typeof semesterData !== 'undefined' ? semesterData : null,
+                currentSemester: semSelect ? semSelect.value : '',
+                isDark: isMainAppDark()
+            }, '*');
+
+            try {
+                if (typeof frame.contentWindow.syncFromParent === 'function') {
+                    frame.contentWindow.syncFromParent();
+                }
+            } catch (e) {}
+        }
+
+        // 1. Tự động báo sang CTĐT ngay khi bấm nút Sáng/Tối ở tab Tổng quan
+        const mainThemeObserver = new MutationObserver(() => sendSyncToCtdt());
+        mainThemeObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+        mainThemeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+
+        // 2. Nhận yêu cầu đồng bộ hoặc khi bấm nút Sáng/Tối ở bên trong tab CTĐT
+        window.addEventListener('message', (event) => {
+            if (!event.data) return;
+            if (event.data.type === 'REQUEST_CTDT_SYNC') {
+                sendSyncToCtdt();
+            } else if (event.data.type === 'CTDT_THEME_CHANGED') {
+                if (isMainAppDark() !== Boolean(event.data.isDark)) {
+                    const mainThemeBtn = document.querySelector(
+                        '#theme-toggle, #dark-mode-toggle, .theme-toggle, [onclick*="Dark"], [onclick*="Theme"], [onclick*="theme"]'
+                    );
+                    if (mainThemeBtn) {
+                        mainThemeBtn.click();
+                    } else {
+                        document.body.classList.toggle('dark-mode', Boolean(event.data.isDark));
+                        document.body.classList.toggle('dark', Boolean(event.data.isDark));
+                    }
+                }
+            }
+        });
 
         function getVbTotalPoints(excludeIndex = -1) {
             const currentSemKey = semesterSelectEl.value;
