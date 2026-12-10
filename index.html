@@ -8204,13 +8204,16 @@ let syncCloudTimer = null;
             }
         });
 
-        document.addEventListener('visibilitychange', () => {
+        document.addEventListener('visibilitychange', async () => {
             if (!currentUserId) return;
             if (document.visibilityState === 'hidden') {
                 markSessionActive();
             } else if (document.visibilityState === 'visible') {
                 const lastActive = parseInt(localStorage.getItem("srl_last_active_" + currentUserId) || localStorage.getItem("srl_last_active_global") || "0", 10);
                 if (lastActive && (Date.now() - lastActive > SESSION_TIMEOUT_MS)) {
+                    if (window.flushCloudBackupNow) {
+                        try { await window.flushCloudBackupNow(); } catch (e) {}
+                    }
                     alert("Phiên đăng nhập đã hết hạn do không hoạt động quá 7 phút. Vui lòng đăng nhập lại!");
                     logout(null);
                 } else {
@@ -8220,10 +8223,13 @@ let syncCloudTimer = null;
         });
 
         // Kiểm tra định kỳ mỗi 30 giây khi đang mở tab
-        setInterval(() => {
+        setInterval(async () => {
             if (!currentUserId) return;
-            const lastActive = parseInt(localStorage.getItem("srl_last_active_" + currentUserId) || "0", 10);
+            const lastActive = parseInt(localStorage.getItem("srl_last_active_" + currentUserId) || localStorage.getItem("srl_last_active_global") || "0", 10);
             if (lastActive && (Date.now() - lastActive > SESSION_TIMEOUT_MS)) {
+                if (window.flushCloudBackupNow) {
+                    try { await window.flushCloudBackupNow(); } catch (e) {}
+                }
                 alert("Phiên đăng nhập đã hết hạn do không hoạt động quá 7 phút. Vui lòng đăng nhập lại!");
                 logout(null);
             }
@@ -8259,19 +8265,22 @@ let syncCloudTimer = null;
                     10
                 );
 
-                // Nếu đã đóng trang quá 7 phút -> tự động đăng xuất về trang đăng nhập
-                if (lastActive && (Date.now() - lastActive > SESSION_TIMEOUT_MS)) {
-                    localStorage.removeItem('srl_has_session');
-                    document.documentElement.classList.remove('restoring-session');
-                    clearSessionTimestamps(firebaseUser.uid);
-                    try { await auth.signOut(); } catch (e) {}
-                    document.getElementById('login-page').style.display = 'flex';
-                    document.getElementById('dashboard-page').style.display = 'none';
-                } else {
-                    // Đồng bộ dữ liệu mới nhất từ Firestore (không chớp màn hình)
-                    await completeUserSession(firebaseUser, null, null, true);
-                    document.documentElement.classList.remove("session-restoring", "restoring-session");
+        // Nếu đã đóng trang quá 7 phút -> tự động đăng xuất về trang đăng nhập
+            if (lastActive && (Date.now() - lastActive > SESSION_TIMEOUT_MS)) {
+                if (window.flushCloudBackupNow) {
+                    try { await window.flushCloudBackupNow(); } catch (e) {}
                 }
+                localStorage.removeItem('srl_has_session');
+                document.documentElement.classList.remove('restoring-session');
+                clearSessionTimestamps(firebaseUser.uid);
+                try { await auth.signOut(); } catch (e) {}
+                document.getElementById('login-page').style.display = 'flex';
+                document.getElementById('dashboard-page').style.display = 'none';
+            } else {
+                // Đồng bộ dữ liệu mới nhất từ Firestore (không chớp màn hình)
+                await completeUserSession(firebaseUser, null, null, true);
+                document.documentElement.classList.remove("session-restoring", "restoring-session");
+            }
             } else if (!firebaseUser) {
                 // Phiên Firebase không còn tồn tại -> gỡ ẩn và hiển thị trang chủ đăng nhập
                 localStorage.removeItem('srl_has_session');

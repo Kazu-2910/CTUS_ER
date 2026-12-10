@@ -1,4 +1,3 @@
-// cloud-sync.js (Bản chống vòng lặp reload)
 const _firebaseConfig = {
     apiKey: "AIzaSyAxB99R3jKMQJR2nEUUPMC6K-dYeRtqixU",
     authDomain: "ctus-er.firebaseapp.com",
@@ -19,14 +18,16 @@ const syncDb = firebase.firestore();
 let isApplyingCloudData = false;
 let syncTimer = null;
 
-// Chỉ đồng bộ các key liên quan đến GPA / CTĐT / Tra cứu (bỏ qua key hệ thống của index.html)
 function shouldSyncKey(key) {
     if (!key) return false;
-    const ignoredPrefixes = ["firebase:", "srl_", "activities", "coreActivities", "sv5t", "studentProfile", "wordInfo"];
-    return !ignoredPrefixes.some(prefix => key.startsWith(prefix));
+    const ignoredPrefixes = [
+        "firebase:", "srl_", "activities", "coreActivities",
+        "sv5t", "studentProfile", "wordInfo",
+        "lastActive", "idle", "timeout", "session"
+    ];
+    return !ignoredPrefixes.some(prefix => key.toLowerCase().startsWith(prefix.toLowerCase()));
 }
 
-// 1. Đẩy dữ liệu lên Firestore
 function scheduleCloudBackup() {
     const user = syncAuth.currentUser;
     if (!user || isApplyingCloudData) return;
@@ -40,20 +41,18 @@ function scheduleCloudBackup() {
                 payload[k] = localStorage.getItem(k);
             }
         }
-
         try {
             await syncDb.collection("users").doc(user.uid).set({
                 gpaStorage: payload,
                 lastSyncedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-            console.log("[CloudSync] Đã lưu điểm lên Firestore!");
+            console.log("[CloudSync] Đã đồng bộ lên Firestore!");
         } catch (e) {
             console.error("[CloudSync] Lỗi ghi Firestore:", e);
         }
     }, 1500);
 }
 
-// 2. Bắt sự kiện ghi/xóa localStorage
 const _origSetItem = localStorage.setItem;
 localStorage.setItem = function(key, value) {
     const oldVal = localStorage.getItem(key);
@@ -71,14 +70,11 @@ localStorage.removeItem = function(key) {
     }
 };
 
-// 3. Kéo dữ liệu từ Firestore về máy (Chỉ cập nhật ngầm, KHÔNG reload trang)
 syncAuth.onAuthStateChanged((user) => {
     if (!user) return;
 
     syncDb.collection("users").doc(user.uid).onSnapshot((doc) => {
-        // Bỏ qua snapshot cục bộ do chính tab này vừa ghi lên
         if (doc.metadata.hasPendingWrites) return;
-
         if (!doc.exists || !doc.data().gpaStorage) {
             scheduleCloudBackup();
             return;
@@ -94,10 +90,8 @@ syncAuth.onAuthStateChanged((user) => {
                 changed = true;
             }
         });
-
         isApplyingCloudData = false;
 
-        // Nếu đang ở trang GPA/CTĐT và nhận dữ liệu mới từ thiết bị khác thì chỉ reload 1 lần duy nhất
         if (changed && !window.location.pathname.endsWith("index.html")) {
             if (!sessionStorage.getItem("reloaded_once")) {
                 sessionStorage.setItem("reloaded_once", "1");
@@ -108,3 +102,38 @@ syncAuth.onAuthStateChanged((user) => {
         }
     });
 });
+
+function keepSessionAliveAcrossPages() {
+    const now = Date.now().toString();
+    const uid = (typeof currentUserId !== "undefined" && currentUserId)
+                || localStorage.getItem("srl_last_uid")
+                || (syncAuth.currentUser ? syncAuth.currentUser.uid : null);
+
+    if (uid) {
+        _origSetItem.call(localStorage, "srl_last_active_" + uid, now);
+    }
+    _origSetItem.call(localStorage, "srl_last_active_global", now);
+}
+
+["mousemove", "mousedown", "keydown", "input", "scroll", "touchstart"].forEach((evt) => {
+    window.addEventListener(evt, keepSessionAliveAcrossPages, { passive: true });
+});
+keepSessionAliveAcrossPages();
+
+window.flushCloudBackupNow = async function() {
+    clearTimeout(syncTimer);
+    const user = syncAuth.currentUser;
+    if (!user) return;
+
+    const payload = {};
+    for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (shouldSyncKey(k)) {
+            payload[k] = localStorage.getItem(k);
+        }
+    }
+    await syncDb.collection("users").doc(user.uid).set({
+        gpaStorage: payload,
+        lastSyncedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+};
