@@ -1,4 +1,4 @@
-// cloud-sync.js
+// cloud-sync.js (Bản chống vòng lặp reload)
 const _firebaseConfig = {
     apiKey: "AIzaSyAxB99R3jKMQJR2nEUUPMC6K-dYeRtqixU",
     authDomain: "ctus-er.firebaseapp.com",
@@ -16,13 +16,17 @@ if (!firebase.apps.length) {
 const syncAuth = firebase.auth();
 const syncDb = firebase.firestore();
 
-// Bật lưu đệm Offline cho App Android
-syncDb.enablePersistence().catch(() => {});
-
 let isApplyingCloudData = false;
 let syncTimer = null;
 
-// 1. Đẩy toàn bộ localStorage lên Firestore (chờ 1.5s sau lần nhập cuối mới gửi)
+// Chỉ đồng bộ các key liên quan đến GPA / CTĐT / Tra cứu (bỏ qua key hệ thống của index.html)
+function shouldSyncKey(key) {
+    if (!key) return false;
+    const ignoredPrefixes = ["firebase:", "srl_", "activities", "coreActivities", "sv5t", "studentProfile", "wordInfo"];
+    return !ignoredPrefixes.some(prefix => key.startsWith(prefix));
+}
+
+// 1. Đẩy dữ liệu lên Firestore
 function scheduleCloudBackup() {
     const user = syncAuth.currentUser;
     if (!user || isApplyingCloudData) return;
@@ -32,50 +36,60 @@ function scheduleCloudBackup() {
         const payload = {};
         for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
-            // Bỏ qua các key nội bộ của Firebase và theme/nhạc nền nếu không cần
-            if (!k.startsWith("firebase:")) {
+            if (shouldSyncKey(k)) {
                 payload[k] = localStorage.getItem(k);
             }
         }
 
         try {
             await syncDb.collection("users").doc(user.uid).set({
-                appStorage: payload,
+                gpaStorage: payload,
                 lastSyncedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-            console.log("[CloudSync] Đã đồng bộ lên Firestore!");
+            console.log("[CloudSync] Đã lưu điểm lên Firestore!");
         } catch (e) {
             console.error("[CloudSync] Lỗi ghi Firestore:", e);
         }
     }, 1500);
 }
 
-// 2. Tự động bắt sự kiện mỗi khi trang web/app lưu dữ liệu vào localStorage
+// 2. Bắt sự kiện ghi/xóa localStorage
 const _origSetItem = localStorage.setItem;
 localStorage.setItem = function(key, value) {
+    const oldVal = localStorage.getItem(key);
     _origSetItem.apply(this, arguments);
-    if (!key.startsWith("firebase:") && !isApplyingCloudData) {
+    if (shouldSyncKey(key) && !isApplyingCloudData && oldVal !== String(value)) {
         scheduleCloudBackup();
     }
 };
 
-// 3. Tự động kéo dữ liệu từ Firestore về máy khi đăng nhập hoặc có thay đổi từ thiết bị khác
+const _origRemoveItem = localStorage.removeItem;
+localStorage.removeItem = function(key) {
+    _origRemoveItem.apply(this, arguments);
+    if (shouldSyncKey(key) && !isApplyingCloudData) {
+        scheduleCloudBackup();
+    }
+};
+
+// 3. Kéo dữ liệu từ Firestore về máy (Chỉ cập nhật ngầm, KHÔNG reload trang)
 syncAuth.onAuthStateChanged((user) => {
     if (!user) return;
 
     syncDb.collection("users").doc(user.uid).onSnapshot((doc) => {
-        if (!doc.exists || !doc.data().appStorage) {
-            // Lần đầu tiên: đẩy toàn bộ dữ liệu cũ đang có trên máy lên mây
+        // Bỏ qua snapshot cục bộ do chính tab này vừa ghi lên
+        if (doc.metadata.hasPendingWrites) return;
+
+        if (!doc.exists || !doc.data().gpaStorage) {
             scheduleCloudBackup();
             return;
         }
 
-        const cloudStorage = doc.data().appStorage;
+        const cloudStorage = doc.data().gpaStorage;
         isApplyingCloudData = true;
         let changed = false;
 
         Object.keys(cloudStorage).forEach((key) => {
-            if (localStorage.getItem(key) !== cloudStorage[key]) {
+            if (shouldSyncKey(key) && localStorage.getItem(key) !== cloudStorage[key]) {
                 _origSetItem.call(localStorage, key, cloudStorage[key]);
                 changed = true;
             }
@@ -83,9 +97,14 @@ syncAuth.onAuthStateChanged((user) => {
 
         isApplyingCloudData = false;
 
-        // Nếu nhận được dữ liệu mới từ thiết bị kia thì tải lại trang để cập nhật giao diện
-        if (changed) {
-            location.reload();
+        // Nếu đang ở trang GPA/CTĐT và nhận dữ liệu mới từ thiết bị khác thì chỉ reload 1 lần duy nhất
+        if (changed && !window.location.pathname.endsWith("index.html")) {
+            if (!sessionStorage.getItem("reloaded_once")) {
+                sessionStorage.setItem("reloaded_once", "1");
+                location.reload();
+            }
+        } else {
+            sessionStorage.removeItem("reloaded_once");
         }
     });
 });
