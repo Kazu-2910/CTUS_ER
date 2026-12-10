@@ -73,14 +73,41 @@
     });
 </script>
 <script>
-window.addEventListener("message", function (event) {
-    if (event.data && event.data.type === "CTDT_RESIZE" && event.data.height) {
-        const frame = document.getElementById("ctdtFrame");
-        if (frame) {
-            frame.style.height = event.data.height + "px";
+    window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "resize-tracuu-iframe") {
+            const iframe = document.querySelector('iframe[src*="tracuu.html"]');
+            if (iframe) iframe.style.height = e.data.height + "px";
         }
-    }
-});
+        if (e.data && e.data.type === "CTDT_RESIZE") {
+            const ctdtFrame = document.getElementById('tabmoiFrame');
+            const gpaFrame = document.getElementById('gpaFrame');
+            if (ctdtFrame && e.source === ctdtFrame.contentWindow) {
+                ctdtFrame.style.height = e.data.height + "px";
+            } else if (gpaFrame && e.source === gpaFrame.contentWindow) {
+                gpaFrame.style.height = e.data.height + "px";
+            }
+        }
+        if (e.data && e.data.type === "OPEN_CTDT_MAJOR") {
+            const { khoa, donvi, nganh } = e.data;
+
+            // 1. Chuyển sang tab CTĐT (kiểm tra lại nếu tên tab của bạn không phải 'tabmoi')
+            if (typeof switchTab === 'function') {
+                switchTab('tabmoi');
+            }
+
+            // 2. Mở thẳng ngành trong tabmoiFrame
+            const ctdtFrame = document.getElementById('tabmoiFrame');
+            if (ctdtFrame) {
+                const params = new URLSearchParams({
+                    khoa: khoa || 'K51',
+                    donvi: donvi,
+                    nganh: nganh
+                });
+                const baseFile = (ctdtFrame.getAttribute('src') || 'ctdt_2.html').split('?')[0];
+                ctdtFrame.src = `${baseFile}?${params.toString()}`;
+            }
+        }
+    });
 </script>
     <style>
         :root {
@@ -3032,12 +3059,29 @@ window.addEventListener("message", function (event) {
                         </span>
                         <span class="menu-label">SINH VIÊN 5 TỐT</span>
                     </div>
-                    <div class="menu-item" id="nav-desktop-ctdt" onclick="switchTab('ctdt')" title="Chương trình đào tạo [CTĐT]">
+                    <!-- TRA CỨU: Đổi thành icon kính lúp -->
+                    <div class="menu-item" id="nav-desktop-ctdt" onclick="switchTab('ctdt')" title="Tra cứu">
+                        <span class="menu-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </span>
+                        <span class="menu-label">TRA CỨU</span>
+                    </div>
+
+                    <!-- CTĐT: Chuyển icon mũ cử nhân sang đây -->
+                    <div class="menu-item" id="nav-desktop-tabmoi" onclick="switchTab('tabmoi')" title="Chương trình đào tạo">
                         <span class="menu-icon">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                         </span>
                         <span class="menu-label">CTĐT</span>
                     </div>
+                </div>
+
+                <!-- THÊM MỚI: Tab GPA bên dưới CTĐT -->
+                <div class="menu-item" id="nav-desktop-gpa" onclick="switchTab('gpa')" title="Tính điểm trung bình (GPA)">
+                    <span class="menu-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+                    </span>
+                    <span class="menu-label">GPA</span>
                 </div>
 
                 <div class="sidebar-profile">
@@ -3079,7 +3123,13 @@ window.addEventListener("message", function (event) {
                     <span class="m-icon">🏅</span><span class="m-label">SV 5 TỐT</span>
                 </div>
                 <div class="menu-item" id="nav-mobile-ctdt" onclick="switchTab('ctdt')">
+                    <span class="m-icon">🔍</span><span class="m-label">TRA CỨU</span>
+                </div>
+                <div class="menu-item" id="nav-mobile-tabmoi" onclick="switchTab('tabmoi')">
                     <span class="m-icon">🎓</span><span class="m-label">CTĐT</span>
+                </div>
+                <div class="menu-item" id="nav-mobile-gpa" onclick="switchTab('gpa')">
+                    <span class="m-icon">📈</span><span class="m-label">GPA</span>
                 </div>
                 <div class="menu-item" id="nav-mobile-profile" onclick="switchTab('profile', event)">
                     <span class="m-icon">👤</span><span class="m-label">HỒ SƠ</span>
@@ -3939,9 +3989,15 @@ window.addEventListener("message", function (event) {
                 </div>
 
                 <div id="tab-ctdt" class="tab-content" style="display: none; padding: 0; height: auto; min-height: 75vh; overflow: visible;">
-                    <iframe id="ctdtFrame" src="ctdt.html" scrolling="no" style="width:100%; height:950px; border:none; overflow:hidden; display:block;"></iframe>
+                    <iframe id="ctdtFrame" src="tracuu.html" scrolling="no" style="width:100%; height:950px; border:none; overflow:hidden; display:block;"></iframe>
                 </div>
-
+                <!-- THÊM MỚI: Khung chứa file HTML độc lập -->
+                <div id="tab-tabmoi" class="tab-content" style="display: none; padding: 0; height: auto; min-height: 75vh; overflow: visible;">
+                    <iframe id="tabmoiFrame" src="ctdt.html" scrolling="no" style="width:100%; height:950px; border:none; overflow:hidden; display:block;"></iframe>
+                </div>
+                <div id="tab-gpa" class="tab-content" style="display: none; padding: 0; height: auto; min-height: 75vh; overflow: visible;">
+                    <iframe id="gpaFrame" src="gpa.html" scrolling="no" style="width:100%; height:950px; border:none; overflow:hidden; display:block;"></iframe>
+                </div>
                 <!-- TAB 6: THÔNG TIN SINH VIÊN -->
                 <div id="tab-profile" style="display: none;">
                     <div class="sv5t-header-banner" style="margin-bottom: 24px;">
@@ -4532,6 +4588,9 @@ window.addEventListener("message", function (event) {
             }
         }
         const semesterData = {
+            'HK1_2526': { name: 'Học kỳ I • 2025–2026', start: '2025-09-08', end: '2025-12-21' },
+            'HK2_2526': { name: 'Học kỳ II • 2025–2026', start: '2025-12-29', end: '2026-04-26' },
+            'HK3_2526': { name: 'Học kỳ III • 2025–2026', start: '2026-05-11', end: '2026-08-23' },
             'HK1_2627': { name: 'Học kỳ I • 2026–2027', start: '2026-09-07', end: '2026-12-20' },
             'HK2_2627': { name: 'Học kỳ II • 2026–2027', start: '2027-01-04', end: '2027-05-02' },
             'HK3_2627': { name: 'Học kỳ III • 2026–2027', start: '2027-05-17', end: '2027-08-29' },
@@ -4545,6 +4604,9 @@ window.addEventListener("message", function (event) {
             'HK2_2930': { name: 'Học kỳ II • 2029–2030', start: '2029-12-31', end: '2030-04-28' },
             'HK3_2930': { name: 'Học kỳ III • 2029–2030', start: '2030-05-13', end: '2030-08-25' }
         };
+
+
+
 
         const semesterSelectEl = document.getElementById('current-semester');
         Object.keys(semesterData).forEach(key => {
@@ -4567,7 +4629,35 @@ window.addEventListener("message", function (event) {
             'IV': { name: 'IV. Quan hệ cộng đồng', color: '#10b981', max: 15, bgBadge: '#ecfdf5', textColor: '#059669' },
             'V': { name: 'V. Công tác & thành tích', color: '#ef4444', max: 20, bgBadge: '#fef2f2', textColor: '#dc2626' }
         };
+        function getRealTimeSemester() {
+            const now = new Date();
+            const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const entries = Object.entries(semesterData);
 
+            // Tìm học kỳ có ngày hôm nay nằm trong khoảng [start, end]
+            const current = entries.find(([, info]) => info.start && info.end && today >= info.start && today <= info.end);
+            if (current) return current[0];
+
+            // Nếu đang ở tuần nghỉ giữa kỳ, tự chọn học kỳ kế tiếp sắp diễn ra
+            const upcoming = entries.find(([, info]) => info.start && today < info.start);
+            if (upcoming) return upcoming[0];
+
+            return entries[entries.length - 1]?.[0] || 'HK1_2627';
+        }
+
+        // 1. Tự động chọn học kỳ theo thời gian thực ngay khi mở trang
+        let lastAutoSemester = getRealTimeSemester();
+        semesterSelectEl.value = lastAutoSemester;
+
+        // 2. Tự động kiểm tra mỗi phút: nếu treo tab qua ngày bắt đầu kỳ mới thì tự nhảy luôn
+        setInterval(() => {
+            const realTimeSem = getRealTimeSemester();
+            if (realTimeSem !== lastAutoSemester) {
+                lastAutoSemester = realTimeSem;
+                semesterSelectEl.value = realTimeSem;
+                semesterSelectEl.dispatchEvent(new Event('change'));
+            }
+        }, 60000);
         const criteriaHierarchy = {
             'I': {
                 'a': {
@@ -4842,6 +4932,8 @@ window.addEventListener("message", function (event) {
             document.getElementById('tab-core').style.display = 'none'; 
             if (document.getElementById('tab-sv5t')) document.getElementById('tab-sv5t').style.display = 'none';
             if (document.getElementById('tab-ctdt')) document.getElementById('tab-ctdt').style.display = 'none';
+            if (document.getElementById('tab-tabmoi')) document.getElementById('tab-tabmoi').style.display = 'none';
+            if (document.getElementById('tab-gpa')) document.getElementById('tab-gpa').style.display = 'none';
             if (document.getElementById('tab-profile')) document.getElementById('tab-profile').style.display = 'none';
             
             document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
@@ -4853,19 +4945,19 @@ window.addEventListener("message", function (event) {
                 ? Array.from(tabOverview.parentElement.children).find(el => el.contains(headerBtn))
                 : null;
 
-            // Ẩn thanh header chung khi vào tab CTĐT (vì CTĐT đã có thanh header & bộ lọc toàn khóa riêng)
+            // 1. Ẩn thanh header chung khi vào tab Tra cứu, CTĐT và GPA
             if (mainHeader) {
-                mainHeader.style.display = (tabId === 'ctdt') ? 'none' : '';
+                mainHeader.style.display = (tabId === 'ctdt' || tabId === 'tabmoi' || tabId === 'gpa') ? 'none' : '';
             }
 
-            // 1. Nút "+ Thêm hoạt động": Chỉ hiện ở Tổng quan và Nòng cốt
+            // 2. Nút "+ Thêm hoạt động": Chỉ hiện ở Tổng quan và Nòng cốt
             if (headerBtn) {
                 headerBtn.style.display = (tabId === 'overview' || tabId === 'core') ? 'inline-flex' : 'none';
             }
 
-            // 2. Khung chọn "Học kỳ": Hiện ở mọi tab TRỪ tab Đề xuất và CTĐT
+            // 3. Khung chọn "Học kỳ": Hiện ở mọi tab TRỪ Đề xuất, Tra cứu, CTĐT và GPA
             if (semesterBox) {
-                semesterBox.style.display = (tabId === 'proposal' || tabId === 'ctdt') ? 'none' : 'flex';
+                semesterBox.style.display = (tabId === 'proposal' || tabId === 'ctdt' || tabId === 'tabmoi' || tabId === 'gpa') ? 'none' : 'flex';
             }
 
             if (tabId === 'overview') {
@@ -4908,7 +5000,7 @@ window.addEventListener("message", function (event) {
                 document.getElementById('nav-desktop-sv5t').classList.add('active');
                 document.getElementById('nav-mobile-sv5t').classList.add('active');
                 renderSv5tTab();
-// --- CHÈN ĐOẠN MỤC 2 VÀO NGAY ĐÂY ---
+            // --- CHÈN ĐOẠN MỤC 2 VÀO NGAY ĐÂY ---
             } else if (tabId === 'ctdt') {
                 const ctdtTab = document.getElementById('tab-ctdt');
                 if (ctdtTab) {
@@ -4938,6 +5030,40 @@ window.addEventListener("message", function (event) {
                         }
                     } catch (err) {}
                 }
+
+            } else if (tabId === 'tabmoi') {
+                const newTab = document.getElementById('tab-tabmoi');
+                if (newTab) {
+                    newTab.style.display = 'block';
+                    triggerTabEntrance('tab-tabmoi');
+                }
+                const navDesk = document.getElementById('nav-desktop-tabmoi');
+                const navMob = document.getElementById('nav-mobile-tabmoi');
+                if (navDesk) navDesk.classList.add('active');
+                if (navMob) navMob.classList.add('active');
+
+            } else if (tabId === 'gpa') {
+                const gpaTab = document.getElementById('tab-gpa');
+                if (gpaTab) {
+                    gpaTab.style.display = 'block';
+                    triggerTabEntrance('tab-gpa');
+                }
+                const navDesk = document.getElementById('nav-desktop-gpa');
+                const navMob = document.getElementById('nav-mobile-gpa');
+                if (navDesk) navDesk.classList.add('active');
+                if (navMob) navMob.classList.add('active');
+
+                const frame = document.getElementById('gpaFrame');
+                const semSelect = document.querySelector('.semester-selector select');
+                if (frame && frame.contentWindow) {
+                    frame.contentWindow.postMessage({
+                        type: 'SYNC_SEMESTERS',
+                        semesterData: typeof semesterData !== 'undefined' ? semesterData : null,
+                        currentSemester: semSelect ? semSelect.value : '',
+                        isDark: document.body.classList.contains('dark-mode')
+                    }, '*');
+                }
+
             } else if (tabId === 'profile') {
                 const profTab = document.getElementById('tab-profile');
                 profTab.style.display = 'block';

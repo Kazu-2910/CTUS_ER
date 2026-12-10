@@ -1,0 +1,3234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)</title>
+  <style>
+    :root {
+      --primary: #3b66f5;
+      --primary-dark: #254ed8;
+      --primary-light: rgba(59, 102, 245, 0.12);
+      --gold: #f59e0b;
+      --emerald: #059669;
+      --emerald-bg: rgba(236, 253, 245, 0.9);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-glass: rgba(255, 255, 255, 0.65);
+      --bg-glass: rgba(255, 255, 255, 0.72);
+      --bg-glass-strong: rgba(255, 255, 255, 0.88);
+      --shadow-glass: 0 8px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      height: auto;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      line-height: 1.5;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    /* Header đồng bộ với tiêu đề Dashboard */
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 22px 24px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass);
+      border-radius: 18px;
+      box-shadow: var(--shadow-glass);
+    }
+
+    .hero h1 {
+      font-size: 25px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p {
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+
+    /* Search Box Glassmorphism */
+    .search-wrapper {
+      position: relative;
+      width: 100%;
+      margin: 0 auto 26px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      padding: 6px 8px 6px 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .search-box:focus-within {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(59, 102, 245, 0.16), 0 12px 28px rgba(15, 23, 42, 0.1);
+    }
+
+    .search-icon {
+      color: var(--text-muted);
+      margin-right: 10px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    #searchInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: var(--text-main);
+      background: transparent;
+      padding: 9px 4px;
+      min-width: 0;
+    }
+
+    #searchInput::placeholder {
+      color: #94a3b8;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 10px;
+      display: none;
+      line-height: 1;
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+
+    .clear-btn:hover {
+      color: var(--text-main);
+      background: rgba(148, 163, 184, 0.15);
+    }
+
+    .search-btn {
+      background: linear-gradient(135deg, #4b74f6 0%, #3b66f5 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 22px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(59, 102, 245, 0.3);
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .search-btn:hover {
+      background: linear-gradient(135deg, #3b66f5 0%, #254ed8 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(59, 102, 245, 0.38);
+    }
+
+    .search-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Autocomplete Dropdown */
+    .suggestions {
+      position: relative;
+      margin-top: 8px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 14px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+      max-height: 340px;
+      overflow-y: auto;
+      z-index: 100;
+      display: none;
+    }
+
+    .suggestion-item {
+      padding: 11px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(241, 245, 249, 0.9);
+      transition: background 0.15s;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover,
+    .suggestion-item.active {
+      background: rgba(59, 102, 245, 0.08);
+    }
+
+    .sug-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sug-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .sug-unit {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sug-combos {
+      font-size: 11.5px;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .sug-combos strong {
+      color: var(--primary-dark);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .sug-code {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(59, 102, 245, 0.12);
+      padding: 4px 10px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .quick-hints {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    .quick-hints span {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      padding: 3px 12px;
+      margin: 4px 3px 0;
+      cursor: pointer;
+      color: var(--primary-dark);
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: all 0.15s;
+    }
+
+    .quick-hints span:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* Result Area */
+    #resultArea {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .result-card {
+      position: relative;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 18px;
+      border: 1px solid var(--border-glass);
+      box-shadow: var(--shadow-glass);
+      overflow: visible; /* Đổi từ hidden sang visible để popup không bị cắt */
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Logo chìm căn giữa toàn bộ thẻ kết quả */
+    .card-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    .card-watermark img {
+      width: 360px;
+      height: 360px;
+      object-fit: contain;
+      display: block;
+      opacity: 0.15;
+      filter: invert(1) hue-rotate(180deg);
+      mix-blend-mode: multiply;
+    }
+
+    .info-header {
+      position: relative;
+      z-index: 20; /* Phải cao hơn .table-container để bấm được nút K51, K52 */
+    }
+
+    .table-container,
+    .chart-container {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Info Block */
+    .info-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(238, 244, 255, 0.65) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+      border-left: 5px solid var(--primary);
+      padding: 22px 30px 22px 26px;
+      text-align: left;
+    }
+
+    .info-grid {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 9px 12px;
+      align-items: baseline;
+    }
+
+    .school-logo-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      align-self: center;
+    }
+
+    .school-logo {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 3px 8px rgba(59, 102, 245, 0.14));
+    }
+
+    .info-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #334155;
+      text-align: left;
+    }
+
+    .info-value {
+      font-size: 15px;
+      color: var(--text-main);
+      text-align: left;
+    }
+
+    .info-value.major-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .program-badge, .degree-badge {
+      display: inline-block;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 2px 11px;
+      border-radius: 999px;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+
+    .program-badge.program-standard {
+      color: #1d4ed8;
+      background: rgba(219, 234, 254, 0.85);
+      border-color: #bfdbfe;
+    }
+
+    .program-badge.program-clc {
+      color: #9a3412;
+      background: rgba(255, 237, 213, 0.85);
+      border-color: #fed7aa;
+    }
+
+    .program-badge.program-tt {
+      color: #166534;
+      background: rgba(220, 252, 231, 0.85);
+      border-color: #bbf7d0;
+    }
+
+    .degree-badge.degree-bachelor {
+      color: #1e40af;
+      background: rgba(239, 246, 255, 0.9);
+      border-color: #bfdbfe;
+    }
+
+    .degree-badge.degree-engineer {
+      color: #0f766e;
+      background: rgba(240, 253, 250, 0.9);
+      border-color: #99f6e4;
+    }
+
+    .degree-badge.degree-vet {
+      color: #6b21a8;
+      background: rgba(250, 245, 255, 0.9);
+      border-color: #e9d5ff;
+    }
+
+    .degree-badge.degree-architect {
+      color: #b45309;
+      background: rgba(255, 251, 235, 0.9);
+      border-color: #fde68a;
+    }
+
+    .code-highlight {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(59, 102, 245, 0.28);
+      padding: 2px 10px;
+      border-radius: 8px;
+    }
+
+    /* Tổ hợp xét tuyển */
+    .combo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .combo-method-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+
+    .combo-method-name {
+      font-weight: 600;
+      color: #475569;
+      min-width: 112px;
+    }
+
+    .combo-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .combo-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(147, 197, 253, 0.9);
+      padding: 1px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .combo-pill:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .combo-pill.matched {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    .combo-detail-note {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(203, 213, 225, 0.75);
+      border-radius: 8px;
+      padding: 4px 10px;
+      display: inline-block;
+    }
+
+    /* Score Table */
+    .table-container {
+      padding: 22px 26px 18px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #1e293b;
+      margin-bottom: 14px;
+    }
+
+    .table-frame {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(203, 213, 225, 0.8);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    table.score-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      min-width: 780px;
+    }
+
+    table.score-table th {
+      background: linear-gradient(135deg, #254ed8 0%, #3b66f5 100%);
+      color: #ffffff;
+      padding: 10px 4px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    table.score-table th:last-child {
+      border-right: none;
+    }
+
+    table.score-table th.latest-year {
+      box-shadow: inset 0 3.5px 0 var(--gold);
+    }
+
+    table.score-table th.future-year {
+      background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    }
+
+    table.score-table td {
+      padding: 13px 4px;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      border-right: 1px solid rgba(226, 232, 240, 0.85);
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.75);
+      transition: background-color 0.18s ease;
+    }
+
+    table.score-table td:last-child {
+      border-right: none;
+    }
+
+    table.score-table td:not(.future-cell):hover {
+      background-color: rgba(59, 102, 245, 0.08);
+    }
+
+    table.score-table td.peak-score {
+      background: var(--emerald-bg);
+      color: #065f46;
+      box-shadow: inset 0 -3.5px 0 var(--emerald);
+    }
+
+    table.score-table td.peak-score:hover {
+      background: #d1fae5;
+    }
+
+    table.score-table td.latest-score {
+      background: rgba(239, 246, 255, 0.9);
+      color: var(--primary-dark);
+      box-shadow: inset 0 -3.5px 0 var(--primary);
+    }
+
+    table.score-table td.no-score {
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    table.score-table td.future-cell {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(248, 250, 252, 0.7),
+        rgba(248, 250, 252, 0.7) 6px,
+        rgba(241, 245, 249, 0.7) 6px,
+        rgba(241, 245, 249, 0.7) 12px
+      );
+      min-width: 54px;
+    }
+
+    .table-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Line Chart Section */
+    .chart-container {
+      padding: 18px 24px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-point-group {
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.4);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.25s ease-out, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .chart-point-group.revealed {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .chart-point-circle {
+      transition: r 0.15s ease, fill 0.15s ease;
+    }
+
+    .chart-point-group:hover .chart-point-circle {
+      r: 7.5;
+      fill: #1d4ed8;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      transform: translate(-50%, -120%);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 20;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    /* Multiple matches banner */
+    .multi-banner {
+      text-align: center;
+      font-size: 14px;
+      color: #1e3a8a;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Not Found Message */
+    .empty-state {
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      border-radius: 16px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state strong {
+      display: block;
+      font-size: 17px;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 14px 10px 36px; }
+      .hero { padding: 16px 14px; }
+      .hero h1 { font-size: 20px; }
+      .search-btn { padding: 9px 14px; font-size: 14px; }
+      .info-header { padding: 16px 14px; gap: 14px; }
+      .info-grid { grid-template-columns: 1fr; gap: 3px; }
+      .card-watermark img { width: 240px; height: 240px; }
+      .school-logo-wrap { padding: 6px; }
+      .school-logo { width: 72px; height: 72px; }
+      .info-label { margin-top: 6px; font-size: 13.5px; }
+      .info-label:first-child { margin-top: 0; }
+      .info-value.major-title { font-size: 17px; }
+      .combo-method-name { min-width: 96px; }
+      .table-container { padding: 16px 12px 14px; }
+      .chart-container { padding: 14px 12px 20px; }
+    }
+
+    .btn-view-ctdt {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        max-width: 160px; /* Vừa khít chiều rộng cột bên trái */
+        margin-top: 10px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(135deg, #3b66f5, #2563eb);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.35;
+        text-align: center;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(59, 102, 245, 0.28);
+        transition: all 0.2s ease;
+    }
+
+    .btn-view-ctdt:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(59, 102, 245, 0.38);
+    }
+
+    /* Dropdown / Popup chọn Khóa đào tạo (K51, K52, K53...) */
+    .ctdt-btn-wrap {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+      max-width: 160px;
+      margin-top: 10px;
+    }
+
+    .ctdt-btn-wrap .btn-view-ctdt {
+      margin-top: 0;
+    }
+
+    .cohort-picker {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 245px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(59, 102, 245, 0.25);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      z-index: 60;
+      display: none;
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    .cohort-picker.open {
+      display: block;
+    }
+
+    .cohort-picker-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+      padding: 2px 6px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 6px;
+    }
+
+    .cohort-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .cohort-option-btn {
+      width: 100%;
+      min-width: 64px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cohort-option-btn:hover {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .cohort-option-btn.disabled,
+    .cohort-option-btn:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+      cursor: not-allowed;
+      opacity: 0.78;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .cohort-option-btn.disabled:hover,
+    .cohort-option-btn:disabled:hover {
+      background: #f1f5f9;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1>Tra Cứu Thông Tin Ngành</h1>
+      <p>Nhập <strong>mã ngành</strong>, <strong>tên ngành</strong> hoặc <strong>mã tổ hợp xét tuyển</strong> (VD: A00, X26) để xem thông tin</p>
+    </header>
+
+    <div class="search-wrapper">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Nhập mã ngành (VD: 7480201), tên ngành hoặc mã tổ hợp (VD: A00, X26)..."
+          autocomplete="off"
+        />
+        <button type="button" id="clearBtn" class="clear-btn" title="Xóa">&times;</button>
+        <button type="button" id="searchBtn" class="search-btn">Tra cứu</button>
+      </div>
+      <div id="suggestions" class="suggestions"></div>
+      <div class="quick-hints">
+        Thử nhanh:
+        <span data-q="7480201">7480201</span>
+        <span data-q="Du lịch">Du lịch</span>
+        <span data-q="Luật">Luật</span>
+        <span data-q="A00">Tổ hợp A00</span>
+        <span data-q="X26">Tổ hợp X26</span>
+        <span data-q="Thú y">Thú y</span>
+      </div>
+    </div>
+
+    <main id="resultArea"></main>
+  </div>
+
+  <script>
+    const CTU_LOGO_SRC = "ctu.png";
+    const CTU_WATERMARK_SRC = "CTU_logo_singlecolor.jpg";
+
+    const SUBJECT_GROUPS = {
+      "A00": "Toán, Vật lí, Hóa học",
+      "A01": "Toán, Vật lí, Tiếng Anh",
+      "A02": "Toán, Vật lí, Sinh học",
+      "A07": "Toán, Lịch sử, Địa lí",
+      "B00": "Toán, Hóa học, Sinh học",
+      "B03": "Toán, Sinh học, Ngữ văn",
+      "B08": "Toán, Sinh học, Tiếng Anh",
+      "C00": "Ngữ văn, Lịch sử, Địa lí",
+      "C01": "Ngữ văn, Toán, Vật lí",
+      "C02": "Ngữ văn, Toán, Hóa học",
+      "C03": "Ngữ văn, Toán, Lịch sử",
+      "C04": "Ngữ văn, Toán, Địa lí",
+      "C14": "Ngữ văn, Toán, Giáo dục công dân",
+      "C19": "Ngữ văn, Lịch sử, Giáo dục công dân",
+      "C20": "Ngữ văn, Địa lí, Giáo dục công dân",
+      "D01": "Ngữ văn, Toán, Tiếng Anh",
+      "D03": "Ngữ văn, Toán, Tiếng Pháp",
+      "D07": "Toán, Hóa học, Tiếng Anh",
+      "D09": "Toán, Lịch sử, Tiếng Anh",
+      "D14": "Ngữ văn, Lịch sử, Tiếng Anh",
+      "D15": "Ngữ văn, Địa lí, Tiếng Anh",
+      "D64": "Ngữ văn, Lịch sử, Tiếng Pháp",
+      "D66": "Ngữ văn, Giáo dục công dân, Tiếng Anh",
+      "M01": "Ngữ văn, Lịch sử, Năng khiếu GDMN",
+      "M05": "Ngữ văn, Địa lí, Năng khiếu GDMN",
+      "M06": "Ngữ văn, Toán, Năng khiếu GDMN",
+      "M11": "Ngữ văn, Tiếng Anh, Năng khiếu GDMN",
+      "T00": "Toán, Sinh học, Năng khiếu TDTT",
+      "T01": "Ngữ văn, Toán, Năng khiếu TDTT",
+      "T06": "Toán, Hóa học, Năng khiếu TDTT",
+      "T10": "Toán, Tiếng Anh, Năng khiếu TDTT",
+      "V00": "Toán, Vật lí, Vẽ mỹ thuật",
+      "V01": "Toán, Ngữ văn, Vẽ mỹ thuật",
+      "V02": "Toán, Tiếng Anh, Vẽ mỹ thuật",
+      "V03": "Toán, Hóa học, Vẽ mỹ thuật",
+      "X01": "Toán, Ngữ văn, Giáo dục KT&PL",
+      "X02": "Toán, Ngữ văn, Tin học",
+      "X06": "Toán, Vật lí, Tin học",
+      "X07": "Toán, Vật lí, Công nghệ công nghiệp",
+      "X10": "Toán, Hóa học, Tin học",
+      "X11": "Toán, Hóa học, Công nghệ công nghiệp",
+      "X12": "Toán, Hóa học, Công nghệ nông nghiệp",
+      "X16": "Toán, Sinh học, Công nghệ nông nghiệp",
+      "X25": "Toán, Giáo dục KT&PL, Tiếng Anh",
+      "X26": "Toán, Tin học, Tiếng Anh",
+      "X27": "Toán, Công nghệ công nghiệp, Tiếng Anh",
+      "X28": "Toán, Công nghệ nông nghiệp, Tiếng Anh",
+      "X70": "Ngữ văn, Lịch sử, Giáo dục KT&PL",
+      "X74": "Ngữ văn, Địa lí, Giáo dục KT&PL",
+      "X78": "Ngữ văn, Giáo dục KT&PL, Tiếng Anh"
+    };
+
+    const ADMISSION_COMBOS = {
+      "7140201": { thpt: ["M01","M05","M06","M11"], vsat: ["M01","M05","M06","M11"], hb: ["M01","M05","M06","M11"] },
+      "7140202": { thpt: ["A00","C01","C04","D01"], vsat: ["A00","C01","C04","D01"], hb: ["A00","C01","C04","D01"] },
+      "7140204": { thpt: ["C00","C19","D14","D15","X70"], vsat: ["C00","D14","D15"], hb: ["C00","C19","D14","D15","X70"] },
+      "7140206": { thpt: ["T00","T01","T06","T10"], vsat: ["T00","T01","T06","T10"], hb: ["T00","T01","T06","T10"] },
+      "7140209": { thpt: ["A00","A01","B08","D07"], vsat: ["A00","A01","B08","D07"], hb: ["A00","A01","B08","D07"] },
+      "7140210": { thpt: ["A00","A01","D01","X26"], vsat: ["A00","A01","D01"], hb: ["A00","A01","D01","X26"] },
+      "7140211": { thpt: ["A00","A01","A02","X06"], vsat: ["A01","A02","A00"], hb: ["A00","A01","A02","X06"] },
+      "7140212": { thpt: ["A00","B00","D07","X10"], vsat: ["A00","B00","D07"], hb: ["A00","B00","D07","X10"] },
+      "7140213": { thpt: ["A02","B00","B03","B08"], vsat: ["A02","B00","B03","B08"], hb: ["A02","B00","B03","B08"] },
+      "7140217": { thpt: ["C00","D01","D14","D15"], vsat: ["C00","D01","D14","D15"], hb: ["C00","D01","D14","D15"] },
+      "7140218": { thpt: ["C00","C03","C19","D14","X70"], vsat: ["C00","C03","D14"], hb: ["C03","C19","D14","X70","C00"] },
+      "7140219": { thpt: ["A07","C00","C04","D15"], vsat: ["A07","C00","C04","D15"], hb: ["A07","C00","C04","D15"] },
+      "7140231": { thpt: ["D01","D14","D15","D66","X78"], vsat: ["D01","D14","D15"], hb: ["D01","D14","D15","D66","X78"] },
+      "7140233": { thpt: ["D01","D03","D14","D64"], vsat: ["D01","D14"], hb: ["D01","D03","D14","D64"] },
+      "7140247": { thpt: ["A00","A01","A02","B00"], vsat: ["A00","A01","A02","B00"], hb: ["A00","A01","A02","B00"] },
+      "7140249": { thpt: ["C00","C19","C20","D14","X70","X74"], vsat: ["C00","D14"], hb: ["C00","C19","C20","D14","X70","X74"] },
+      "7220201": { thpt: ["D01","D09","D14","D15"], vsat: ["D01","D09","D14","D15"], hb: ["D01","D09","D14","D15"] },
+      "7220201C": { thpt: ["D01","D09","D14","D15"], vsat: ["D01","D09","D14","D15"], hb: ["D01","D09","D14","D15"] },
+      "7220201H": { thpt: ["D01","D09","D14","D15"], vsat: ["D01","D09","D14","D15"], hb: ["D01","D09","D14","D15"] },
+      "7220203": { thpt: ["D01","D03","D14","D64"], vsat: ["D01","D14"], hb: ["D01","D03","D14","D64"] },
+      "7229001": { thpt: ["C00","C19","D14","D15","X70"], vsat: ["C00","D14","D15"], hb: ["C00","C19","D14","D15","X70"] },
+      "7229030": { thpt: ["C00","D01","D14","D15"], vsat: ["C00","D01","D14","D15"], hb: ["C00","D01","D14","D15"] },
+      "7310101": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7310201": { thpt: ["C00","C19","D14","D15","X70"], vsat: ["C00","D14","D15"], hb: ["C00","C19","D14","D15","X70"] },
+      "7310301": { thpt: ["C00","C19","D01","X70","X74"], vsat: ["C00","D01"], hb: ["C00","C19","D01","X70","X74"] },
+      "7310403": { thpt: ["C00","C14","C20","D14","X01","X74"], vsat: ["C00","D14"], hb: ["C00","C14","C20","D14","X01","X74"] },
+      "7320101": { thpt: ["C00","D01","D14","D15"], vsat: ["C00","D01","D14","D15"], hb: ["C00","D01","D14","D15"] },
+      "7320104": { thpt: ["A00","A01","D01","X02"], vsat: ["A00","A01","D01"], hb: ["A00","A01","D01","X02"] },
+      "7320201": { thpt: ["A01","C01","D01","X26"], vsat: ["A01","C01","D01"], hb: ["A01","C01","D01","X26"] },
+      "7340101": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7340101C": { thpt: ["A01","D01","D07","X26"], vsat: ["A01","D01","D07"], hb: ["A01","D01","D07","X26"] },
+      "7340101H": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7340115": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7340120": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7340120C": { thpt: ["A01","D01","D07","X26"], vsat: ["A01","D01","D07"], hb: ["A01","D01","D07","X26"] },
+      "7340121": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7340122": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7340201": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7340201C": { thpt: ["A01","D01","D07","X26"], vsat: ["A01","D01","D07"], hb: ["A01","D01","D07","X26"] },
+      "7340205": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7340301": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7340301S": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7340302": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7380101": { thpt: ["C00","C01","D01","X01"], vsat: ["C00","C01","D01"], hb: ["C00","C01","D01","X01"] },
+      "7380101H": { thpt: ["C00","C01","D01","X01"], vsat: ["C00","C01","D01"], hb: ["C00","C01","D01","X01"] },
+      "7380101S": { thpt: ["C00","C01","D01","X01"], vsat: ["C00","C01","D01"], hb: ["C00","C01","D01","X01"] },
+      "7380103": { thpt: ["C00","C01","D01","X01"], vsat: ["C00","C01","D01"], hb: ["C00","C01","D01","X01"] },
+      "7380107": { thpt: ["C00","C01","D01","X01"], vsat: ["C00","C01","D01"], hb: ["C00","C01","D01","X01"] },
+      "7420101": { thpt: ["A02","B00","B03","B08"], vsat: ["A02","B00","B03","B08"], hb: ["A02","B00","B03","B08"] },
+      "7420201": { thpt: ["A00","B00","B08","D07"], vsat: ["A00","B00","B08","D07"], hb: ["A00","B00","B08","D07"] },
+      "7420201T": { thpt: ["A01","B08","D07","X28"], vsat: ["A01","B08","D07"], hb: ["A01","B08","D07","X28"] },
+      "7420203": { thpt: ["A00","A01","B00","B08"], vsat: ["A00","A01","B00","B08"], hb: ["A00","A01","B00","B08"] },
+      "7440112": { thpt: ["A00","B00","C02","D07"], vsat: ["A00","B00","C02","D07"], hb: ["A00","B00","C02","D07"] },
+      "7440301": { thpt: ["A00","A02","B00","D07"], vsat: ["A00","A02","B00","D07"], hb: ["A00","A02","B00","D07"] },
+      "7460108": { thpt: ["A00","A01","X06","X26"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X26"] },
+      "7460112": { thpt: ["A00","A01","A02","B00"], vsat: ["A00","A01","A02","B00"], hb: ["A00","A01","A02","B00"] },
+      "7460201": { thpt: ["A00","A01","A02","B00"], vsat: ["A00","A01","A02","B00"], hb: ["A00","A01","A02","B00"] },
+      "7480101": { thpt: ["A00","A01","X06","X26"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X26"] },
+      "7480102": { thpt: ["A00","A01","X06","X26"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X26"] },
+      "7480102C": { thpt: ["A01","D01","D07","X26"], vsat: ["A01","D01","D07"], hb: ["A01","D01","D07","X26"] },
+      "7480103": { thpt: ["A00","A01","X06","X26"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X26"] },
+      "7480103C": { thpt: ["A01","D01","D07","X26"], vsat: ["A01","D01","D07"], hb: ["A01","D01","D07","X26"] },
+      "7480104": { thpt: ["A00","A01","X06","X26"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X26"] },
+      "7480104C": { thpt: ["A01","D01","D07","X26"], vsat: ["A01","D01","D07"], hb: ["A01","D01","D07","X26"] },
+      "7480106": { thpt: ["A00","A01","X06","X07"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X07"] },
+      "7480107": { thpt: ["A00","A01","X06","X26"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X26"] },
+      "7480201": { thpt: ["A00","A01","X06","X26"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X26"] },
+      "7480201C": { thpt: ["A01","D01","D07","X26"], vsat: ["A01","D01","D07"], hb: ["A01","D01","D07","X26"] },
+      "7480201H": { thpt: ["A00","A01","X06","X26"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X26"] },
+      "7480202": { thpt: ["A00","A01","X06","X26"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X26"] },
+      "7510401": { thpt: ["A00","B00","D07","X11"], vsat: ["A00","B00","D07"], hb: ["A00","B00","D07","X11"] },
+      "7510401C": { thpt: ["A00","A01","D07","X27"], vsat: ["A00","A01","D07"], hb: ["A00","A01","D07","X27"] },
+      "7510601": { thpt: ["A00","A01","D01","X27"], vsat: ["A00","A01","D01"], hb: ["A00","A01","D01","X27"] },
+      "7510605": { thpt: ["A00","A01","D01","X27"], vsat: ["A00","A01","D01"], hb: ["A00","A01","D01","X27"] },
+      "7510605S": { thpt: ["A00","A01","D01","X27"], vsat: ["A00","A01","D01"], hb: ["A00","A01","D01","X27"] },
+      "7520103": { thpt: ["A00","A01","X06","X07"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X07"] },
+      "7520103C": { thpt: ["A00","A01","X26","X27"], vsat: ["A00","A01"], hb: ["A00","A01","X26","X27"] },
+      "7520114": { thpt: ["A00","A01","D07","X06"], vsat: ["A00","A01","D07"], hb: ["A00","A01","D07","X06"] },
+      "7520130": { thpt: ["A00","A01","X06","X07"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X07"] },
+      "7520201": { thpt: ["A00","A01","D07","X06"], vsat: ["A00","A01","D07"], hb: ["A00","A01","D07","X06"] },
+      "7520201C": { thpt: ["A00","A01","D07","X27"], vsat: ["A00","A01","D07"], hb: ["A00","A01","D07","X27"] },
+      "7520207": { thpt: ["A00","A01","X06","X07"], vsat: ["A00","A01"], hb: ["A00","A01","X06","X07"] },
+      "7520212": { thpt: ["A00","A01","A02","B08"], vsat: ["A00","A01","A02","B08"], hb: ["A00","A01","A02","B08"] },
+      "7520216": { thpt: ["A00","A01","D07","X06"], vsat: ["A00","A01","D07"], hb: ["A00","A01","D07","X06"] },
+      "7520216C": { thpt: ["A00","A01","X26","X27"], vsat: ["A00","A01"], hb: ["A00","A01","X26","X27"] },
+      "7520309": { thpt: ["A00","B00","D07","X11"], vsat: ["A00","B00","D07"], hb: ["A00","B00","D07","X11"] },
+      "7520320": { thpt: ["A00","A01","B00","D07"], vsat: ["A00","A01","B00","D07"], hb: ["A00","A01","B00","D07"] },
+      "7520401": { thpt: ["A00","A01","A02","C01"], vsat: ["A00","A01","A02","C01"], hb: ["A00","A01","A02","C01"] },
+      "7540101": { thpt: ["A00","A01","B00","D07"], vsat: ["A00","A01","B00","D07"], hb: ["A00","A01","B00","D07"] },
+      "7540101C": { thpt: ["A01","B08","D07","X27"], vsat: ["A01","B08","D07"], hb: ["A01","B08","D07","X27"] },
+      "7540104": { thpt: ["A00","A01","B00","D07"], vsat: ["A00","A01","B00","D07"], hb: ["A00","A01","B00","D07"] },
+      "7540105": { thpt: ["A00","A01","B00","X12"], vsat: ["A00","A01","B00"], hb: ["A00","A01","B00","X12"] },
+      "7540106": { thpt: ["A00","A01","B00","X12"], vsat: ["A00","A01","B00"], hb: ["A00","A01","B00","X12"] },
+      "7580101": { thpt: ["V00","V01","V02","V03"], vsat: ["V00","V01","V02","V03"], hb: ["V00","V01","V02","V03"] },
+      "7580105": { thpt: ["A00","A01","B00","D07"], vsat: ["A00","A01","B00","D07"], hb: ["A00","A01","B00","D07"] },
+      "7580201": { thpt: ["A00","A01","V00","X07"], vsat: ["A00","A01","V00"], hb: ["A00","A01","X07","V00"] },
+      "7580201C": { thpt: ["A00","A01","D07","X27"], vsat: ["A00","A01","D07"], hb: ["A00","A01","D07","X27"] },
+      "7580202": { thpt: ["A00","A01","V00","X07"], vsat: ["A00","A01","V00"], hb: ["A00","A01","X07","V00"] },
+      "7580205": { thpt: ["A00","A01","V00","X07"], vsat: ["A00","A01","V00"], hb: ["A00","A01","X07","V00"] },
+      "7580213": { thpt: ["A00","A01","B08","D07"], vsat: ["A00","A01","B08","D07"], hb: ["A00","A01","B08","D07"] },
+      "7580302": { thpt: ["A00","A01","X26","X27"], vsat: ["A00","A01"], hb: ["A00","A01","X26","X27"] },
+      "7620103": { thpt: ["A00","B00","X12","X16"], vsat: ["A00","B00"], hb: ["A00","B00","X12","X16"] },
+      "7620105": { thpt: ["A00","A02","B00","B08"], vsat: ["A00","A02","B00","B08"], hb: ["A00","A02","B00","B08"] },
+      "7620109": { thpt: ["A00","B00","B08","X12"], vsat: ["A00","B00","B08"], hb: ["A00","B00","B08","X12"] },
+      "7620110": { thpt: ["A02","B00","B08","X12"], vsat: ["A02","B00","B08"], hb: ["A02","B00","B08","X12"] },
+      "7620112": { thpt: ["A00","B00","B08","X12"], vsat: ["A00","B00","B08"], hb: ["A00","B00","B08","X12"] },
+      "7620112C": { thpt: ["A00","A01","B00","B08"], vsat: ["A00","A01","B00","B08"], hb: ["A00","A01","B00","B08"] },
+      "7620113": { thpt: ["A00","B00","B08","X12"], vsat: ["A00","B00","B08"], hb: ["A00","B00","B08","X12"] },
+      "7620114": { thpt: ["A00","C02","D01","X25"], vsat: ["A00","C02","D01"], hb: ["A00","C02","D01","X25"] },
+      "7620114H": { thpt: ["A00","C02","D01","X25"], vsat: ["A00","C02","D01"], hb: ["A00","C02","D01","X25"] },
+      "7620115": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7620115H": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7620301": { thpt: ["A00","B00","B08","X12"], vsat: ["A00","B00","B08"], hb: ["A00","B00","B08","X12"] },
+      "7620301T": { thpt: ["A01","B08","D07","X28"], vsat: ["A01","B08","D07"], hb: ["A01","B08","D07","X28"] },
+      "7620302": { thpt: ["A00","B00","B08","X12"], vsat: ["A00","B00","B08"], hb: ["A00","B00","B08","X12"] },
+      "7620305": { thpt: ["A00","B00","B08","X12"], vsat: ["B00","B08","A00"], hb: ["A00","B00","B08","X12"] },
+      "7640101": { thpt: ["A02","B00","D07","X12"], vsat: ["A02","B00","D07"], hb: ["A02","B00","D07","X12"] },
+      "7640101C": { thpt: ["A01","B08","D07","X27"], vsat: ["A01","B08","D07"], hb: ["A01","B08","D07","X27"] },
+      "7720203": { thpt: ["A00","B00","C02","D07"], vsat: ["A00","B00","C02","D07"], hb: ["A00","B00","C02","D07"] },
+      "7810101": { thpt: ["C00","D01","D14","D15"], vsat: ["C00","D01","D14","D15"], hb: ["C00","D01","D14","D15"] },
+      "7810101H": { thpt: ["C00","D01","D14","D15"], vsat: ["C00","D01","D14","D15"], hb: ["C00","D01","D14","D15"] },
+      "7810101S": { thpt: ["C00","D01","D14","D15"], vsat: ["C00","D01","D14","D15"], hb: ["C00","D01","D14","D15"] },
+      "7810103": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7810103C": { thpt: ["A01","D01","D07","X26"], vsat: ["A01","D01","D07"], hb: ["A01","D01","D07","X26"] },
+      "7850101": { thpt: ["A00","A01","B00","D07"], vsat: ["A00","A01","B00","D07"], hb: ["A00","A01","B00","D07"] },
+      "7850102": { thpt: ["A00","A01","C02","D01"], vsat: ["A00","A01","C02","D01"], hb: ["A00","A01","C02","D01"] },
+      "7850103": { thpt: ["A00","A01","B00","D07"], vsat: ["A00","A01","B00","D07"], hb: ["A00","A01","B00","D07"] }
+    };
+
+    const SCORES_2015_2020 = {
+      "7140202": { "2015": 22.0, "2016": 20.25, "2017": 22.0, "2018": 19.75, "2019": 21.25, "2020": 22.25 },
+      "7140204": { "2015": 22.0, "2016": 18.0, "2017": 22.75, "2018": 21.5, "2019": 22.5, "2020": 21.0 },
+      "7140206": { "2015": 16.0, "2016": 15.0, "2017": 17.75, "2018": 17.75, "2019": 18.25, "2020": 17.5 },
+      "7140209": { "2015": 23.25, "2016": 22.25, "2017": 23.5, "2018": 20.75, "2019": 22.5, "2020": 24.0 },
+      "7140210": { "2016": 16.5, "2017": 16.5, "2018": 17.25, "2019": 18.25, "2020": 18.5 },
+      "7140211": { "2015": 21.75, "2016": 20.75, "2017": 21.75, "2018": 18.75, "2019": 21.75, "2020": 18.5 },
+      "7140212": { "2015": 22.75, "2016": 21.25, "2017": 23.25, "2018": 19.75, "2019": 22.25, "2020": 22.25 },
+      "7140213": { "2015": 21.25, "2016": 19.5, "2017": 21.0, "2018": 17.0, "2019": 20.75, "2020": 18.5 },
+      "7140217": { "2015": 24.25, "2016": 21.25, "2017": 25.0, "2018": 22.25, "2019": 22.5, "2020": 22.5 },
+      "7140218": { "2015": 23.0, "2016": 19.25, "2017": 23.75, "2018": 21.0, "2019": 22.75, "2020": 19.0 },
+      "7140219": { "2015": 23.75, "2016": 20.5, "2017": 24.0, "2018": 21.25, "2019": 22.5, "2020": 22.25 },
+      "7140231": { "2015": 22.25, "2016": 21.0, "2017": 24.5, "2018": 21.75, "2019": 23.5, "2020": 23.75 },
+      "7140233": { "2015": 18.0, "2016": 15.0, "2017": 16.25, "2018": 17.0, "2019": 18.5, "2020": 18.5 },
+      "7220201": { "2015": 22.0, "2016": 19.5, "2017": 23.5, "2018": 21.25, "2019": 22.25, "2020": 24.5 },
+      "7220203": { "2015": 18.25, "2016": 15.0, "2017": 18.0, "2018": 16.25, "2019": 17.0, "2020": 17.0 },
+      "7229001": { "2015": 21.75, "2016": 18.75, "2017": 21.5, "2018": 19.25, "2019": 19.25, "2020": 22.0 },
+      "7229030": { "2015": 22.75, "2016": 18.5, "2017": 22.75, "2018": 18.5, "2019": 19.75, "2020": 22.0 },
+      "7310101": { "2015": 21.0, "2016": 19.75, "2017": 21.25, "2018": 19.0, "2019": 20.75, "2020": 24.5 },
+      "7310201": { "2015": 23.0, "2016": 20.75, "2017": 23.5, "2018": 20.25, "2019": 21.25, "2020": 24.0 },
+      "7310301": { "2015": 22.25, "2016": 18.0, "2017": 22.75, "2018": 20.25, "2019": 21.25, "2020": 24.0 },
+      "7310630": { "2015": 23.25, "2016": 21.75, "2017": 24.5, "2018": 21.0, "2019": 22.25, "2020": 24.5 },
+      "7320201": { "2015": 18.5, "2016": 15.5, "2017": 17.75, "2018": 15.0, "2019": 16.5, "2020": 18.5 },
+      "7340101": { "2015": 21.5, "2016": 20.25, "2017": 22.5, "2018": 20.0, "2019": 22.0, "2020": 25.25 },
+      "7340115": { "2015": 21.0, "2016": 19.0, "2017": 22.25, "2018": 19.75, "2019": 21.5, "2020": 25.0 },
+      "7340120": { "2015": 22.25, "2016": 17.25, "2017": 22.25, "2018": 20.25, "2019": 22.25, "2020": 25.75 },
+      "7340121": { "2015": 21.25, "2016": 15.0, "2017": 21.25, "2018": 19.25, "2019": 21.0, "2020": 24.75 },
+      "7340201": { "2015": 21.25, "2016": 18.5, "2017": 21.75, "2018": 19.25, "2019": 21.0, "2020": 24.75 },
+      "7340301": { "2015": 22.0, "2016": 20.0, "2017": 22.75, "2018": 19.5, "2019": 21.25, "2020": 25.0 },
+      "7340302": { "2015": 21.25, "2016": 17.75, "2017": 21.0, "2018": 18.5, "2019": 20.25, "2020": 24.0 },
+      "7380101": { "2015": 24.25, "2016": 23.0, "2017": 25.25, "2018": 20.75, "2019": 21.75, "2020": 24.5 },
+      "7420101": { "2015": 19.5, "2016": 18.0, "2017": 17.5, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7420201": { "2015": 22.25, "2016": 21.0, "2017": 22.75, "2018": 18.25, "2019": 17.0, "2020": 21.0 },
+      "7420203": { "2015": 20.25, "2016": 15.0, "2017": 18.75, "2018": 14.25, "2019": 14.0, "2020": 15.0 },
+      "7440112": { "2015": 23.25, "2016": 21.5, "2017": 19.75, "2018": 15.5, "2019": 15.25, "2020": 15.0 },
+      "7440301": { "2015": 19.5, "2016": 18.25, "2017": 17.0, "2018": 14.25, "2019": 14.0, "2020": 15.0 },
+      "7460112": { "2015": 19.5, "2016": 15.0, "2017": 15.5, "2018": 15.25, "2019": 14.0, "2020": 15.0 },
+      "7480101": { "2015": 18.0, "2016": 18.0, "2017": 16.5, "2018": 15.75, "2019": 16.0, "2020": 21.0 },
+      "7480102": { "2015": 19.0, "2016": 18.0, "2017": 18.25, "2018": 15.75, "2019": 15.0, "2020": 16.5 },
+      "7480103": { "2015": 19.75, "2016": 18.75, "2017": 20.5, "2018": 17.75, "2019": 17.5, "2020": 22.5 },
+      "7480104": { "2015": 18.25, "2016": 17.0, "2017": 16.5, "2018": 15.0, "2019": 15.0, "2020": 19.0 },
+      "7480106": { "2015": 18.25, "2016": 17.0, "2017": 16.5, "2018": 15.25, "2019": 15.0, "2020": 16.5 },
+      "7480201": { "2015": 20.75, "2016": 19.25, "2017": 20.25, "2018": 18.25, "2019": 19.75, "2020": 24.25 },
+      "7510401": { "2015": 21.0, "2016": 20.5, "2017": 21.25, "2018": 17.25, "2019": 15.0, "2020": 19.0 },
+      "7510601": { "2015": 19.5, "2016": 17.75, "2017": 18.75, "2018": 17.5, "2019": 18.0, "2020": 22.5 },
+      "7520103": { "2015": 19.75, "2016": 19.0, "2017": 20.5, "2018": 17.5, "2019": 18.75, "2020": 23.25 },
+      "7520114": { "2015": 19.5, "2016": 19.0, "2017": 20.5, "2018": 17.0, "2019": 16.25, "2020": 21.5 },
+      "7520201": { "2016": 20.0, "2017": 20.0, "2018": 16.5, "2019": 16.0, "2020": 20.0 },
+      "7520207": { "2015": 18.75, "2016": 17.5, "2017": 18.25, "2018": 15.0, "2019": 15.0, "2020": 16.5 },
+      "7520216": { "2015": 18.75, "2016": 18.5, "2017": 19.0, "2018": 16.5, "2019": 16.0, "2020": 21.5 },
+      "7520309": { "2017": 15.5, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7520320": { "2015": 19.25, "2016": 18.25, "2017": 16.5, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7520401": { "2015": 18.25, "2016": 17.5, "2017": 15.5, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7540101": { "2015": 21.75, "2016": 18.0, "2017": 21.75, "2018": 18.75, "2019": 19.5, "2020": 23.5 },
+      "7540104": { "2015": 19.75, "2016": 15.0, "2017": 18.0, "2018": 14.25, "2019": 14.0, "2020": 15.0 },
+      "7540105": { "2015": 20.0, "2016": 15.0, "2017": 19.0, "2018": 16.75, "2019": 16.0, "2020": 17.0 },
+      "7580201": { "2015": 19.75, "2016": 20.0, "2017": 19.25, "2018": 16.0, "2019": 16.0, "2020": 21.0 },
+      "7580202": { "2016": 15.0, "2017": 15.5, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7580205": { "2016": 15.0, "2017": 18.0, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7580212": { "2015": 18.25, "2016": 16.0, "2017": 15.5, "2018": 14.0, "2019": 14.0 },
+      "7620103": { "2015": 17.75, "2016": 15.0, "2017": 15.5, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7620105": { "2015": 19.25, "2016": 19.25, "2017": 16.25, "2018": 14.5, "2019": 14.0, "2020": 15.0 },
+      "7620109": { "2015": 20.25, "2016": 18.5, "2017": 20.25, "2018": 15.5, "2019": 15.0, "2020": 15.0 },
+      "7620110": { "2015": 18.5, "2016": 15.0, "2017": 17.25, "2018": 14.5, "2019": 14.0, "2020": 15.0 },
+      "7620112": { "2015": 21.0, "2016": 18.25, "2017": 20.75, "2018": 16.0, "2019": 15.0, "2020": 16.0 },
+      "7620113": { "2015": 17.75, "2016": 16.25, "2017": 15.5, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7620115": { "2015": 20.25, "2016": 17.25, "2017": 18.5, "2018": 17.5, "2019": 17.5, "2020": 22.5 },
+      "7620116": { "2015": 18.75, "2016": 15.75, "2017": 15.5, "2018": 14.0, "2019": 14.0 },
+      "7620205": { "2015": 17.75, "2016": 17.25, "2017": 15.5, "2018": 14.0 },
+      "7620301": { "2015": 19.0, "2016": 15.0, "2017": 17.0, "2018": 15.5, "2019": 15.0, "2020": 16.0 },
+      "7620302": { "2015": 18.0, "2016": 16.0, "2017": 16.25, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7620305": { "2015": 18.5, "2016": 17.75, "2017": 15.5, "2018": 14.5, "2019": 14.0, "2020": 15.0 },
+      "7640101": { "2015": 20.5, "2016": 20.15, "2017": 21.75, "2018": 18.0, "2019": 19.5, "2020": 22.25 },
+      "7720203": { "2017": 24.0, "2018": 20.0, "2019": 21.0, "2020": 24.75 },
+      "7810103": { "2015": 21.25, "2016": 19.0, "2017": 22.5, "2018": 19.75, "2019": 21.0, "2020": 24.25 },
+      "7850101": { "2015": 21.25, "2016": 18.75, "2017": 21.0, "2018": 15.75, "2019": 15.0, "2020": 18.0 },
+      "7850102": { "2015": 20.0, "2016": 15.0, "2017": 18.75, "2018": 16.5, "2019": 17.25, "2020": 21.5 },
+      "7850103": { "2015": 20.25, "2016": 16.0, "2017": 19.0, "2018": 15.25, "2019": 15.0, "2020": 18.0 },
+      "7420201T": { "2017": 17.5, "2018": 15.5, "2019": 16.0, "2020": 16.0 },
+      "7620301T": { "2017": 15.75, "2018": 15.5, "2019": 15.0, "2020": 15.0 },
+      "7220201C": { "2018": 16.5, "2019": 19.75, "2020": 20.5 },
+      "7340120C": { "2017": 19.0, "2018": 17.75, "2019": 19.25, "2020": 23.0 },
+      "7340201C": { "2019": 15.0, "2020": 21.0 },
+      "7480201C": { "2017": 17.25, "2018": 15.0, "2019": 17.0, "2020": 20.0 },
+      "7510401C": { "2017": 17.5, "2018": 15.5, "2019": 15.0, "2020": 16.0 },
+      "7580201C": { "2019": 15.0, "2020": 15.0 },
+      "7520201C": { "2018": 15.5, "2019": 15.0, "2020": 15.0 },
+      "7540101C": { "2018": 15.0, "2019": 15.0, "2020": 15.25 },
+      "7220201H": { "2015": 19.25, "2016": 15.0, "2017": 19.25, "2018": 19.0, "2019": 19.5, "2020": 22.25 },
+      "7310630H": { "2015": 21.25, "2016": 18.5, "2017": 21.25, "2018": 19.0, "2019": 19.75, "2020": 22.5 },
+      "7340101H": { "2015": 18.75, "2016": 17.5, "2017": 18.5, "2018": 17.5, "2019": 18.5, "2020": 22.75 },
+      "7380101H": { "2015": 22.75, "2016": 21.5, "2017": 23.0, "2018": 18.75, "2019": 19.25, "2020": 22.5 },
+      "7480201H": { "2015": 16.75, "2016": 17.25, "2017": 15.5, "2018": 15.0, "2019": 14.0, "2020": 18.0 },
+      "7580201H": { "2015": 17.75, "2016": 15.5, "2017": 15.5, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7620102H": { "2015": 16.25, "2016": 16.0, "2017": 15.5, "2018": 14.0 },
+      "7620109H": { "2015": 16.25, "2016": 15.0, "2017": 15.5, "2018": 14.0, "2019": 14.0 },
+      "7620114H": { "2015": 17.25, "2016": 15.0, "2017": 15.5, "2018": 14.0, "2019": 14.0, "2020": 15.0 },
+      "7620115H": { "2015": 17.5, "2016": 15.0, "2017": 15.5, "2018": 14.5, "2019": 14.5, "2020": 15.75 },
+      "7620301H": { "2015": 16.0, "2016": 15.0, "2017": 15.5, "2018": 14.0, "2019": 14.0 }
+    };
+
+    const MAJORS_DATA = [
+  {
+    "code": "7220201C",
+    "name": "Ngôn ngữ Anh (CTCLC)",
+    "unit": "Khoa Ngoại ngữ",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4 năm",
+    "scores": { "2021": 26.25, "2022": 26.0, "2023": 24.0, "2024": 24.4, "2025": 23.0, "2026": 23.4, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340101C",
+    "name": "Quản trị kinh doanh (CTCLC)",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": 26.5, "2023": 23.2, "2024": 23.1, "2025": 19.62, "2026": 20.01, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340120C",
+    "name": "Kinh doanh quốc tế (CTCLC)",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4 năm",
+    "scores": { "2021": 27.0, "2022": 27.75, "2023": 24.2, "2024": 23.7, "2025": 20.75, "2026": 21.5, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340201C",
+    "name": "Tài chính - Ngân hàng (CTCLC)",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4 năm",
+    "scores": { "2021": 26.25, "2022": 26.5, "2023": 23.1, "2024": 23.5, "2025": 20.1, "2026": 20.85, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7420201T",
+    "name": "Công nghệ sinh học (CTTT)",
+    "unit": "Viện Công nghệ sinh học và Thực phẩm",
+    "program": "Chương trình tiên tiến",
+    "duration": "4 năm",
+    "scores": { "2021": 21.0, "2022": 25.25, "2023": 21.7, "2024": 20.75, "2025": 18.68, "2026": 15.0, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7480102C",
+    "name": "Mạng máy tính và truyền thông dữ liệu (CTCLC)",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 17.75, "2026": 18.85, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480103C",
+    "name": "Kỹ thuật phần mềm (CTCLC)",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": 26.5, "2023": 23.4, "2024": 22.9, "2025": 19.4, "2026": 20.1, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480104C",
+    "name": "Hệ thống thông tin (CTCLC)",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": 22.8, "2025": 18.8, "2026": 19.28, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480201C",
+    "name": "Công nghệ thông tin (CTCLC)",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": 25.75, "2022": 27.75, "2023": 24.1, "2024": 23.7, "2025": 20.25, "2026": 21.4, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7510401C",
+    "name": "Công nghệ kỹ thuật hóa học (CTCLC)",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 23.0, "2023": 21.5, "2024": 21.05, "2025": 15.0, "2026": 17.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520103C",
+    "name": "Kỹ thuật cơ khí (CTCLC)",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": null, "2026": 19.5, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520201C",
+    "name": "Kỹ thuật điện (CTCLC)",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 21.75, "2023": 21.25, "2024": 21.9, "2025": 17.6, "2026": 20.86, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520216C",
+    "name": "Kỹ thuật điều khiển và tự động hóa (CTCLC)",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": 22.1, "2024": 22.45, "2025": 18.65, "2026": 22.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7540101C",
+    "name": "Công nghệ thực phẩm (CTCLC)",
+    "unit": "Viện Công nghệ sinh học và Thực phẩm",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": 24.25, "2022": 25.5, "2023": 20.0, "2024": 20.0, "2025": 16.67, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7580201C",
+    "name": "Kỹ thuật xây dựng (CTCLC)",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": 22.0, "2022": 23.5, "2023": 20.6, "2024": 20.0, "2025": 15.15, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620112C",
+    "name": "Bảo vệ thực vật (CTCLC)",
+    "unit": "Trường Nông nghiệp",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": null, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620301T",
+    "name": "Nuôi trồng thủy sản (CTTT)",
+    "unit": "Trường Thủy sản",
+    "program": "Chương trình tiên tiến",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 20.5, "2023": 15.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7640101C",
+    "name": "Thú y (CTCLC)",
+    "unit": "Trường Nông nghiệp",
+    "program": "Chương trình chất lượng cao",
+    "duration": "5 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 18.0, "2026": 17.12, "2027": "" },
+    "degree": "Bác sĩ Thú y"
+  },
+  {
+    "code": "7810103C",
+    "name": "Quản trị dịch vụ du lịch và lữ hành (CTCLC)",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình chất lượng cao",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": 24.75, "2023": 22.95, "2024": 22.9, "2025": 19.1, "2026": 19.2, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140201",
+    "name": "Giáo dục Mầm non",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": 25.95, "2025": 25.87, "2026": 25.82, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140202",
+    "name": "Giáo dục Tiểu học",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 27.75, "2022": null, "2023": 24.41, "2024": 25.65, "2025": 26.09, "2026": 26.85, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140204",
+    "name": "Giáo dục Công dân",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 25.25, "2022": null, "2023": 26.86, "2024": 27.31, "2025": 27.71, "2026": 26.68, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140206",
+    "name": "Giáo dục Thể chất",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 25.75, "2022": null, "2023": 23.5, "2024": 25.6, "2025": 23.23, "2026": 25.36, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140209",
+    "name": "Sư phạm Toán học",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 29.25, "2022": null, "2023": 26.18, "2024": 26.79, "2025": 27.67, "2026": 28.12, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140210",
+    "name": "Sư phạm Tin học",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 24.0, "2022": null, "2023": 23.25, "2024": 24.56, "2025": 24.5, "2026": 26.16, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140211",
+    "name": "Sư phạm Vật lý",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 27.75, "2022": null, "2023": 25.65, "2024": 26.22, "2025": 27.19, "2026": 27.62, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140212",
+    "name": "Sư phạm Hóa học",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 29.0, "2022": null, "2023": 25.76, "2024": 26.6, "2025": 27.23, "2026": 27.93, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140213",
+    "name": "Sư phạm Sinh học",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 25.0, "2022": null, "2023": 24.45, "2024": 25.38, "2025": 25.52, "2026": 26.6, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140217",
+    "name": "Sư phạm Ngữ văn",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 27.75, "2022": null, "2023": 26.63, "2024": 27.83, "2025": 28.23, "2026": 27.16, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140218",
+    "name": "Sư phạm Lịch sử",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 26.0, "2022": null, "2023": 26.75, "2024": 28.43, "2025": 28.61, "2026": 27.82, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140219",
+    "name": "Sư phạm Địa lý",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 26.0, "2022": null, "2023": 26.23, "2024": 27.9, "2025": 28.32, "2026": 27.25, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140231",
+    "name": "Sư phạm Tiếng Anh",
+    "unit": "Khoa Ngoại ngữ",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 28.0, "2022": null, "2023": 26.1, "2024": 26.93, "2025": 26.78, "2026": 27.06, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140233",
+    "name": "Sư phạm Tiếng Pháp",
+    "unit": "Khoa Ngoại ngữ",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 24.25, "2022": null, "2023": 23.1, "2024": 23.7, "2025": 22.51, "2026": 23.54, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140247",
+    "name": "Sư phạm Khoa học tự nhiên",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": 25.81, "2025": 25.99, "2026": 27.09, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7140249",
+    "name": "Sư phạm Lịch sử - Địa lý",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 28.46, "2026": 26.77, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7220201",
+    "name": "Ngôn ngữ Anh (2 chuyên ngành: Ngôn ngữ Anh; Phiên dịch - Biên dịch tiếng Anh)",
+    "unit": "Khoa Ngoại ngữ",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 27.75, "2022": 28.25, "2023": 25.25, "2024": 25.2, "2025": 24.48, "2026": 24.37, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7220201H",
+    "name": "Ngôn ngữ Anh - học tại Cơ sở Hậu Giang",
+    "unit": "Khoa Ngoại ngữ (Học tại Cơ sở Hậu Giang)",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 26.0, "2022": 25.5, "2023": 23.5, "2024": 24.45, "2025": 23.0, "2026": 21.6, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7220203",
+    "name": "Ngôn ngữ Pháp",
+    "unit": "Khoa Ngoại ngữ",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 24.0, "2022": 24.5, "2023": 21.75, "2024": 21.0, "2025": 20.6, "2026": 20.15, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7229001",
+    "name": "Triết học",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 24.0, "2022": 25.0, "2023": 25.1, "2024": 25.51, "2025": 25.41, "2026": 23.55, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7229030",
+    "name": "Văn học",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 25.75, "2022": 26.75, "2023": 24.16, "2024": 26.1, "2025": 26.5, "2026": 25.47, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7310101",
+    "name": "Kinh tế",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 28.25, "2022": 28.25, "2023": 24.26, "2024": 24.1, "2025": 21.61, "2026": 22.51, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7310201",
+    "name": "Chính trị học",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 26.0, "2022": 25.0, "2023": 25.85, "2024": 25.9, "2025": 26.29, "2026": 25.08, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7310301",
+    "name": "Xã hội học",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 26.25, "2022": 26.5, "2023": 26.1, "2024": 26.19, "2025": 26.12, "2026": 24.01, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7310403",
+    "name": "Tâm lý học giáo dục",
+    "unit": "Trường Sư phạm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 26.75, "2026": 24.15, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7310630",
+    "name": "Việt Nam học (Chuyên ngành Hướng dẫn viên du lịch)",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 27.25, "2022": 27.75, "2023": 24.63, "2024": null, "2025": null, "2026": null, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7310630H",
+    "name": "Việt Nam học - Khu Hòa An (Chuyên ngành Hướng dẫn viên du lịch)",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn (Học tại Cơ sở Hậu Giang)",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 24.75, "2022": 25.0, "2023": 22.0, "2024": null, "2025": null, "2026": null, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7320101",
+    "name": "Báo chí",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": 26.87, "2025": 26.75, "2026": 24.9, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7320104",
+    "name": "Truyền thông đa phương tiện",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": 28.5, "2023": 24.8, "2024": 24.94, "2025": 24.11, "2026": 23.9, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7320201",
+    "name": "Thông tin - thư viện",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 21.5, "2022": 22.0, "2023": 21.5, "2024": 22.15, "2025": 17.81, "2026": 19.65, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340101",
+    "name": "Quản trị kinh doanh",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 28.75, "2022": 29.0, "2023": 24.35, "2024": 24.05, "2025": 21.5, "2026": 22.24, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340101H",
+    "name": "Quản trị kinh doanh - học tại Cơ sở Hậu Giang",
+    "unit": "Trường Kinh tế (Học tại Cơ sở Hậu Giang)",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 26.25, "2022": 26.0, "2023": 23.0, "2024": 21.5, "2025": 18.95, "2026": 17.1, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340115",
+    "name": "Marketing",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 29.0, "2022": 29.25, "2023": 25.35, "2024": 24.6, "2025": 22.96, "2026": 23.4, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340120",
+    "name": "Kinh doanh quốc tế",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 29.0, "2022": 29.25, "2023": 25.1, "2024": 24.8, "2025": 22.47, "2026": 23.54, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340121",
+    "name": "Kinh doanh thương mại",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 28.25, "2022": 28.75, "2023": 24.61, "2024": 24.5, "2025": 21.75, "2026": 22.4, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340122",
+    "name": "Thương mại điện tử",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 22.23, "2026": 22.41, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340201",
+    "name": "Tài chính - Ngân hàng",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 28.75, "2022": 29.25, "2023": 25.0, "2024": 24.8, "2025": 22.9, "2026": 23.97, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340205",
+    "name": "Công nghệ tài chính",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": null, "2026": 21.68, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340301",
+    "name": "Kế toán",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 28.5, "2022": 28.75, "2023": 24.76, "2024": 24.2, "2025": 22.61, "2026": 23.78, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340301S",
+    "name": "Kế toán - học tại Khu Sóc Trăng",
+    "unit": "Trường Kinh tế (Học tại Khu Sóc Trăng)",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 18.38, "2026": 19.3, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7340302",
+    "name": "Kiểm toán",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 27.5, "2022": 28.0, "2023": 24.58, "2024": 23.7, "2025": 21.75, "2026": 23.09, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7380101",
+    "name": "Luật",
+    "unit": "Khoa Luật",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 27.25, "2022": 27.75, "2023": 25.1, "2024": 26.01, "2025": 25.97, "2026": 23.88, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7380101H",
+    "name": "Luật - học tại Cơ sở Hậu Giang",
+    "unit": "Khoa Luật (Học tại Cơ sở Hậu Giang)",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 25.75, "2022": 25.5, "2023": 22.5, "2024": 25.5, "2025": 25.1, "2026": 20.0, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7380101S",
+    "name": "Luật - học tại Khu Sóc Trăng",
+    "unit": "Khoa Luật (Học tại Khu Sóc Trăng)",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 24.27, "2026": 20.0, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7380103",
+    "name": "Luật dân sự và tố tụng dân sự",
+    "unit": "Khoa Luật",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 25.69, "2026": 20.55, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7380107",
+    "name": "Luật kinh tế",
+    "unit": "Khoa Luật",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": 25.85, "2024": 26.85, "2025": 26.39, "2026": 24.5, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7420101",
+    "name": "Sinh học",
+    "unit": "Trường Khoa học Tự nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 19.5, "2022": 22.0, "2023": 23.3, "2024": 15.0, "2025": 19.61, "2026": 21.36, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7420201",
+    "name": "Công nghệ sinh học",
+    "unit": "Viện Công nghệ sinh học và Thực phẩm",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 25.75, "2022": 28.0, "2023": 23.64, "2024": 20.0, "2025": 20.2, "2026": 21.53, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7420203",
+    "name": "Sinh học ứng dụng",
+    "unit": "Trường Nông nghiệp",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 22.0, "2023": 21.75, "2024": 15.0, "2025": 17.15, "2026": 19.55, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7440112",
+    "name": "Hóa học",
+    "unit": "Trường Khoa học Tự nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 21.5, "2022": 26.5, "2023": 23.15, "2024": 23.15, "2025": 22.28, "2026": 24.63, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7440301",
+    "name": "Khoa học môi trường",
+    "unit": "Khoa Môi trường và Tài nguyên thiên nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 22.5, "2023": 20.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7460108",
+    "name": "Khoa học dữ liệu",
+    "unit": "Trường Khoa học Tự nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": null, "2026": 19.2, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7460112",
+    "name": "Toán ứng dụng",
+    "unit": "Trường Khoa học Tự nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 22.0, "2022": 25.5, "2023": 22.85, "2024": 23.23, "2025": 21.77, "2026": 23.8, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7460201",
+    "name": "Thống kê",
+    "unit": "Trường Khoa học Tự nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": 19.5, "2023": 22.4, "2024": 21.6, "2025": 18.41, "2026": 19.24, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7480101",
+    "name": "Khoa học máy tính",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 27.0, "2022": 28.5, "2023": 24.4, "2024": 24.43, "2025": 23.07, "2026": 23.22, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480102",
+    "name": "Mạng máy tính và truyền thông dữ liệu",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 25.25, "2022": 27.5, "2023": 22.85, "2024": 22.9, "2025": 21.01, "2026": 20.7, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480103",
+    "name": "Kỹ thuật phần mềm",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 27.5, "2022": 28.75, "2023": 24.8, "2024": 24.83, "2025": 23.05, "2026": 22.2, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480104",
+    "name": "Hệ thống thông tin",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 25.75, "2022": 27.5, "2023": 22.65, "2024": 23.48, "2025": 21.38, "2026": 20.85, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480106",
+    "name": "Kỹ thuật máy tính (Thiết kế vi mạch bán dẫn)",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 24.5, "2022": 27.25, "2023": 22.8, "2024": 24.28, "2025": 24.0, "2026": 24.03, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480107",
+    "name": "Trí tuệ nhân tạo",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 23.04, "2026": 20.55, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480201",
+    "name": "Công nghệ thông tin",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 28.5, "2022": 29.25, "2023": 25.16, "2024": 25.35, "2025": 24.78, "2026": 23.73, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480201H",
+    "name": "Công nghệ thông tin - học tại Cơ sở Hậu Giang",
+    "unit": "Trường Công nghệ thông tin và Truyền thông (Học tại Cơ sở Hậu Giang)",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 24.25, "2022": 26.75, "2023": 23.25, "2024": 23.05, "2025": 21.15, "2026": 17.6, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7480202",
+    "name": "An toàn thông tin",
+    "unit": "Trường Công nghệ thông tin và Truyền thông",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": 28.0, "2023": 23.6, "2024": 23.75, "2025": 22.5, "2026": 22.85, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7510401",
+    "name": "Công nghệ kỹ thuật hóa học",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 26.0, "2022": 28.0, "2023": 23.95, "2024": 23.55, "2025": 22.59, "2026": 24.61, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7510601",
+    "name": "Quản lý công nghiệp",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 26.75, "2022": 27.75, "2023": 23.61, "2024": 23.0, "2025": 20.61, "2026": 21.83, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7510605",
+    "name": "Logistics và Quản lý chuỗi cung ứng",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": 29.0, "2023": 24.75, "2024": 25.1, "2025": 23.65, "2026": 24.32, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7510605S",
+    "name": "Logistics và Quản lý chuỗi cung ứng - học tại Khu Sóc Trăng",
+    "unit": "Trường Bách khoa (Học tại Khu Sóc Trăng)",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 18.5, "2026": 17.75, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7520103",
+    "name": "Kỹ thuật cơ khí (Cơ khí chế tạo máy)",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 26.75, "2022": 27.5, "2023": 23.33, "2024": 23.53, "2025": 22.05, "2026": 23.84, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520114",
+    "name": "Kỹ thuật cơ điện tử",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 25.5, "2022": 27.0, "2023": 23.1, "2024": 23.63, "2025": 22.35, "2026": 24.22, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520130",
+    "name": "Kỹ thuật ô tô",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": 24.2, "2025": 22.15, "2026": 23.2, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520201",
+    "name": "Kỹ thuật điện",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 25.25, "2022": 26.75, "2023": 22.75, "2024": 23.4, "2025": 21.8, "2026": 23.6, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520207",
+    "name": "Kỹ thuật điện tử - viễn thông",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 23.5, "2022": 26.25, "2023": 22.15, "2024": 23.0, "2025": 20.95, "2026": 22.69, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520212",
+    "name": "Kỹ thuật y sinh",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": 22.8, "2025": 21.0, "2026": 22.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520216",
+    "name": "Kỹ thuật điều khiển và tự động hóa",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 26.0, "2022": 27.75, "2023": 23.3, "2024": 24.05, "2025": 23.35, "2026": 25.33, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520309",
+    "name": "Kỹ thuật vật liệu",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 20.75, "2022": 23.0, "2023": 21.35, "2024": 22.15, "2025": 19.7, "2026": 21.51, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520320",
+    "name": "Kỹ thuật môi trường",
+    "unit": "Khoa Môi trường và Tài nguyên thiên nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 22.0, "2023": 20.2, "2024": 15.0, "2025": 15.0, "2026": 15.95, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7520401",
+    "name": "Vật lý kỹ thuật",
+    "unit": "Trường Khoa học Tự nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 19.5, "2022": 21.0, "2023": 18.0, "2024": 21.0, "2025": 21.55, "2026": 22.46, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7540101",
+    "name": "Công nghệ thực phẩm",
+    "unit": "Viện Công nghệ sinh học và Thực phẩm",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 28.0, "2022": 28.25, "2023": 23.83, "2024": 20.5, "2025": 20.28, "2026": 21.55, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7540104",
+    "name": "Công nghệ sau thu hoạch",
+    "unit": "Viện Công nghệ sinh học và Thực phẩm",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 23.75, "2023": 22.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7540105",
+    "name": "Công nghệ chế biến thủy sản",
+    "unit": "Trường Thủy sản",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 24.25, "2022": 26.25, "2023": 21.25, "2024": 16.0, "2025": 15.4, "2026": 16.3, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7540106",
+    "name": "Đảm bảo chất lượng và an toàn thực phẩm",
+    "unit": "Trường Thủy sản",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 17.0, "2026": 19.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7580101",
+    "name": "Kiến trúc",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "5 năm",
+    "scores": { "2021": null, "2022": null, "2023": 18.0, "2024": 21.5, "2025": 18.1, "2026": 15.5, "2027": "" },
+    "degree": "Kiến trúc sư"
+  },
+  {
+    "code": "7580105",
+    "name": "Quy hoạch vùng và đô thị",
+    "unit": "Khoa Môi trường và Tài nguyên thiên nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": 18.0, "2024": 18.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7580201",
+    "name": "Kỹ thuật xây dựng",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 25.25, "2022": 26.75, "2023": 22.5, "2024": 21.2, "2025": 16.1, "2026": 18.5, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7580202",
+    "name": "Kỹ thuật xây dựng công trình thủy",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 19.5, "2023": 15.45, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7580205",
+    "name": "Kỹ thuật xây dựng công trình giao thông (2 chuyên ngành: Kỹ thuật xây dựng công trình giao thông; Đường sắt tốc độ cao)",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 21.25, "2022": 24.25, "2023": 21.6, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7580213",
+    "name": "Kỹ thuật cấp thoát nước",
+    "unit": "Khoa Môi trường và Tài nguyên thiên nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": 19.5, "2023": 20.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7580302",
+    "name": "Quản lý xây dựng",
+    "unit": "Trường Bách khoa",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": null, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620103",
+    "name": "Khoa học đất (Quản lý đất và công nghệ phân bón)",
+    "unit": "Trường Nông nghiệp",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 19.5, "2023": 15.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620105",
+    "name": "Chăn nuôi",
+    "unit": "Trường Nông nghiệp",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 20.0, "2022": 23.75, "2023": 15.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620109",
+    "name": "Nông học",
+    "unit": "Trường Nông nghiệp",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 21.75, "2022": 24.0, "2023": 15.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620110",
+    "name": "Khoa học cây trồng (2 chuyên ngành: Khoa học cây trồng; Nông nghiệp công nghệ cao)",
+    "unit": "Trường Nông nghiệp",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 22.25, "2023": 15.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620112",
+    "name": "Bảo vệ thực vật",
+    "unit": "Trường Nông nghiệp",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 23.0, "2022": 25.5, "2023": 18.55, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620113",
+    "name": "Công nghệ rau hoa quả và cảnh quan",
+    "unit": "Trường Nông nghiệp",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 19.5, "2023": 15.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620114",
+    "name": "Kinh doanh nông nghiệp",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": null, "2026": 17.0, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7620114H",
+    "name": "Kinh doanh nông nghiệp - học tại Cơ sở Hậu Giang",
+    "unit": "Cơ sở Hậu Giang",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 19.5, "2022": 19.5, "2023": 15.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7620115",
+    "name": "Kinh tế nông nghiệp",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 26.0, "2022": 26.0, "2023": 22.35, "2024": 21.0, "2025": 16.0, "2026": 20.1, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7620115H",
+    "name": "Kinh tế nông nghiệp - học tại Cơ sở Hậu Giang",
+    "unit": "Trường Kinh tế (Học tại Cơ sở Hậu Giang)",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 22.0, "2022": 19.5, "2023": 17.0, "2024": 18.5, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7620301",
+    "name": "Nuôi trồng thủy sản",
+    "unit": "Trường Thủy sản",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 22.5, "2022": 25.0, "2023": 16.75, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620302",
+    "name": "Bệnh học thủy sản",
+    "unit": "Trường Thủy sản",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 22.75, "2023": 15.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7620305",
+    "name": "Quản lý thủy sản",
+    "unit": "Trường Thủy sản",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 19.5, "2022": 24.0, "2023": 15.0, "2024": 15.0, "2025": 15.0, "2026": 15.0, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7640101",
+    "name": "Thú y",
+    "unit": "Trường Nông nghiệp",
+    "program": "Chương trình đại trà",
+    "duration": "5 năm",
+    "scores": { "2021": 27.75, "2022": 28.0, "2023": 23.7, "2024": 23.3, "2025": 20.0, "2026": 22.45, "2027": "" },
+    "degree": "Bác sĩ Thú y"
+  },
+  {
+    "code": "7720203",
+    "name": "Hóa dược",
+    "unit": "Trường Khoa học Tự nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 28.0, "2022": 28.75, "2023": 24.5, "2024": 24.5, "2025": 22.76, "2026": 23.9, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7810101",
+    "name": "Du lịch",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": 26.8, "2025": 26.73, "2026": 24.88, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7810101H",
+    "name": "Du lịch - học tại Cơ sở Hậu Giang",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn (Học tại Cơ sở Hậu Giang)",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": 25.5, "2025": 25.5, "2026": 21.85, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7810101S",
+    "name": "Du lịch - học tại Khu Sóc Trăng",
+    "unit": "Khoa Khoa học Chính trị, Xã hội và Nhân văn (Học tại Khu Sóc Trăng)",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": null, "2022": null, "2023": null, "2024": null, "2025": 24.35, "2026": 20.15, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7810103",
+    "name": "Quản trị dịch vụ du lịch và lữ hành",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 28.0, "2022": 28.25, "2023": 24.0, "2024": 24.1, "2025": 21.4, "2026": 21.85, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7850101",
+    "name": "Quản lý tài nguyên và môi trường",
+    "unit": "Khoa Môi trường và Tài nguyên thiên nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 23.0, "2022": 25.75, "2023": 19.8, "2024": 18.0, "2025": 17.1, "2026": 15.11, "2027": "" },
+    "degree": "Kỹ sư"
+  },
+  {
+    "code": "7850102",
+    "name": "Kinh tế tài nguyên thiên nhiên",
+    "unit": "Trường Kinh tế",
+    "program": "Chương trình đại trà",
+    "duration": "4 năm",
+    "scores": { "2021": 24.5, "2022": 25.25, "2023": 22.05, "2024": 22.5, "2025": 18.05, "2026": 19.4, "2027": "" },
+    "degree": "Cử nhân"
+  },
+  {
+    "code": "7850103",
+    "name": "Quản lý đất đai",
+    "unit": "Khoa Môi trường và Tài nguyên thiên nhiên",
+    "program": "Chương trình đại trà",
+    "duration": "4,5 năm",
+    "scores": { "2021": 25.25, "2022": 26.25, "2023": 20.45, "2024": 21.7, "2025": 16.9, "2026": 16.5, "2027": "" },
+    "degree": "Kỹ sư"
+  }
+];
+
+    // Gắn dữ liệu tổ hợp xét tuyển và điểm chuẩn 2015 – 2020 vào từng ngành
+    MAJORS_DATA.forEach(m => {
+      m.combos = ADMISSION_COMBOS[m.code] || null;
+      const extraScores = SCORES_2015_2020[m.code];
+      if (extraScores && m.scores) {
+        m.scores = { ...extraScores, ...m.scores };
+      }
+    });
+
+    const ALL_YEARS = ["2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"];
+    const SCORED_YEARS = ["2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"];
+
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const searchBtn = document.getElementById("searchBtn");
+    const suggestionsEl = document.getElementById("suggestions");
+    const resultArea = document.getElementById("resultArea");
+
+    let activeIndex = -1;
+    let currentSuggestions = [];
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getAllUniqueCombos(major) {
+      if (!major.combos) return [];
+      const set = new Set([
+        ...(major.combos.thpt || []),
+        ...(major.combos.vsat || []),
+        ...(major.combos.hb || [])
+      ]);
+      return Array.from(set);
+    }
+
+    function extractSearchedComboTokens(rawQuery) {
+      const tokens = normalizeText(rawQuery)
+        .replace(/[,;|/()-]+/g, " ")
+        .split(" ")
+        .filter(Boolean);
+      return tokens
+        .map(t => t.toUpperCase())
+        .filter(t => Object.prototype.hasOwnProperty.call(SUBJECT_GROUPS, t));
+    }
+
+    function findMatches(rawQuery) {
+      const q = normalizeText(rawQuery);
+      if (!q) return [];
+
+      const exactCode = MAJORS_DATA.filter(m => normalizeText(m.code) === q);
+      if (exactCode.length > 0) return exactCode;
+
+      const rawLower = String(rawQuery || "").toLowerCase().trim();
+      const hasDiacritics = rawLower !== q;
+      const rawTokens = rawLower.replace(/[^\p{L}\p{N}]+/gu, " ").split(/\s+/).filter(Boolean);
+      const tokens = q.replace(/[^a-z0-9]+/g, " ").split(" ").filter(Boolean);
+
+      return MAJORS_DATA.filter(m => {
+        const comboList = getAllUniqueCombos(m);
+        const comboSet = new Set(comboList.map(c => c.toLowerCase()));
+        const rawHaystack = `${m.code} ${m.name} ${m.unit}`.toLowerCase();
+        const textHaystack = normalizeText(rawHaystack);
+        const haystackWords = textHaystack.replace(/[^a-z0-9]+/g, " ").split(" ").filter(Boolean);
+        const rawWords = rawHaystack.replace(/[^\p{L}\p{N}]+/gu, " ").split(" ").filter(Boolean);
+
+        const normMatched = tokens.every(tok => {
+          if (Object.prototype.hasOwnProperty.call(SUBJECT_GROUPS, tok.toUpperCase())) {
+            return comboSet.has(tok);
+          }
+          if (/^\d/.test(tok)) {
+            return normalizeText(m.code).startsWith(tok);
+          }
+          if (tok.length <= 3) {
+            return haystackWords.includes(tok) || comboSet.has(tok);
+          }
+          return haystackWords.some(w => w.startsWith(tok)) || comboSet.has(tok);
+        });
+
+        if (!normMatched) return false;
+
+        if (hasDiacritics) {
+          return rawTokens.every(rtok => {
+            if (Object.prototype.hasOwnProperty.call(SUBJECT_GROUPS, rtok.toUpperCase())) {
+              return comboSet.has(rtok);
+            }
+            if (rtok.length <= 3) {
+              return rawWords.includes(rtok) || comboSet.has(rtok);
+            }
+            return rawWords.some(w => w.startsWith(rtok)) || comboSet.has(rtok);
+          });
+        }
+
+        return true;
+      }).sort((a, b) => {
+        const aName = normalizeText(a.name);
+        const bName = normalizeText(b.name);
+        const aCode = normalizeText(a.code);
+        const bCode = normalizeText(b.code);
+
+        const aRank = aName === q ? 0 : (aName.startsWith(q) ? 1 : (aCode.startsWith(q) ? 2 : 3));
+        const bRank = bName === q ? 0 : (bName.startsWith(q) ? 1 : (bCode.startsWith(q) ? 2 : 3));
+        if (aRank !== bRank) return aRank - bRank;
+        return a.code.localeCompare(b.code);
+      });
+    }
+
+    function formatScoreCell(year, val, maxScore) {
+      if (year === "2027") {
+        return '<td class="future-cell"></td>';
+      }
+      if (val === null || val === undefined || val === "") {
+        return '<td class="no-score">-</td>';
+      }
+      const numVal = Number(val);
+      const classes = [];
+      if (maxScore !== null && numVal === maxScore) {
+        classes.push("peak-score");
+      } else if (year === "2026") {
+        classes.push("latest-score");
+      }
+      const classAttr = classes.length > 0 ? ` class="${classes.join(" ")}"` : "";
+      return `<td${classAttr}>${numVal.toFixed(2)}</td>`;
+    }
+
+    function buildLineChartHtml(major, cardIdx) {
+      const years = ALL_YEARS;
+      const validPoints = [];
+
+      years.forEach((y, idx) => {
+        const rawVal = major.scores[y];
+        if (y !== "2027" && rawVal !== null && rawVal !== undefined && rawVal !== "") {
+          validPoints.push({
+            year: y,
+            index: idx,
+            score: Number(rawVal)
+          });
+        }
+      });
+
+      if (validPoints.length === 0) {
+        return "";
+      }
+
+      const width = 760;
+      const height = 250;
+      const padLeft = 48;
+      const padRight = 32;
+      const padTop = 32;
+      const padBottom = 38;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const scores = validPoints.map(p => p.score);
+      const rawMin = Math.min(...scores);
+      const rawMax = Math.max(...scores);
+
+      let yMin = Math.max(0, Math.floor(rawMin - 1.5));
+      let yMax = Math.min(30, Math.ceil(rawMax + 1.5));
+      if (yMax - yMin < 4) {
+        yMin = Math.max(0, yMin - 1);
+        yMax = Math.min(30, yMax + 1);
+      }
+
+      const stepCount = 4;
+      const yStep = (yMax - yMin) / stepCount;
+
+      function getX(yearIdx) {
+        return padLeft + (yearIdx / (years.length - 1)) * plotW;
+      }
+
+      function getY(score) {
+        return padTop + plotH - ((score - yMin) / (yMax - yMin)) * plotH;
+      }
+
+      let gridHtml = "";
+      for (let i = 0; i <= stepCount; i++) {
+        const val = yMin + i * yStep;
+        const yPos = getY(val);
+        gridHtml += `
+          <line x1="${padLeft}" y1="${yPos.toFixed(1)}" x2="${width - padRight}" y2="${yPos.toFixed(1)}"
+                stroke="#e2e8f0" stroke-width="1" ${i === 0 ? '' : 'stroke-dasharray="4 4"'} />
+          <text x="${padLeft - 10}" y="${(yPos + 4).toFixed(1)}"
+                text-anchor="end" font-size="11.5" fill="#64748b" font-weight="500">
+            ${val.toFixed(1)}
+          </text>
+        `;
+      }
+
+      let xAxisHtml = "";
+      years.forEach((y, idx) => {
+        const xPos = getX(idx);
+        const isFuture = y === "2027";
+        xAxisHtml += `
+          <line x1="${xPos.toFixed(1)}" y1="${padTop}" x2="${xPos.toFixed(1)}" y2="${padTop + plotH}"
+                stroke="#f1f5f9" stroke-width="1" />
+          <text x="${xPos.toFixed(1)}" y="${height - 10}"
+                text-anchor="middle" font-size="11.5"
+                fill="${isFuture ? '#94a3b8' : '#334155'}"
+                font-weight="${isFuture ? '500' : '700'}">
+            ${y}
+          </text>
+        `;
+      });
+
+      let linesHtml = "";
+      let gradDefHtml = "";
+      let areaHtml = "";
+      const gradId = `scoreAreaGrad_${cardIdx}`;
+      const clipId = `chartClip_${cardIdx}`;
+      const firstX = getX(validPoints[0].index);
+      const lastX = getX(validPoints[validPoints.length - 1].index);
+
+      if (validPoints.length >= 2) {
+        const areaPoints = [
+          `${getX(validPoints[0].index).toFixed(1)},${(padTop + plotH).toFixed(1)}`,
+          ...validPoints.map(p => `${getX(p.index).toFixed(1)},${getY(p.score).toFixed(1)}`),
+          `${getX(validPoints[validPoints.length - 1].index).toFixed(1)},${(padTop + plotH).toFixed(1)}`
+        ].join(" ");
+
+        gradDefHtml = `
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3b66f5" stop-opacity="0.20" />
+            <stop offset="100%" stop-color="#3b66f5" stop-opacity="0.01" />
+          </linearGradient>
+        `;
+
+        areaHtml = `<polygon points="${areaPoints}" fill="url(#${gradId})" />`;
+
+        for (let i = 0; i < validPoints.length - 1; i++) {
+          const p1 = validPoints[i];
+          const p2 = validPoints[i + 1];
+          const isGap = (p2.index - p1.index) > 1;
+          linesHtml += `
+            <line x1="${getX(p1.index).toFixed(1)}" y1="${getY(p1.score).toFixed(1)}"
+                  x2="${getX(p2.index).toFixed(1)}" y2="${getY(p2.score).toFixed(1)}"
+                  stroke="#3b66f5" stroke-width="2.6" stroke-linecap="round"
+                  ${isGap ? 'stroke-dasharray="6 5"' : ''} />
+          `;
+        }
+      }
+
+      let pointsHtml = "";
+      validPoints.forEach((p) => {
+        const cx = getX(p.index);
+        const cy = getY(p.score);
+        const labelY = cy - 12 < 14 ? cy + 20 : cy - 10;
+        pointsHtml += `
+          <g class="chart-point-group"
+             data-year="${p.year}"
+             data-score="${p.score.toFixed(2)}"
+             data-x="${cx.toFixed(1)}"
+             data-y="${cy.toFixed(1)}">
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="transparent" />
+            <circle class="chart-point-circle"
+                    cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5"
+                    fill="#3b66f5" stroke="#ffffff" stroke-width="2" />
+            <text x="${cx.toFixed(1)}" y="${labelY.toFixed(1)}"
+                  text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">
+              ${p.score.toFixed(2)}
+            </text>
+          </g>
+        `;
+      });
+
+      return `
+        <div class="chart-container">
+          <div class="section-title">Biểu đồ đường biến động điểm chuẩn (2015 – 2027)</div>
+          <div class="chart-box" data-start-x="${firstX.toFixed(1)}" data-end-x="${lastX.toFixed(1)}">
+            <div class="chart-tooltip"></div>
+            <svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Biểu đồ đường thể hiện điểm chuẩn ${escapeHtml(major.name)}">
+              <defs>
+                <clipPath id="${clipId}">
+                  <rect class="chart-clip-rect" x="0" y="0" width="0" height="${height}" />
+                </clipPath>
+                ${gradDefHtml}
+              </defs>
+              ${gridHtml}
+              ${xAxisHtml}
+              <g clip-path="url(#${clipId})">
+                ${areaHtml}
+                ${linesHtml}
+              </g>
+              ${pointsHtml}
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    function getDegreeInfo(major) {
+      const label = String(major.degree || "Cử nhân").trim();
+      const norm = normalizeText(label);
+      let badgeClass = "degree-bachelor";
+      if (norm.includes("kien truc su")) {
+        badgeClass = "degree-architect";
+      } else if (norm.includes("ky su")) {
+        badgeClass = "degree-engineer";
+      } else if (norm.includes("bac si")) {
+        badgeClass = "degree-vet";
+      }
+      return { label, badgeClass };
+    }
+
+    function getProgramInfo(major) {
+      const code = String(major.code || "").trim().toUpperCase();
+      let label = major.program;
+      if (!label) {
+        if (code.endsWith("T")) label = "Chương trình tiên tiến";
+        else if (code.endsWith("C")) label = "Chương trình chất lượng cao";
+        else label = "Chương trình đại trà";
+      }
+      let badgeClass = "program-standard";
+      if (label.toLowerCase().includes("tiên tiến") || code.endsWith("T")) {
+        badgeClass = "program-tt";
+      } else if (label.toLowerCase().includes("chất lượng cao") || code.endsWith("C")) {
+        badgeClass = "program-clc";
+      }
+      return { label, badgeClass };
+    }
+
+    function buildCombosHtml(major, highlightedCombos) {
+      if (!major.combos) {
+        return '<span style="color:#64748b;font-size:13.5px;">Ngừng tuyển sinh từ năm 2024</span>';
+      }
+
+      const methods = [
+        { label: "Xét điểm THPT:", list: major.combos.thpt || [] },
+        { label: "Xét điểm V-SAT:", list: major.combos.vsat || [] },
+        { label: "Xét học bạ:", list: major.combos.hb || [] }
+      ];
+
+      const highlightSet = new Set(highlightedCombos || []);
+
+      const rowsHtml = methods.map(m => {
+        const pills = m.list.map(code => {
+          const subjects = SUBJECT_GROUPS[code] || "";
+          const isMatched = highlightSet.has(code) ? " matched" : "";
+          return `<span class="combo-pill${isMatched}" data-combo="${escapeHtml(code)}" title="${escapeHtml(code)}: ${escapeHtml(subjects)}">${escapeHtml(code)}</span>`;
+        }).join("");
+
+        return `
+          <div class="combo-method-row">
+            <span class="combo-method-name">${m.label}</span>
+            <span class="combo-pills">${pills}</span>
+          </div>
+        `;
+      }).join("");
+
+      const initialNote = highlightedCombos && highlightedCombos.length > 0
+        ? highlightedCombos.map(c => `<strong>${escapeHtml(c)}:</strong> ${escapeHtml(SUBJECT_GROUPS[c] || "")}`).join(" &nbsp;|&nbsp; ")
+        : "Bấm hoặc di chuột vào mã tổ hợp để xem chi tiết các môn";
+
+      return `
+        <div class="combo-list">
+          ${rowsHtml}
+          <div class="combo-detail-note">${initialNote}</div>
+        </div>
+      `;
+    }
+
+    function buildCardHtml(major, idx, highlightedCombos) {
+      const years = ALL_YEARS;
+      const numericScores = SCORED_YEARS
+        .map(y => major.scores[y])
+        .filter(v => v !== null && v !== undefined && v !== "")
+        .map(Number);
+      const maxScore = numericScores.length > 0 ? Math.max(...numericScores) : null;
+
+      const headerCells = years.map(y => {
+        if (y === "2026") return `<th class="latest-year">${y}</th>`;
+        if (y === "2027") return `<th class="future-year">${y}</th>`;
+        return `<th>${y}</th>`;
+      }).join("");
+
+      const scoreCells = years.map(y => formatScoreCell(y, major.scores[y], maxScore)).join("");
+      const chartHtml = buildLineChartHtml(major, idx);
+      const programInfo = getProgramInfo(major);
+      const degreeInfo = getDegreeInfo(major);
+      const combosHtml = buildCombosHtml(major, highlightedCombos);
+
+      return `
+        <section class="result-card">
+          <div class="card-watermark" aria-hidden="true">
+            <img src="${CTU_WATERMARK_SRC}" alt="" />
+          </div>
+
+          <div class="info-header">
+            <div class="info-grid">
+              <div class="info-label">Tên ngành:</div>
+              <div class="info-value major-title">${escapeHtml(major.name)}</div>
+
+              <div class="info-label">Mã ngành:</div>
+              <div class="info-value"><span class="code-highlight">${escapeHtml(major.code)}</span></div>
+
+              <div class="info-label">Đơn vị đào tạo:</div>
+              <div class="info-value">${escapeHtml(major.unit)}</div>
+
+              <div class="info-label">Hệ đào tạo:</div>
+              <div class="info-value"><span class="program-badge ${programInfo.badgeClass}">${escapeHtml(programInfo.label)}</span></div>
+
+              <div class="info-label">Thời gian đào tạo:</div>
+              <div class="info-value">${escapeHtml(major.duration)}</div>
+
+              <div class="info-label">Loại văn bằng:</div>
+              <div class="info-value"><span class="degree-badge ${degreeInfo.badgeClass}">${escapeHtml(degreeInfo.label)}</span></div>
+
+              <div class="info-label">
+                <div>Tổ hợp xét tuyển:</div>
+                <div class="ctdt-btn-wrap">
+                  <button type="button" class="btn-view-ctdt" onclick="toggleCohortPicker(event, '${escapeHtml(major.code)}', '${escapeHtml(major.unit)}')">
+                    Chương trình đào tạo ▾
+                  </button>
+                  <div class="cohort-picker" id="cohort-picker-${escapeHtml(major.code)}"></div>
+                </div>
+              </div>
+              <div class="info-value">${combosHtml}</div>
+            </div>
+            <div class="school-logo-wrap">
+              <img class="school-logo" src="${CTU_LOGO_SRC}" alt="Logo Trường Đại học Cần Thơ" />
+            </div>
+          </div>
+
+          <div class="table-container">
+            <div class="section-title">Điểm chuẩn xét tuyển từ năm 2015 – 2027</div>
+            <div class="table-frame">
+              <table class="score-table">
+                <thead>
+                  <tr>${headerCells}</tr>
+                </thead>
+                <tbody>
+                  <tr>${scoreCells}</tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">
+              Ghi chú: Dấu "-" thể hiện năm đó không có dữ liệu tuyển sinh của mã ngành này trong danh sách; cột năm 2027 để trống do chưa có điểm chuẩn.
+            </p>
+          </div>
+
+          ${chartHtml}
+        </section>
+      `;
+    }
+
+    function bindComboPills() {
+      document.querySelectorAll(".combo-list").forEach(list => {
+        const noteEl = list.querySelector(".combo-detail-note");
+        if (!noteEl) return;
+
+        list.querySelectorAll(".combo-pill").forEach(pill => {
+          const showSubjects = () => {
+            const code = pill.dataset.combo;
+            const subjects = SUBJECT_GROUPS[code];
+            if (subjects) {
+              noteEl.innerHTML = `<strong>${escapeHtml(code)}:</strong> ${escapeHtml(subjects)}`;
+            }
+          };
+          pill.addEventListener("mouseenter", showSubjects);
+          pill.addEventListener("click", showSubjects);
+        });
+      });
+    }
+
+    function bindChartTooltips() {
+      document.querySelectorAll(".chart-box").forEach(box => {
+        const svg = box.querySelector(".chart-svg");
+        const tooltip = box.querySelector(".chart-tooltip");
+        if (!svg || !tooltip) return;
+
+        box.querySelectorAll(".chart-point-group").forEach(group => {
+          const showTip = () => {
+            const year = group.dataset.year;
+            const score = group.dataset.score;
+            const cx = Number(group.dataset.x);
+            const cy = Number(group.dataset.y);
+            const pctX = (cx / 760) * 100;
+            const pctY = (cy / 250) * 100;
+            tooltip.textContent = `Năm ${year}: ${score} điểm`;
+            tooltip.style.left = `${pctX}%`;
+            tooltip.style.top = `${pctY}%`;
+            tooltip.classList.add("visible");
+          };
+          const hideTip = () => {
+            tooltip.classList.remove("visible");
+          };
+          group.addEventListener("mouseenter", showTip);
+          group.addEventListener("mouseleave", hideTip);
+          group.addEventListener("click", showTip);
+        });
+      });
+    }
+
+    let chartObserver = null;
+
+    function animateSingleChart(box) {
+      if (box.dataset.animated === "true") return;
+      box.dataset.animated = "true";
+
+      const clipRect = box.querySelector(".chart-clip-rect");
+      const pointGroups = Array.from(box.querySelectorAll(".chart-point-group"));
+      const startX = Math.max(0, Number(box.dataset.startX || 48) - 8);
+      const endX = Number(box.dataset.endX || 728) + 12;
+      const duration = 1100; // Thời gian vẽ biểu đồ (1.1 giây)
+
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (clipRect) clipRect.setAttribute("width", "760");
+        pointGroups.forEach(g => g.classList.add("revealed"));
+        return;
+      }
+
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        // Đường cong giảm tốc mượt ở cuối
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const currentX = startX + (endX - startX) * eased;
+
+        if (clipRect) {
+          clipRect.setAttribute("width", currentX.toFixed(1));
+        }
+
+        pointGroups.forEach(group => {
+          if (!group.classList.contains("revealed")) {
+            const px = Number(group.dataset.x);
+            if (currentX >= px - 2) {
+              group.classList.add("revealed");
+            }
+          }
+        });
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          if (clipRect) clipRect.setAttribute("width", "760");
+          pointGroups.forEach(g => g.classList.add("revealed"));
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function observeChartAnimations() {
+      if (chartObserver) {
+        chartObserver.disconnect();
+      }
+
+      const boxes = document.querySelectorAll(".chart-box");
+      if (boxes.length === 0) return;
+
+      if (typeof IntersectionObserver === "undefined") {
+        boxes.forEach(animateSingleChart);
+        return;
+      }
+
+      chartObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            animateSingleChart(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        root: null,
+        threshold: 0.25 // Bắt đầu vẽ khi 25% khung biểu đồ lọt vào vùng nhìn thấy
+      });
+
+      boxes.forEach(box => chartObserver.observe(box));
+    }
+    
+    function renderResults(matches, queryText) {
+      if (!queryText.trim()) {
+        resultArea.innerHTML = "";
+        notifyParentHeight();
+        return;
+      }
+      if (matches.length === 0) {
+        resultArea.innerHTML = `
+          <div class="empty-state">
+            <strong>Không tìm thấy ngành phù hợp</strong>
+            Không có mã ngành, tên ngành hoặc tổ hợp xét tuyển nào khớp với "<em>${escapeHtml(queryText)}</em>". Vui lòng kiểm tra lại từ khóa.
+          </div>
+        `;
+        notifyParentHeight();
+        return;
+      }
+
+      const searchedCombos = extractSearchedComboTokens(queryText);
+
+      let html = "";
+      if (matches.length > 1) {
+        const comboDesc = searchedCombos.length === 1 && SUBJECT_GROUPS[searchedCombos[0]]
+          ? ` (<em>${escapeHtml(SUBJECT_GROUPS[searchedCombos[0]])}</em>)`
+          : "";
+        html += `<div class="multi-banner">Tìm thấy <strong>${matches.length}</strong> ngành phù hợp với từ khóa "<strong>${escapeHtml(queryText)}</strong>"${comboDesc}</div>`;
+      }
+      html += matches.map((m, idx) => buildCardHtml(m, idx, searchedCombos)).join("");
+      resultArea.innerHTML = html;
+      bindComboPills();
+      bindChartTooltips();
+      observeChartAnimations();
+      notifyParentHeight();
+    }
+
+    function renderSuggestions(list) {
+      currentSuggestions = list.slice(0, 20);
+      activeIndex = -1;
+
+      if (currentSuggestions.length === 0) {
+        suggestionsEl.style.display = "none";
+        suggestionsEl.innerHTML = "";
+        notifyParentHeight();
+        return;
+      }
+
+      suggestionsEl.innerHTML = currentSuggestions.map((m, idx) => {
+        const uniqueCombos = getAllUniqueCombos(m);
+        const comboLine = uniqueCombos.length > 0
+          ? `<div class="sug-combos">Tổ hợp: <strong>${escapeHtml(uniqueCombos.join(", "))}</strong></div>`
+          : "";
+        return `
+          <div class="suggestion-item" data-index="${idx}">
+            <div class="sug-main">
+              <div class="sug-name">${escapeHtml(m.name)}</div>
+              <div class="sug-unit">${escapeHtml(m.unit)}</div>
+              ${comboLine}
+            </div>
+            <span class="sug-code">${escapeHtml(m.code)}</span>
+          </div>
+        `;
+      }).join("");
+      suggestionsEl.style.display = "block";
+      notifyParentHeight();
+    }
+
+    function selectMajor(major) {
+      searchInput.value = `${major.code} - ${major.name}`;
+      clearBtn.style.display = "block";
+      suggestionsEl.style.display = "none";
+      renderResults([major], major.code);
+    }
+
+    function performSearch() {
+      const raw = searchInput.value.trim();
+      suggestionsEl.style.display = "none";
+      if (!raw) {
+        resultArea.innerHTML = "";
+        notifyParentHeight();
+        return;
+      }
+      const codePrefix = raw.split(" - ")[0].trim();
+      const exactByPrefix = MAJORS_DATA.filter(m => normalizeText(m.code) === normalizeText(codePrefix));
+      if (exactByPrefix.length === 1) {
+        renderResults(exactByPrefix, codePrefix);
+        return;
+      }
+      const matches = findMatches(raw);
+      renderResults(matches, raw);
+    }
+
+    searchInput.addEventListener("input", () => {
+      const val = searchInput.value;
+      clearBtn.style.display = val ? "block" : "none";
+      if (!val.trim()) {
+        suggestionsEl.style.display = "none";
+        resultArea.innerHTML = "";
+        notifyParentHeight();
+        return;
+      }
+      const matches = findMatches(val);
+      renderSuggestions(matches);
+      notifyParentHeight();
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      const items = suggestionsEl.querySelectorAll(".suggestion-item");
+      if (e.key === "ArrowDown") {
+        if (items.length > 0) {
+          e.preventDefault();
+          activeIndex = (activeIndex + 1) % items.length;
+          items.forEach((el, i) => el.classList.toggle("active", i === activeIndex));
+          items[activeIndex].scrollIntoView({ block: "nearest" });
+        }
+      } else if (e.key === "ArrowUp") {
+        if (items.length > 0) {
+          e.preventDefault();
+          activeIndex = (activeIndex - 1 + items.length) % items.length;
+          items.forEach((el, i) => el.classList.toggle("active", i === activeIndex));
+          items[activeIndex].scrollIntoView({ block: "nearest" });
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (activeIndex >= 0 && currentSuggestions[activeIndex]) {
+          selectMajor(currentSuggestions[activeIndex]);
+        } else {
+          performSearch();
+        }
+      } else if (e.key === "Escape") {
+        suggestionsEl.style.display = "none";
+        notifyParentHeight();
+      }
+    });
+
+    suggestionsEl.addEventListener("click", (e) => {
+      const item = e.target.closest(".suggestion-item");
+      if (!item) return;
+      const idx = Number(item.dataset.index);
+      if (currentSuggestions[idx]) {
+        selectMajor(currentSuggestions[idx]);
+      }
+    });
+
+    searchBtn.addEventListener("click", performSearch);
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearBtn.style.display = "none";
+      suggestionsEl.style.display = "none";
+      resultArea.innerHTML = "";
+      notifyParentHeight();
+      searchInput.focus();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrapper")) {
+        suggestionsEl.style.display = "none";
+        notifyParentHeight();
+      }
+    });
+
+    const containerEl = document.querySelector(".container");
+    let lastSentHeight = 0;
+
+    function notifyParentHeight() {
+      if (window.parent && window.parent !== window && containerEl) {
+        const bodyStyle = window.getComputedStyle(document.body);
+        const padTop = parseFloat(bodyStyle.paddingTop) || 0;
+        const padBottom = parseFloat(bodyStyle.paddingBottom) || 0;
+        const contentHeight = Math.ceil(containerEl.offsetHeight + padTop + padBottom);
+
+        if (contentHeight !== lastSentHeight) {
+          lastSentHeight = contentHeight;
+          window.parent.postMessage({ type: "resize-tracuu-iframe", height: contentHeight }, "*");
+        }
+      }
+    }
+
+    if (typeof ResizeObserver !== "undefined" && containerEl) {
+      const ro = new ResizeObserver(() => notifyParentHeight());
+      ro.observe(containerEl);
+    }
+    window.addEventListener("load", notifyParentHeight);
+    window.addEventListener("resize", notifyParentHeight);
+
+    document.querySelectorAll(".quick-hints span").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const q = chip.dataset.q;
+        searchInput.value = q;
+        clearBtn.style.display = "block";
+        performSearch();
+      });
+    });
+
+const YEAR_TO_COHORT = {
+      "2025": "K51",
+      "2026": "K52",
+      "2027": "K53",
+      "2028": "K54"
+    };
+
+// Luôn hiển thị đầy đủ các khóa trong danh sách (K51, K52, K53, K54)
+    function getAllSystemCohorts() {
+      return Object.values(YEAR_TO_COHORT);
+    }
+
+    function getAvailableCohortsForMajor(majorCode) {
+      const major = MAJORS_DATA.find(m => m.code === majorCode);
+      if (!major || !major.scores) return ["K51", "K52"];
+
+      const cohorts = [];
+      Object.entries(YEAR_TO_COHORT).forEach(([year, cohort]) => {
+        const val = major.scores[year];
+        if (val !== null && val !== undefined && val !== "") {
+          cohorts.push(cohort);
+        }
+      });
+
+      return cohorts.length === 0 ? ["K51"] : cohorts;
+    }
+
+    function normalizeUnitForCtdt(majorCode, unitName) {
+      return String(unitName || "")
+        .replace(/\s*\(Học tại[^)]*\)\s*/gi, "")
+        .trim();
+    }
+
+    function toggleCohortPicker(event, majorCode, unitName) {
+      event.stopPropagation();
+      const allCohorts = getAllSystemCohorts();
+      const availableSet = new Set(getAvailableCohortsForMajor(majorCode));
+
+      const pickerEl = document.getElementById(`cohort-picker-${majorCode}`);
+      if (!pickerEl) return;
+
+      const isAlreadyOpen = pickerEl.classList.contains("open");
+      document.querySelectorAll(".cohort-picker.open").forEach(el => el.classList.remove("open"));
+
+      if (!isAlreadyOpen) {
+        pickerEl.innerHTML = `
+          <div class="cohort-picker-title">Chọn khóa đào tạo:</div>
+          <div class="cohort-options">
+            ${allCohorts.map(c => {
+              if (availableSet.has(c)) {
+                return `<button type="button" class="cohort-option-btn" data-code="${escapeHtml(majorCode)}" data-unit="${escapeHtml(unitName)}" data-cohort="${c}">${c}</button>`;
+              }
+              return `<button type="button" class="cohort-option-btn disabled" disabled title="Ngành không tuyển sinh khóa ${c}">${c}</button>`;
+            }).join("")}
+          </div>
+        `;
+        pickerEl.classList.add("open");
+        notifyParentHeight();
+      }
+    }
+
+    // Bắt sự kiện click tập trung bằng event delegation (không lo lỗi dấu nháy trong onclick)
+    document.addEventListener("click", (e) => {
+      const optionBtn = e.target.closest(".cohort-option-btn:not(.disabled)");
+      if (optionBtn) {
+        e.stopPropagation();
+        const code = optionBtn.dataset.code;
+        const unit = optionBtn.dataset.unit;
+        const cohort = optionBtn.dataset.cohort;
+        goToCtdt(code, unit, cohort);
+        return;
+      }
+
+      if (!e.target.closest(".ctdt-btn-wrap")) {
+        document.querySelectorAll(".cohort-picker.open").forEach(el => el.classList.remove("open"));
+      }
+    });
+
+    function goToCtdt(majorCode, unitName, cohort = 'K51') {
+      document.querySelectorAll(".cohort-picker.open").forEach(el => el.classList.remove("open"));
+      const cleanUnit = normalizeUnitForCtdt(majorCode, unitName);
+
+      if (window.self !== window.top) {
+        window.parent.postMessage({
+          type: 'OPEN_CTDT_MAJOR',
+          khoa: cohort,
+          donvi: cleanUnit,
+          nganh: majorCode
+        }, '*');
+      } else {
+        const params = new URLSearchParams({ khoa: cohort, donvi: cleanUnit, nganh: majorCode });
+        window.location.href = `ctdt.html?${params.toString()}`;
+      }
+    }
+  </script>
+</body>
+</html>

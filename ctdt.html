@@ -111,7 +111,7 @@
         }
 
         .greeting {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 700;
             letter-spacing: -0.3px;
         }
@@ -857,6 +857,222 @@
             justify-content: center;
         }
 
+
+        /* ===== Màn hình chọn Khóa / Khoa đào tạo / Ngành đào tạo ===== */
+        .container[hidden] { display: none; }
+        body.is-embedded #selectorView .header-bar { display: none; }
+
+        :root { --gold: #a16207; --sel-blue: #1976d2; }
+        body.dark-mode { --gold: #facc15; }
+
+        .sel-card { padding: 26px 28px 30px; }
+
+        .sel-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: var(--gold);
+            margin-bottom: 18px;
+            text-transform: uppercase;
+        }
+
+        .cohort-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .cohort-tab {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .cohort-tab:hover { border-color: var(--primary); color: var(--primary); }
+
+        .cohort-tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(59, 102, 245, 0.3);
+        }
+
+        .cohort-tab .soon-badge {
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            padding: 3px 7px;
+            border-radius: 99px;
+            background: rgba(245, 158, 11, 0.2);
+            color: #b45309;
+        }
+
+        .cohort-tab.active .soon-badge { background: rgba(255, 255, 255, 0.25); color: #fff; }
+        body.dark-mode .cohort-tab .soon-badge { color: #fbbf24; }
+        body.dark-mode .cohort-tab.active .soon-badge { color: #fff; }
+
+        .sel-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .sel-panel {
+            border: 1px solid var(--sel-blue);
+            border-radius: 6px;
+            overflow: hidden;
+            background: var(--glass-strong);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sel-panel-head {
+            background: var(--sel-blue);
+            color: #fff;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            padding: 9px 10px;
+            text-transform: uppercase;
+        }
+
+        .sel-list {
+            max-height: 430px;
+            min-height: 300px;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+
+        .sel-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 18px;
+            font-size: 14.5px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .sel-item:hover { background: var(--row-hover); }
+
+        .sel-item.active {
+            background: linear-gradient(90deg, rgba(59, 102, 245, 0.18), rgba(59, 102, 245, 0.08));
+            font-weight: 700;
+        }
+
+        .sel-item .code {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .sel-item .ready-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 99px;
+            background: rgba(16, 185, 129, 0.16);
+            color: #059669;
+            white-space: nowrap;
+            margin-left: 8px;
+        }
+
+        body.dark-mode .sel-item .ready-badge { color: #34d399; }
+
+        .sel-group {
+            padding: 10px 18px 4px;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .sel-empty {
+            padding: 36px 20px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .sel-notice {
+            margin-top: 18px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #92400e;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-align: center;
+        }
+        body.dark-mode .sel-notice { color: #fbbf24; }
+
+        .soon-box {
+            text-align: center;
+            padding: 70px 20px 80px;
+        }
+        .soon-box .soon-icon { font-size: 44px; color: var(--primary); margin-bottom: 14px; }
+        .soon-box .soon-title {
+            font-size: 30px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            background: linear-gradient(90deg, #3b66f5, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .soon-box .soon-sub { margin-top: 10px; font-size: 14.5px; color: var(--text-muted); }
+
+        .btn-reselect {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 10px;
+            background: var(--primary);
+            border: none;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(59, 102, 245, 0.3);
+            transition: 0.2s;
+        }
+        .btn-reselect:hover { transform: translateY(-1px); }
+
+        .ctx-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 13px;
+            border-radius: 99px;
+            background: rgba(59, 102, 245, 0.12);
+            color: var(--primary);
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 760px) {
+            .sel-grid { grid-template-columns: 1fr; }
+            .sel-card { padding: 20px 16px 24px; }
+        }
+
         /* ===== Nút "..." và menu hành động mỗi dòng ===== */
         .btn-more {
             width: 38px;
@@ -1043,430 +1259,243 @@
             .greeting { font-size: 18px; }
         }
     </style>
+
+    <style>
+        /* ===== Trang tham khảo chương trình đào tạo ===== */
+        .ref-hero { padding: 24px 28px; margin-bottom: 22px; }
+        .ref-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+        .ref-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 18px; }
+        .ref-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+        }
+        .ref-tile {
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+        }
+        .ref-tile .lbl {
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .ref-tile .val { margin-top: 4px; font-size: 26px; font-weight: 800; color: var(--text-main); }
+        .ref-tile .val small { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-left: 4px; }
+        .ref-tile.t-total .val { color: var(--primary); }
+        .ref-tile.t-b1 .val { color: #3b66f5; }
+        .ref-tile.t-b2 .val { color: #a855f7; }
+        .ref-tile.t-b3 .val { color: #f59e0b; }
+
+        .ref-card { padding: 24px 24px 26px; }
+
+        .ref-block { margin-bottom: 26px; }
+        .ref-block-head {
+            background: var(--sel-blue);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            padding: 10px 16px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .ref-table {
+            width: 100%;
+            min-width: 980px;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+        .ref-table th {
+            padding: 10px 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            text-align: center;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--track-bg);
+            white-space: nowrap;
+        }
+        .ref-table td {
+            padding: 9px 8px;
+            text-align: center;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--track-bg);
+        }
+        .ref-table th.left, .ref-table td.left { text-align: left; }
+        .ref-table td.name { font-weight: 600; min-width: 260px; }
+        .ref-table tbody tr:hover td { background: var(--row-hover); }
+        .ref-table .code-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(59, 102, 245, 0.12);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 12.5px;
+        }
+        .ref-table tr.group-row td {
+            text-align: left;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--primary);
+            background: rgba(59, 102, 245, 0.08);
+            padding: 8px 12px;
+        }
+        .ref-table tr.group-row:hover td { background: rgba(59, 102, 245, 0.08); }
+        .ref-sum {
+            padding: 10px 14px;
+            font-size: 13.5px;
+            font-weight: 800;
+            text-align: center;
+            color: var(--text-main);
+            background: rgba(59, 102, 245, 0.07);
+            border-radius: 0 0 10px 10px;
+        }
+        .ref-grand {
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: 800;
+            text-align: center;
+            color: #fff;
+            background: linear-gradient(90deg, #3b66f5, #7c3aed);
+            border-radius: 12px;
+        }
+        .ref-note { margin-top: 14px; font-size: 12.5px; font-style: italic; color: var(--text-muted); line-height: 1.6; }
+        .ref-empty { padding: 30px; text-align: center; color: var(--text-muted); font-size: 14px; }
+
+        .btn-pdf {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 18px; border: 0; border-radius: 10px;
+            background: #dc2626; color: #ffffff;
+            font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+            transition: background 0.2s ease;
+        }
+        .btn-pdf:hover { background: #b91c1c; }
+
+        .btn-pdf:disabled { opacity: 0.65; cursor: wait; }
+    </style>
 </head>
 <body>
 
-<div class="container">
-    <!-- Header giống giao diện Tổng quan -->
+<!-- MÀN HÌNH CHỌN KHÓA / KHOA ĐÀO TẠO / NGÀNH ĐÀO TẠO -->
+<div class="container" id="selectorView">
     <header class="header-bar">
         <div class="header-left">
             <a href="index.html" class="btn-back">
                 <i class="fas fa-arrow-left"></i> Sổ Rèn Luyện
             </a>
-            <h1 class="greeting">
-                Chào <span class="student-name" id="studentNameText">Nguyễn Hoàng Trí</span>, kỳ học này như thế nào?
-            </h1>
+        </div>
+    </header>
+
+    <section class="glass-card sel-card">
+        <h2 class="sel-title" id="selTitle"></h2>
+        <div class="cohort-tabs" id="cohortTabs"></div>
+        <div id="selBody"></div>
+    </section>
+</div>
+
+<!-- TRANG THAM KHẢO CHƯƠNG TRÌNH ĐÀO TẠO CỦA NGÀNH -->
+<div class="container" id="refView" hidden>
+    <header class="header-bar">
+        <div class="header-left">
+            <a href="index.html" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Sổ Rèn Luyện
+            </a>
+            <button type="button" class="btn-reselect" id="backToSelectorBtn">
+                <i class="fas fa-random"></i> Chọn lại ngành
+            </button>
+            <span class="ctx-chip" id="ctdtContextChip"></span>
         </div>
         <div class="header-actions">
-            <div class="semester-pill-wrap" title="Chọn học kỳ hiển thị">
-                <i class="fas fa-calendar-alt"></i>
-                <select id="semesterFilter" class="semester-select"></select>
-            </div>
-            <button type="button" class="btn-add-primary" id="openModalBtn">
-                <i class="fas fa-plus"></i> Thêm học phần
-            </button>
             <button type="button" class="btn-icon" id="themeToggleBtn" title="Chuyển giao diện Sáng / Tối">
                 <i class="fas fa-moon"></i>
             </button>
         </div>
     </header>
 
-    <!-- 3 Thẻ chỉ số -->
-    <section class="kpi-grid">
-        <div class="glass-card">
-            <div class="kpi-title">Số tín chỉ hiện tại</div>
-            <div>
-                <span class="kpi-value" id="kpiCredits">0</span>
-                <span class="kpi-sub">/ 141 tín chỉ</span>
-            </div>
-        </div>
-        <div class="glass-card">
-            <div class="kpi-title">Học phần đã tham gia</div>
-            <div>
-                <span class="kpi-value" id="kpiCourses">0</span>
-                <span class="kpi-sub">học phần</span>
-            </div>
-        </div>
-        <div class="glass-card">
-            <div class="progress-card-inner">
-                <div>
-                    <div class="kpi-title">Tiến độ</div>
-                    <div class="kpi-sub">Mục tiêu: 141 tín chỉ</div>
-                </div>
-                <div class="ring-wrap">
-                    <svg viewBox="0 0 64 64">
-                        <circle cx="32" cy="32" r="26" fill="none" stroke="var(--track-bg)" stroke-width="6"></circle>
-                        <circle id="ringProgress" cx="32" cy="32" r="26" fill="none" stroke="var(--primary)" stroke-width="6"
-                                stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
-                    </svg>
-                    <div class="ring-text" id="kpiPercent">0%</div>
-                </div>
-            </div>
-        </div>
+    <section class="glass-card ref-hero">
+        <h1 class="ref-title" id="refTitle"></h1>
+        <div class="ref-sub" id="refSub"></div>
+        <div class="ref-stats" id="refStats"></div>
     </section>
 
-    <!-- Tiến độ nhóm tiêu chí + Biểu đồ phân tích -->
-    <section class="glass-card overview-panel">
-        <div>
-            <h2 class="panel-heading">Tiến độ nhóm tiêu chí</h2>
-            <div class="group-progress-list">
-                <div>
-                    <div class="gp-item-header">
-                        <span style="color:#3b66f5;">I. Nhóm Đại cương</span>
-                        <span id="txtGroup1">0 / 47</span>
-                    </div>
-                    <div class="gp-track">
-                        <div class="gp-fill" id="barGroup1" style="width:0%; background:#3b66f5;"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="gp-item-header">
-                        <span style="color:#a855f7;">II. Nhóm Cơ sở ngành</span>
-                        <span id="txtGroup2">0 / 35</span>
-                    </div>
-                    <div class="gp-track">
-                        <div class="gp-fill" id="barGroup2" style="width:0%; background:#a855f7;"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="gp-item-header">
-                        <span style="color:#f59e0b;">III. Nhóm Chuyên ngành</span>
-                        <span id="txtGroup3">0 / 59</span>
-                    </div>
-                    <div class="gp-track">
-                        <div class="gp-fill" id="barGroup3" style="width:0%; background:#f59e0b;"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="radar-box">
-            <h2 class="panel-heading" style="margin-bottom:8px;">Biểu đồ phân tích</h2>
-            <svg id="radarChart" width="290" height="225" viewBox="0 0 290 225"></svg>
-        </div>
-    </section>
-
-    <!-- Danh sách học phần đã đăng ký -->
-    <section class="glass-card course-list-card">
-        <div class="table-header-bar">
-            <h2 class="panel-heading" style="margin-bottom:0;">Danh sách học phần đã thêm</h2>
-        </div>
+    <section class="glass-card ref-card">
+        <h2 class="panel-heading">Khung chương trình đào tạo</h2>
 
         <div class="table-toolbar">
             <div class="search-box">
                 <i class="fas fa-search"></i>
-                <input type="text" id="tableSearch" class="search-input" placeholder="Tìm mã HP hoặc tên học phần...">
+                <input type="text" id="refSearch" class="search-input" placeholder="Tìm mã HP hoặc tên học phần...">
             </div>
             <div class="filter-box">
                 <i class="fas fa-filter"></i>
-                <select id="tableFilterSelect" class="filter-select" title="Bộ lọc học phần">
+                <select id="refFilter" class="filter-select" title="Bộ lọc học phần">
                     <option value="ALL">Tất cả</option>
                     <option value="BB">Bắt buộc</option>
                     <option value="TC">Tự chọn</option>
-                    <option value="WARN">Có lưu ý</option>
-                    <option value="G3">Nhóm Chuyên ngành</option>
-                    <option value="G2">Nhóm Cơ sở ngành</option>
-                    <option value="G1">Nhóm Đại cương</option>
+                    <option value="B1">Khối Giáo dục đại cương</option>
+                    <option value="B2">Khối Cơ sở ngành</option>
+                    <option value="B3">Khối Chuyên ngành</option>
+                    <option value="B0">Tiếng Anh tăng cường</option>
                 </select>
                 <i class="fas fa-caret-down caret"></i>
             </div>
-            <button type="button" class="btn-clear-all" id="clearAllCoursesBtn" title="Xóa tất cả học phần trong học kỳ đang chọn">
-                <i class="fas fa-trash-alt"></i> Xóa tất cả
+            <button type="button" class="btn-pdf" id="exportPdfBtn">
+                <i class="fas fa-file-pdf"></i> Tải PDF
             </button>
         </div>
 
-        <div class="table-scroll">
-            <table class="main-course-table">
-                <thead>
-                    <tr>
-                        <th style="width:45px;">STT</th>
-                        <th style="width:95px;">Mã HP</th>
-                        <th>Tên học phần</th>
-                        <th>Nhóm</th>
-                        <th style="width:95px;">Loại</th>
-                        <th style="width:85px;">Tín chỉ</th>
-                        <th style="width:105px;">Tiết</th>
-                        <th style="width:165px;">Học kỳ</th>
-                        <th>Ghi chú</th>
-                        <th style="width:105px;text-align:center;" title="Điểm trung bình môn (thang 10)">ĐTBM</th>
-                        <th style="width:100px;text-align:center;" title="Điểm trung bình môn (thang 4)">ĐTBM thang 4</th>
-                        <th style="width:100px;text-align:center;" title="Điểm trung bình môn (thang chữ, theo thang 4)">ĐTBM thang chữ</th>
-                        <th style="width:130px;text-align:center;">
-                            <button type="button" class="btn-download" id="exportPdfBtn" title="Tải xuống KẾT QUẢ HỌC TẬP (PDF)">
-                                <i class="fas fa-download"></i> Tải PDF
-                            </button>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody id="courseTableBody"></tbody>
-            </table>
-        </div>
+        <div id="refTables"></div>
+        <div class="ref-note" id="refNote"></div>
     </section>
-
-    <!-- THỐNG KÊ HỌC PHẦN -->
-    <section class="glass-card stats-card">
-        <div class="stats-header">
-            <h2 class="panel-heading" style="margin-bottom:0;">
-                <i class="fas fa-layer-group" style="color:#6366f1;"></i> THỐNG KÊ HỌC PHẦN
-            </h2>
-            <button type="button" class="btn-collapse" id="toggleStatsBtn">
-                Thu gọn ▲
-            </button>
-        </div>
-
-        <div class="stats-body" id="statsSectionBody">
-            <div class="stats-action-row">
-                <button type="button" class="btn-save-history" id="saveHistoryBtn">
-                    <i class="fas fa-save"></i> Lưu học kỳ này vào lịch sử
-                </button>
-                <button type="button" class="btn-clear-working" id="clearWorkingBtn" title="Xóa bảng tạm bên trên sau khi đã lưu để nhập học kỳ mới">
-                    <i class="fas fa-broom"></i> Dọn bảng nhập kỳ mới
-                </button>
-                <span class="stats-hint-text">
-                    * Học phần được lưu theo học kỳ đang chọn và tự động tính điều kiện tiên quyết cho các kỳ sau.
-                </span>
-            </div>
-
-            <div class="table-scroll">
-                <table class="history-table" style="min-width:600px;">
-                    <thead>
-                        <tr>
-                            <th style="text-align:left; width:28%;">HỌC KỲ</th>
-                            <th style="text-align:center; width:28%;">SỐ TÍN CHỈ</th>
-                            <th style="text-align:center; width:28%;">TIẾN ĐỘ TÍCH LŨY</th>
-                            <th style="text-align:center; width:16%;">THAO TÁC</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyTableBody"></tbody>
-                </table>
-            </div>
-
-            <div class="stats-rules">
-                * Học phần có điểm F không được tính vào số tín chỉ, tiến độ và tín chỉ tích lũy (cần học lại).
-            </div>
-
-            <div class="trend-chart-title">Biểu đồ biến động tín chỉ học phần</div>
-            <div class="trend-chart-wrap">
-                <svg id="creditTrendChart" width="100%" height="210" viewBox="0 0 960 210" preserveAspectRatio="xMidYMid meet"></svg>
-            </div>
-        </div>
-    </section>
-
-    <!-- THỐNG KÊ GPA -->
-    <section class="glass-card stats-card">
-        <div class="stats-header">
-            <h2 class="panel-heading" style="margin-bottom:0;">
-                <i class="fas fa-chart-line" style="color:#6366f1;"></i> THỐNG KÊ GPA
-            </h2>
-            <button type="button" class="btn-collapse" id="toggleGpaBtn">
-                Thu gọn ▲
-            </button>
-        </div>
-
-        <div class="stats-body" id="gpaSectionBody">
-            <div class="table-scroll">
-                <table class="history-table">
-                    <thead>
-                        <tr>
-                            <th style="text-align:left;">HỌC KỲ</th>
-                            <th style="text-align:center;">SỐ TÍN CHỈ</th>
-                            <th style="text-align:center;" title="Điểm trung bình chung học kỳ (thang 4)">ĐTB HỌC KỲ<br>(THANG 4)</th>
-                            <th style="text-align:center;" title="Điểm trung bình chung học kỳ (thang chữ)">ĐTB HỌC KỲ<br>(THANG CHỮ)</th>
-                            <th style="text-align:center;" title="Điểm trung bình chung tích lũy (thang 4)">ĐTB TÍCH LŨY<br>(THANG 4)</th>
-                            <th style="text-align:center;" title="Điểm trung bình chung tích lũy (thang chữ)">ĐTB TÍCH LŨY<br>(THANG CHỮ)</th>
-                            <th style="text-align:center;">TC TÍCH LŨY<br>TRONG KỲ</th>
-                            <th style="text-align:center;">TỔNG TC<br>TÍCH LŨY</th>
-                            <th style="text-align:center;">XẾP LOẠI</th>
-                        </tr>
-                    </thead>
-                    <tbody id="gpaTableBody"></tbody>
-                </table>
-            </div>
-
-            <div class="stats-rules">
-                * ĐTB học kỳ: trung bình có trọng số theo tín chỉ của các học phần đã nhập điểm trong kỳ (kể cả điểm F và học phần điều kiện (*), trừ học phần GDTC).<br>
-                * ĐTB tích lũy: tính đến hết học kỳ đó, bỏ các học phần có (*) và học phần điểm F.<br>
-                * TC tích lũy trong kỳ: tổng tín chỉ trong kỳ trừ các học phần điểm F. Tổng TC tích lũy: cộng dồn qua các kỳ.<br>
-                * Điểm chữ của ĐTB lấy theo mức thang 4 gần nhất; xếp loại căn cứ ĐTB học kỳ (Xuất sắc 3,60–4,00 • Giỏi 3,20–3,59 • Khá 2,50–3,19 • Trung bình 2,00–2,49 • Yếu 1,00–1,99 • Kém &lt; 1,00).
-            </div>
-
-            <div class="trend-chart-title">Biểu đồ biến động điểm trung bình (thang 4)</div>
-            <div class="trend-chart-wrap">
-                <svg id="gpaTrendChart" width="100%" height="250" viewBox="0 0 960 250" preserveAspectRatio="xMidYMid meet"></svg>
-            </div>
-        </div>
-    </section>
-
 </div>
 
-<!-- MENU HÀNH ĐỘNG MỖI DÒNG -->
-<div class="row-menu" id="rowMenu">
-    <button type="button" id="rowMenuEdit"><i class="fas fa-edit"></i> Chỉnh sửa</button>
-    <button type="button" id="rowMenuDelete" class="danger"><i class="fas fa-trash-alt"></i> Xóa học phần</button>
-</div>
-
-<!-- MODAL THÊM HỌC PHẦN -->
-<div class="modal-backdrop" id="addCourseModal">
-    <div class="modal-box">
-        <h3 class="modal-title" id="modalTitle">Thêm học phần</h3>
-
-        <div class="form-group">
-            <label for="selectCourse">Tên học phần</label>
-            <select id="selectCourse" class="form-control">
-                <option value="">-- Chọn học phần --</option>
-            </select>
-            <div class="coreq-hint" id="coreqHint"></div>
-        </div>
-
-        <div class="form-group">
-            <label for="fieldGroup">Nhóm</label>
-            <input type="text" id="fieldGroup" class="form-control" placeholder="[Điền sẵn]" readonly>
-        </div>
-
-        <div class="form-group">
-            <label for="fieldCode">Mã học phần</label>
-            <input type="text" id="fieldCode" class="form-control" placeholder="[Điền sẵn]" readonly>
-        </div>
-
-        <div class="form-group">
-            <label for="fieldCredits">Số lượng tín chỉ</label>
-            <input type="text" id="fieldCredits" class="form-control" placeholder="[Điền sẵn]" readonly>
-        </div>
-
-        <div class="form-group">
-            <label for="fieldType">Loại</label>
-            <input type="text" id="fieldType" class="form-control" placeholder="Bắt buộc / Tự chọn [Điền sẵn]" readonly>
-        </div>
-
-        <div class="form-group">
-            <label for="fieldHours">Tiết</label>
-            <input type="text" id="fieldHours" class="form-control" placeholder="[Điền sẵn]" readonly>
-        </div>
-
-        <div class="form-group">
-            <label for="fieldCondition">Điều kiện</label>
-            <input type="text" id="fieldCondition" class="form-control" placeholder="[Điền sẵn]" readonly>
-        </div>
-
-        <!-- Tùy chọn Được miễn chỉ hiện khi chọn học phần Ngoại ngữ -->
-        <div class="exempt-box" id="exemptBox">
-            <label>
-                <input type="checkbox" id="chkExempt" style="width:17px;height:17px;accent-color:#10b981;">
-                <span>Được miễn (Tự động nhập nhóm ngoại ngữ chung &amp; ghi chú miễn học phần)</span>
-            </label>
-        </div>
-
-        <div class="form-group">
-            <label for="fieldScore10">Điểm trung bình môn – ĐTBM (thang 10)</label>
-            <input type="number" id="fieldScore10" class="form-control" min="0" max="10" step="0.1" inputmode="decimal" placeholder="Nhập điểm từ 0 đến 10 (có thể bỏ trống)">
-            <div class="score-hint">Điểm áp dụng cho học phần đang chọn. Có thể bỏ trống và nhập sau ngay trong bảng.</div>
-        </div>
-
-        <div class="form-row-2">
-            <div class="form-group">
-                <label for="fieldScore4">ĐTBM thang 4</label>
-                <input type="text" id="fieldScore4" class="form-control" placeholder="[Tự tính]" readonly>
-            </div>
-            <div class="form-group">
-                <label for="fieldScoreLetter">ĐTBM thang chữ</label>
-                <input type="text" id="fieldScoreLetter" class="form-control" placeholder="[Tự tính]" readonly>
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label for="selectModalSemester">Học kỳ</label>
-            <select id="selectModalSemester" class="form-control"></select>
-        </div>
-
-        <div class="modal-footer">
-            <button type="button" class="btn-cancel" id="closeModalBtn">Hủy</button>
-            <button type="button" class="btn-submit" id="confirmAddBtn">Thêm học phần</button>
-        </div>
-    </div>
-</div>
-
+<!-- Dữ liệu từng đơn vị đào tạo (mỗi đơn vị 1 file). Giữ nguyên thư mục ctdt-units cạnh file này. -->
+<script src="common.js"></script>
+<script src="co-so-hau-giang.js"></script>
+<script src="khoa-khoa-hoc-chinh-tri-xa-hoi-nhan-van.js"></script>
+<script src="khoa-luat.js"></script>
+<script src="khoa-moi-truong-tai-nguyen-thien-nhien.js"></script>
+<script src="khoa-ngoai-ngu.js"></script>
+<script src="truong-bach-khoa.js"></script>
+<script src="truong-cong-nghe-thong-tin-truyen-thong.js"></script>
+<script src="truong-khoa-hoc-tu-nhien.js"></script>
+<script src="truong-kinh-te.js"></script>
+<script src="truong-nong-nghiep.js"></script>
+<script src="truong-su-pham.js"></script>
+<script src="truong-thuy-san.js"></script>
+<script src="vien-cong-nghe-sinh-hoc-thuc-pham.js"></script>
 <script>
+
     /* =========================================================================
-       1. ĐỒNG BỘ HỌC KỲ (semesterData) & GIAO DIỆN TỪ TAB TỔNG QUAN
+       1. ĐỒNG BỘ GIAO DIỆN VỚI TRANG CHA (nhúng iframe) & CHIỀU CAO
        ========================================================================= */
-    let semesterData = {
-        'HK1_2627': { name: 'Học kỳ I • 2026–2027',   start: '2026-09-07', end: '2026-12-20' },
-        'HK2_2627': { name: 'Học kỳ II • 2026–2027',  start: '2027-01-04', end: '2027-05-02' },
-        'HK3_2627': { name: 'Học kỳ III • 2026–2027', start: '2027-05-17', end: '2027-08-29' },
-        'HK1_2728': { name: 'Học kỳ I • 2027–2028',   start: '2027-09-13', end: '2027-12-26' },
-        'HK2_2728': { name: 'Học kỳ II • 2027–2028',  start: '2028-01-03', end: '2028-04-30' },
-        'HK3_2728': { name: 'Học kỳ III • 2027–2028', start: '2028-05-15', end: '2028-08-27' },
-        'HK1_2829': { name: 'Học kỳ I • 2028–2029',   start: '2028-09-11', end: '2028-12-24' },
-        'HK2_2829': { name: 'Học kỳ II • 2028–2029',  start: '2029-01-01', end: '2029-04-29' },
-        'HK3_2829': { name: 'Học kỳ III • 2028–2029', start: '2029-05-14', end: '2029-08-26' },
-        'HK1_2930': { name: 'Học kỳ I • 2029–2030',   start: '2029-09-10', end: '2029-12-23' },
-        'HK2_2930': { name: 'Học kỳ II • 2029–2030',  start: '2029-12-31', end: '2030-04-28' },
-        'HK3_2930': { name: 'Học kỳ III • 2029–2030', start: '2030-05-13', end: '2030-08-25' }
-    };
-
-    function buildSemesterList(dataObj) {
-        return Object.entries(dataObj).map(([code, info]) => ({
-            value: code,
-            label: info.name,
-            start: info.start || '',
-            end: info.end || ''
-        }));
+    function setThemeIcon(isDark) {
+        document.getElementById("themeToggleBtn").innerHTML = isDark
+            ? '<i class="fas fa-sun"></i>'
+            : '<i class="fas fa-moon"></i>';
     }
 
-    let activeSemesters = buildSemesterList(semesterData);
-    let parentSelectedSemester = "";
-
-    function detectCurrentSemesterByDate() {
-        const today = new Date().toISOString().slice(0, 10);
-        const current = activeSemesters.find(s => s.start && s.end && today >= s.start && today <= s.end);
-        if (current) return current.value;
-        const upcoming = activeSemesters.find(s => s.start && today < s.start);
-        return upcoming ? upcoming.value : (activeSemesters[0]?.value || "HK1_2627");
-    }
-
-    function getSemesterLabel(val) {
-        if (semesterData[val]) return semesterData[val].name;
-        const found = activeSemesters.find(s => s.value === val || s.label === val);
-        return found ? found.label : val;
-    }
-
-    function getSemesterSortKey(val) {
-        if (semesterData[val] && semesterData[val].start) {
-            return new Date(semesterData[val].start).getTime();
-        }
-        const text = `${val} ${getSemesterLabel(val)}`;
-        const yearMatch = text.match(/20(\d{2})/);
-        const year = yearMatch ? parseInt("20" + yearMatch[1], 10) : 2026;
-        let term = 1;
-        if (/\bIII\b|HK3|HK\s*3|Hè/i.test(text)) term = 3;
-        else if (/\bII\b|HK2|HK\s*2/i.test(text)) term = 2;
-        return year * 10 + term;
-    }
-
-    function renderSemesterSelects() {
-        const topSelect = document.getElementById("semesterFilter");
-        const modalSelect = document.getElementById("selectModalSemester");
-        const prevTopVal = topSelect.value;
-
-        topSelect.innerHTML = `<option value="ALL">Tất cả học kỳ (Toàn khóa)</option>` +
-            activeSemesters.map(s => `<option value="${s.value}">${s.label}</option>`).join("");
-
-        if (prevTopVal && (prevTopVal === "ALL" || activeSemesters.some(s => s.value === prevTopVal))) {
-            topSelect.value = prevTopVal;
-        } else {
-            topSelect.value = "ALL";
-        }
-
-        modalSelect.innerHTML = `<option value="">[Chọn học kỳ]</option>` +
-            activeSemesters.map(s => {
-                const dateRange = (s.start && s.end) ? ` (${s.start.split('-').reverse().join('/')} – ${s.end.split('-').reverse().join('/')})` : '';
-                return `<option value="${s.value}">${s.label}${dateRange}</option>`;
-            }).join("");
+    function applyTheme(isDark) {
+        document.body.classList.toggle("dark-mode", isDark);
+        localStorage.setItem("ctdt_dark_mode", isDark ? "1" : "0");
+        setThemeIcon(isDark);
     }
 
     function notifyParentHeight() {
         if (window.self === window.top) return;
-        const container = document.querySelector(".container");
+        const container = document.querySelector(".container:not([hidden])");
         const height = container ? Math.ceil(container.getBoundingClientRect().height + 44) : document.body.scrollHeight;
         window.parent.postMessage({ type: "CTDT_RESIZE", height }, "*");
         try {
@@ -1484,35 +1513,9 @@
             document.documentElement.classList.add("is-embedded");
             document.body.classList.add("is-embedded");
         }
-
         try {
             if (!isEmbedded || !window.parent) return;
-
-            if (window.parent.semesterData && typeof window.parent.semesterData === "object") {
-                semesterData = { ...window.parent.semesterData };
-                activeSemesters = buildSemesterList(semesterData);
-                renderSemesterSelects();
-            }
-
             const pDoc = window.parent.document;
-            const parentSemSelect = pDoc.querySelector(".semester-selector select") ||
-                Array.from(pDoc.querySelectorAll("select")).find(sel =>
-                    Array.from(sel.options).some(opt => /Học kỳ/i.test(opt.textContent))
-                );
-
-            if (parentSemSelect && parentSemSelect.value) {
-                parentSelectedSemester = parentSemSelect.value;
-            } else if (window.parent.currentSemester) {
-                parentSelectedSemester = window.parent.currentSemester;
-            } else if (!parentSelectedSemester) {
-                parentSelectedSemester = detectCurrentSemesterByDate();
-            }
-
-            const pNameEl = pDoc.querySelector("#user-name, .user-name, #display-name, #greeting-name");
-            if (pNameEl && pNameEl.textContent.trim()) {
-                document.getElementById("studentNameText").textContent = pNameEl.textContent.trim();
-            }
-
             const syncTheme = () => {
                 const isDark = pDoc.body.classList.contains("dark-mode") ||
                                pDoc.body.classList.contains("dark") ||
@@ -1520,1816 +1523,700 @@
                                pDoc.documentElement.classList.contains("dark") ||
                                pDoc.body.getAttribute("data-theme") === "dark" ||
                                pDoc.documentElement.getAttribute("data-theme") === "dark";
-                document.body.classList.toggle("dark-mode", isDark);
-                localStorage.setItem("ctdt_dark_mode", isDark ? "1" : "0");
-                document.getElementById("themeToggleBtn").innerHTML = isDark
-                    ? '<i class="fas fa-sun"></i>'
-                    : '<i class="fas fa-moon"></i>';
+                applyTheme(isDark);
             };
             syncTheme();
-
             if (!window._parentThemeObserver) {
                 window._parentThemeObserver = new MutationObserver(syncTheme);
                 window._parentThemeObserver.observe(pDoc.body, { attributes: true, attributeFilter: ["class", "data-theme"] });
                 window._parentThemeObserver.observe(pDoc.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
             }
-        } catch (err) {
-            if (!parentSelectedSemester) {
-                parentSelectedSemester = detectCurrentSemesterByDate();
-            }
-        }
+        } catch (err) { /* trang cha khác origin: bỏ qua */ }
     }
 
     window.addEventListener("message", (event) => {
-        if (event.data && event.data.type === "SYNC_SEMESTERS") {
-            if (event.data.semesterData && typeof event.data.semesterData === "object") {
-                semesterData = { ...event.data.semesterData };
-                activeSemesters = buildSemesterList(semesterData);
-                renderSemesterSelects();
-            }
-            if (event.data.currentSemester) {
-                parentSelectedSemester = event.data.currentSemester;
-            }
-            if (typeof event.data.isDark === "boolean") {
-                document.body.classList.toggle("dark-mode", event.data.isDark);
-                localStorage.setItem("ctdt_dark_mode", event.data.isDark ? "1" : "0");
-                document.getElementById("themeToggleBtn").innerHTML = event.data.isDark
-                    ? '<i class="fas fa-sun"></i>'
-                    : '<i class="fas fa-moon"></i>';
-            }
+        if (event.data && event.data.type === "SYNC_SEMESTERS" && typeof event.data.isDark === "boolean") {
+            applyTheme(event.data.isDark);
         }
     });
 
     /* =========================================================================
-       2. DỮ LIỆU HỌC PHẦN & QUY TẮC RÀNG BUỘC CTĐT
+       2. DỮ LIỆU CHƯƠNG TRÌNH — nạp từ các file trong thư mục ctdt-units/
        ========================================================================= */
-    const ELECTIVE_CAPS = {
-        GDTC_3: { max: 3,  label: "Giáo dục thể chất (tối đa 3 TC)" },
-        NN_10:  { max: 10, label: "Tự chọn Ngoại ngữ (tối đa 10 TC)" },
-        TC_DC:  { max: 2,  label: "Tự chọn Đại cương (tối đa 2 TC)" },
-        TC_CSN: { max: 6,  label: "Tự chọn Cơ sở ngành (tối đa 6 TC)" },
-        TC_CN:  { max: 13, label: "Tự chọn Chuyên ngành (tối đa 13 TC)" },
-        TC_TN:  { max: 10, label: "Tự chọn Tốt nghiệp (tối đa 10 TC)" }
-    };
+    const CTDT_READY = typeof window.CTDT === "object" && Array.isArray(window.CTDT.units);
+    const ELECTIVE_CAPS = CTDT_READY ? window.CTDT.ELECTIVE_CAPS : {};
+    const UNITS = CTDT_READY ? window.CTDT.units : [];
 
-    const COREQUISITE_CLUSTERS = [
-        ["CT003", "CT004"],
-        ["XH023", "XH024", "XH025"],
-        ["XH031", "XH032", "XH033"],
-        ["FL001", "FL002", "FL003"],
-        ["FL007", "FL008", "FL009"]
-    ];
+    /* Danh sách học phần của chương trình đang xem */
+    const COURSES = [];
+    const COURSE_MAP = {};
 
-    const EXEMPT_LANG_GROUPS = {
-        AV: ["XH023", "XH024", "XH025"],
-        PV: ["FL001", "FL002", "FL003"]
-    };
-
-    const COURSES = [
-        // --- I. KHỐI KIẾN THỨC GIÁO DỤC ĐẠI CƯƠNG (47 TC) ---
-        { code: "QP010E", name: "Giáo dục quốc phòng và An ninh 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 37, th: 8, prereq: "", coreq: "", noteCond: "Bố trí theo nhóm ngành" },
-        { code: "QP011E", name: "Giáo dục quốc phòng và An ninh 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 22, th: 8, prereq: "", coreq: "", noteCond: "Bố trí theo nhóm ngành" },
-        { code: "QP012",  name: "Giáo dục quốc phòng và An ninh 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 14, th: 16, prereq: "", coreq: "", noteCond: "Bố trí theo nhóm ngành" },
-        { code: "QP013",  name: "Giáo dục quốc phòng và An ninh 4 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 4, th: 56, prereq: "", coreq: "", noteCond: "Bố trí theo nhóm ngành" },
-
-        // Giáo dục thể chất (Chọn 3 tín chỉ từ danh sách các môn GDTC)
-        { code: "TC009",  name: "Bóng bàn 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-        { code: "TC010",  name: "Bóng bàn 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC009", coreq: "" },
-        { code: "TC022",  name: "Bóng bàn 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC010", coreq: "" },
-        { code: "TC005",  name: "Bóng chuyền 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-        { code: "TC006",  name: "Bóng chuyền 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC005", coreq: "" },
-        { code: "TC020",  name: "Bóng chuyền 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC006", coreq: "" },
-        { code: "TC007",  name: "Bóng đá 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-        { code: "TC008",  name: "Bóng đá 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC007", coreq: "" },
-        { code: "TC021",  name: "Bóng đá 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC008", coreq: "" },
-        { code: "TC028",  name: "Bóng rổ 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-        { code: "TC029",  name: "Bóng rổ 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC028", coreq: "" },
-        { code: "TC030",  name: "Bóng rổ 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC029", coreq: "" },
-        { code: "TC011",  name: "Cầu lông 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-        { code: "TC012",  name: "Cầu lông 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC011", coreq: "" },
-        { code: "TC023",  name: "Cầu lông 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC012", coreq: "" },
-        { code: "TC025",  name: "Cờ vua 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-        { code: "TC026",  name: "Cờ vua 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC025", coreq: "" },
-        { code: "TC027",  name: "Cờ vua 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC026", coreq: "" },
-        { code: "TC001",  name: "Điền kinh 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-        { code: "TC002",  name: "Điền kinh 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC001", coreq: "" },
-        { code: "TC024",  name: "Điền kinh 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC002", coreq: "" },
-        { code: "TC003",  name: "Taekwondo 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-        { code: "TC004",  name: "Taekwondo 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC003", coreq: "" },
-        { code: "TC019",  name: "Taekwondo 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC004", coreq: "" },
-        { code: "TC031",  name: "Tennis 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-        { code: "TC032",  name: "Tennis 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC031", coreq: "" },
-        { code: "TC033",  name: "Tennis 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC032", coreq: "" },
-        { code: "TC016",  name: "Thể dục nhịp điệu 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-        { code: "TC017",  name: "Thể dục nhịp điệu 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC016", coreq: "" },
-        { code: "TC018",  name: "Thể dục nhịp điệu 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "TC017", coreq: "" },
-        { code: "TC013",  name: "Bơi lội (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", capGroup: "GDTC_3", lt: 0, th: 30, prereq: "", coreq: "" },
-
-        { code: "XH023",  name: "Anh văn căn bản 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 4, type: "TC", capGroup: "NN_10", langTrack: "AV", lt: 60, th: 0, prereq: "", coreq: "XH024, XH025" },
-        { code: "XH024",  name: "Anh văn căn bản 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "TC", capGroup: "NN_10", langTrack: "AV", lt: 45, th: 0, prereq: "", coreq: "XH023, XH025" },
-        { code: "XH025",  name: "Anh văn căn bản 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "TC", capGroup: "NN_10", langTrack: "AV", lt: 45, th: 0, prereq: "", coreq: "XH023, XH024" },
-        { code: "XH031",  name: "Anh văn tăng cường 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 4, type: "TC", capGroup: "NN_10", langTrack: "AV", lt: 60, th: 0, prereq: "", coreq: "XH032, XH033" },
-        { code: "XH032",  name: "Anh văn tăng cường 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "TC", capGroup: "NN_10", langTrack: "AV", lt: 45, th: 0, prereq: "", coreq: "XH031, XH033" },
-        { code: "XH033",  name: "Anh văn tăng cường 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "TC", capGroup: "NN_10", langTrack: "AV", lt: 45, th: 0, prereq: "", coreq: "XH031, XH032" },
-
-        { code: "FL001",  name: "Pháp văn căn bản 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 4, type: "TC", capGroup: "NN_10", langTrack: "PV", lt: 60, th: 0, prereq: "", coreq: "FL002, FL003" },
-        { code: "FL002",  name: "Pháp văn căn bản 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "TC", capGroup: "NN_10", langTrack: "PV", lt: 45, th: 0, prereq: "", coreq: "FL001, FL003" },
-        { code: "FL003",  name: "Pháp văn căn bản 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "TC", capGroup: "NN_10", langTrack: "PV", lt: 45, th: 0, prereq: "", coreq: "FL001, FL002" },
-        { code: "FL007",  name: "Pháp văn tăng cường 1 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 4, type: "TC", capGroup: "NN_10", langTrack: "PV", lt: 60, th: 0, prereq: "", coreq: "FL008, FL009" },
-        { code: "FL008",  name: "Pháp văn tăng cường 2 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "TC", capGroup: "NN_10", langTrack: "PV", lt: 45, th: 0, prereq: "", coreq: "FL007, FL009" },
-        { code: "FL009",  name: "Pháp văn tăng cường 3 (*)", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "TC", capGroup: "NN_10", langTrack: "PV", lt: 45, th: 0, prereq: "", coreq: "FL007, FL008" },
-
-        { code: "CT003",  name: "Năng lực số ứng dụng (*)", block: 1, blockName: "Nhóm Đại cương", credits: 1, type: "BB", lt: 15, th: 0, prereq: "", coreq: "CT004" },
-        { code: "CT004",  name: "Thực hành năng lực số ứng dụng (*)", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 0, th: 60, prereq: "", coreq: "CT003" },
-
-        { code: "ML014",  name: "Triết học Mác - Lênin", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "BB", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "ML016",  name: "Kinh tế chính trị Mác - Lênin", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 30, th: 0, prereq: "ML014", coreq: "" },
-        { code: "ML018",  name: "Chủ nghĩa xã hội khoa học", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 30, th: 0, prereq: "ML016", coreq: "" },
-        { code: "ML019",  name: "Lịch sử Đảng Cộng sản Việt Nam", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 30, th: 0, prereq: "ML018", coreq: "" },
-        { code: "ML021",  name: "Tư tưởng Hồ Chí Minh", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 30, th: 0, prereq: "ML019", coreq: "" },
-        { code: "KL001E", name: "Pháp luật đại cương", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 30, th: 0, prereq: "", coreq: "" },
-        { code: "TN010",  name: "Xác suất thống kê", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "BB", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT105",  name: "Toán kinh tế 1", block: 1, blockName: "Nhóm Đại cương", credits: 3, type: "BB", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT022",  name: "Kỹ năng giao tiếp", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "BB", lt: 30, th: 0, prereq: "", coreq: "" },
-
-        { code: "XH028",  name: "Xã hội học đại cương", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "TC", capGroup: "TC_DC", lt: 30, th: 0, prereq: "", coreq: "" },
-        { code: "XH014",  name: "Văn bản và lưu trữ học đại cương", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "TC", capGroup: "TC_DC", lt: 30, th: 0, prereq: "", coreq: "" },
-        { code: "KN002E", name: "Đổi mới sáng tạo và khởi nghiệp", block: 1, blockName: "Nhóm Đại cương", credits: 2, type: "TC", capGroup: "TC_DC", lt: 20, th: 20, prereq: "", coreq: "" },
-
-        // --- II. KHỐI KIẾN THỨC CƠ SỞ NGÀNH (35 TC) ---
-        { code: "KT101",  name: "Kinh tế vi mô 1", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT102",  name: "Kinh tế vĩ mô 1", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "KT101", coreq: "" },
-        { code: "KT108",  name: "Nguyên lý thống kê kinh tế", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "TN010", coreq: "" },
-        { code: "KT106",  name: "Nguyên lý kế toán", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT109",  name: "Phương pháp nghiên cứu kinh tế", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 2, type: "BB", lt: 30, th: 0, prereq: "KT108", coreq: "" },
-        { code: "KL369",  name: "Luật kinh tế", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 2, type: "BB", lt: 30, th: 0, prereq: "", coreq: "" },
-        { code: "KT107",  name: "Toán kinh tế 2", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 2, type: "BB", lt: 30, th: 0, prereq: "KT105", coreq: "" },
-        { code: "KT113",  name: "Kinh tế lượng", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "KT108", coreq: "" },
-        { code: "KT118E", name: "Kinh tế học hành vi", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT115",  name: "Kinh tế phát triển", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "KT102", coreq: "" },
-        { code: "KT119",  name: "Phương pháp tư duy và kỹ năng giải quyết vấn đề", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 2, type: "BB", lt: 30, th: 0, prereq: "", coreq: "" },
-
-        { code: "KT111",  name: "Tài chính - Tiền tệ", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "TC", capGroup: "TC_CSN", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT330",  name: "Thuế", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "TC", capGroup: "TC_CSN", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT341",  name: "Kế toán tài chính 1", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "TC", capGroup: "TC_CSN", lt: 45, th: 0, prereq: "KT106", coreq: "" },
-        { code: "KT103",  name: "Quản trị học", block: 2, blockName: "Nhóm Cơ sở ngành", credits: 3, type: "TC", capGroup: "TC_CSN", lt: 45, th: 0, prereq: "", coreq: "" },
-
-        // --- III. KHỐI KIẾN THỨC CHUYÊN NGÀNH (59 TC) ---
-        { code: "KT301",  name: "Kinh tế vi mô 2", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "KT101", coreq: "" },
-        { code: "KT302",  name: "Kinh tế vĩ mô 2", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "KT102", coreq: "" },
-        { code: "KT104",  name: "Marketing căn bản", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT319",  name: "Kinh tế tài nguyên", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "KT101", coreq: "" },
-        { code: "KT114",  name: "Kinh tế công cộng", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "KT101", coreq: "" },
-        { code: "KT303",  name: "Kinh tế quốc tế", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "KT102", coreq: "" },
-        { code: "KT201",  name: "Quản trị dự án", block: 3, blockName: "Nhóm Chuyên ngành", credits: 2, type: "BB", lt: 30, th: 0, prereq: "", coreq: "" },
-        { code: "KT306E", name: "Kinh tế lao động", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT304",  name: "Kinh tế sản xuất", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "KT101", coreq: "" },
-        { code: "KT209",  name: "Anh văn chuyên môn kinh tế", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT310E", name: "Phân tích chính sách kinh tế", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "BB", lt: 45, th: 0, prereq: "KT102", coreq: "" },
-        { code: "KT270E", name: "Lịch sử các học thuyết kinh tế", block: 3, blockName: "Nhóm Chuyên ngành", credits: 2, type: "BB", lt: 30, th: 0, prereq: "", coreq: "" },
-        { code: "KT134",  name: "Kiến tập ngành Kinh tế", block: 3, blockName: "Nhóm Chuyên ngành", credits: 2, type: "BB", lt: 0, th: 60, prereq: "", coreq: "" },
-
-        { code: "KT318",  name: "Kinh tế nông nghiệp", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_CN", lt: 45, th: 0, prereq: "KT101", coreq: "" },
-        { code: "KT307E", name: "Kinh tế đối ngoại", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_CN", lt: 45, th: 0, prereq: "KT101", coreq: "" },
-        { code: "KT204",  name: "Quản trị nguồn nhân lực", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_CN", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT321",  name: "Nghiên cứu marketing", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_CN", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT476E", name: "Toán tài chính", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_CN", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT308",  name: "Quản trị tài chính", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_CN", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT205",  name: "Quy hoạch tuyến tính", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_CN", lt: 45, th: 0, prereq: "KT105", coreq: "" },
-        { code: "KT329E", name: "Thị trường chứng khoán", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_CN", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT438",  name: "Chuyên đề kinh tế học", block: 3, blockName: "Nhóm Chuyên ngành", credits: 2, type: "TC", capGroup: "TC_CN", lt: 0, th: 60, prereq: "KT109", coreq: "" },
-
-        { code: "KT331",  name: "Luận văn tốt nghiệp - Kinh tế", block: 3, blockName: "Nhóm Chuyên ngành", credits: 10, type: "TC", capGroup: "TC_TN", lt: 0, th: 300, prereq: "MIN_105", coreq: "" },
-        { code: "KT290",  name: "Tiểu luận tốt nghiệp - Kinh tế", block: 3, blockName: "Nhóm Chuyên ngành", credits: 4, type: "TC", capGroup: "TC_TN", lt: 0, th: 120, prereq: "MIN_105", coreq: "" },
-        { code: "KT420E", name: "Dự báo kinh tế", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_TN", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT346",  name: "Quản trị chiến lược", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_TN", lt: 45, th: 0, prereq: "", coreq: "" },
-        { code: "KT284E", name: "Kinh tế học quản lý", block: 3, blockName: "Nhóm Chuyên ngành", credits: 2, type: "TC", capGroup: "TC_TN", lt: 30, th: 0, prereq: "", coreq: "" },
-        { code: "KT309E", name: "Tài chính quốc tế", block: 3, blockName: "Nhóm Chuyên ngành", credits: 3, type: "TC", capGroup: "TC_TN", lt: 45, th: 0, prereq: "", coreq: "" }
-    ];
-
-    const COURSE_MAP = Object.fromEntries(COURSES.map(c => [c.code, c]));
-
-    const STORAGE_KEY = "ctdt_enrolled_records_v1";
-    const HISTORY_KEY = "ctdt_semester_history_v1";
-
-    let enrolledRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let savedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-
-    let tableFilter = "ALL";
-    let tableSearch = "";
-
-    function saveRecords() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(enrolledRecords));
+    function loadCurriculum(unit, majorCode, cohortNum) {
+        const curId = unit.curriculumOfMajor[majorCode];
+        const list = unit.curricula[curId].build(cohortNum);
+        COURSES.length = 0;
+        list.forEach(c => COURSES.push(c));
+        Object.keys(COURSE_MAP).forEach(k => delete COURSE_MAP[k]);
+        COURSES.forEach(c => { COURSE_MAP[c.code] = c; });
     }
 
-    function saveHistory() {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(savedHistory));
+    /* Ngành (mã) của đơn vị đã có chương trình cho khóa này chưa? */
+    function isCurriculumAvailable(unit, cohortId, majorCode) {
+        const curId = unit.curriculumOfMajor && unit.curriculumOfMajor[majorCode];
+        const def = curId && unit.curricula && unit.curricula[curId];
+        return Boolean(def && def.cohorts && def.cohorts.includes(cohortId));
     }
 
     /* =========================================================================
-       2B. QUY ĐỔI ĐIỂM (thang 10 → thang 4 → thang chữ) & XẾP LOẠI
+       3. TRANG THAM KHẢO CHƯƠNG TRÌNH ĐÀO TẠO (chỉ xem, không nhập điểm)
        ========================================================================= */
-    function normScore(v) {
-        if (v === null || v === undefined || v === "") return null;
-        const n = parseFloat(String(v).replace(",", "."));
-        if (!isFinite(n) || n < 0 || n > 10) return null;
-        return Math.round(n * 10) / 10;
+    const BLOCK_TITLES = {
+        0: "Tiếng Anh tăng cường",
+        1: "Khối kiến thức Giáo dục đại cương",
+        2: "Khối kiến thức cơ sở ngành",
+        3: "Khối kiến thức chuyên ngành"
+    };
+
+    const CAP_NAMES = {
+        GDTC_3:   "Nhóm tự chọn – Giáo dục thể chất",
+        NN_10:    "Nhóm tự chọn – Ngoại ngữ (Anh văn hoặc Pháp văn)",
+        TC_DC:    "Nhóm tự chọn đại cương",
+        TC_CSN_4: "Nhóm tự chọn cơ sở ngành",
+        TC_CSN:   "Nhóm tự chọn cơ sở ngành",
+        TC_CN:    "Nhóm tự chọn chuyên ngành",
+        TC_TN:    "Nhóm tự chọn tốt nghiệp",
+        TC_CN_3:  "Nhóm tự chọn chuyên ngành",
+        TC_CN_9:  "Nhóm tự chọn chuyên ngành",
+        TC_CN_8:  "Nhóm tự chọn chuyên ngành",
+        TC_CN_16: "Nhóm tự chọn chuyên ngành",
+        TC_CN_18: "Nhóm tự chọn chuyên ngành",
+        TC_CN_15: "Nhóm tự chọn chuyên ngành",
+        TC_CSN_5: "Nhóm tự chọn cơ sở ngành",
+        TC_CSN_8: "Nhóm tự chọn cơ sở ngành",
+        TC_CN_13: "Nhóm tự chọn chuyên ngành",
+        TC_CN_15: "Nhóm tự chọn chuyên ngành",
+        TC_CN_14: "Nhóm tự chọn chuyên ngành",
+        TC_CSN_7: "Nhóm tự chọn cơ sở ngành",
+        TC_CSN_12: "Nhóm tự chọn cơ sở ngành (12 TC)",
+        TC_TN_12:  "Nhóm tự chọn tốt nghiệp (12 TC)",
+        TC_CN_2:   "Nhóm tự chọn chuyên ngành (2 TC)",
+        TC_CN_2B:  "Nhóm tự chọn chuyên ngành (2 TC)",
+        TC_CN_2C:  "Nhóm tự chọn chuyên ngành (2 TC)",
+        TC_CSN_2A: "Nhóm tự chọn cơ sở ngành (2 TC)",
+        TC_CSN_2C: "Nhóm tự chọn cơ sở ngành (2 TC)",
+        TC_CSN_3:  "Nhóm tự chọn cơ sở ngành",
+        TC_CN_N1:  "Nhóm tự chọn chuyên ngành - Định hướng N1 (chọn 6 TC, không chọn N2)",
+        TC_CN_N2:  "Nhóm tự chọn chuyên ngành - Định hướng N2 (chọn 6 TC, không chọn N1)",
+        TC_CN_4:   "Nhóm tự chọn chuyên ngành (4 TC)",
+        TC_DC_6:   "Nhóm tự chọn đại cương (6 TC)",
+        TC_TT_LUAT: "Thành phần thực tập, trải nghiệm — Chọn 1 học phần trải nghiệm (2 TC bắt buộc)",
+        TC_CN_10:  "Nhóm tự chọn chuyên ngành (10 TC)",
+        TC_CSN_2B: "Nhóm tự chọn cơ sở ngành (2 TC)",
+        GDTC_2:    "Giáo dục thể chất 1+2 (điều kiện - 2 TC)",
+        TC_DC_2:   "Nhóm tự chọn đại cương (2 TC)",
+        TC_CSN_6:  "Nhóm tự chọn cơ sở ngành (6 TC)",
+        TC_CN_2A:  "Nhóm tự chọn chuyên ngành (2 TC)",
+        TC_CN_12:  "Nhóm tự chọn chuyên ngành (12 TC)",
+        TC_TN_15:  "Nhóm học phần tốt nghiệp / thay thế (15 TC)",
+        TC_CN_6:   "Nhóm tự chọn chuyên ngành (6 TC)",
+        TC_CSN_10: "Nhóm tự chọn cơ sở ngành (10 TC)",
+        TC_CN_4B:  "Nhóm tự chọn chuyên ngành (4 TC)",
+        TC_CN_6B:  "Nhóm tự chọn chuyên ngành (6 TC)",
+        AV_TC_17:  "Tiếng Anh tăng cường (17 TC)",
+        TC_DC_5:   "Nhóm tự chọn đại cương (5 TC)",
+        TC_CN_11:  "Nhóm tự chọn chuyên ngành (11 TC)",
+        TC_CN_21:  "Nhóm tự chọn chuyên ngành (21 TC)",
+        TC_TN_10:  "Nhóm tự chọn tốt nghiệp (10 TC)",
+        TC_CN_3A:  "Nhóm tự chọn chuyên ngành (3 TC)",
+        TC_CN_2D:  "Nhóm tự chọn chuyên ngành (2 TC)",
+        TC_CN_3B:  "Nhóm tự chọn chuyên ngành (3 TC)",
+        TC_CN_3C:  "Nhóm tự chọn chuyên ngành (3 TC)",
+        TC_CN_3D:  "Nhóm tự chọn chuyên ngành (3 TC)",
+        KHTN_NNCM_2: "Nhóm tự chọn cơ sở ngành – Ngoại ngữ chuyên môn (Anh văn hoặc Pháp văn)",
+        KHTN_CSN_3:  "Nhóm tự chọn cơ sở ngành",
+        KHTN_CN_6:   "Nhóm tự chọn chuyên ngành",
+        KHTN_CN_8:   "Nhóm tự chọn chuyên ngành",
+        KHTN_CN_10:  "Nhóm tự chọn chuyên ngành",
+        KHTN_CN_11:  "Nhóm tự chọn chuyên ngành",
+        KHTN_TN_10:  "Nhóm học phần tốt nghiệp / học phần thay thế",
+        NN_CN_4A: "Nhóm tự chọn chuyên ngành - Chăn nuôi",
+        NN_CN_4B: "Nhóm tự chọn chuyên ngành - Thủy sản",
+        NN_CN_2A: "Nhóm tự chọn chuyên ngành - Chăn nuôi",
+        NN_CN_2B: "Nhóm tự chọn chuyên ngành - Thủy sản",
+    };
+
+    let refState = { cohortNum: 51, unit: "", major: null, filter: "ALL", search: "" };
+
+    const foldText = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+
+    /* Tính tổng Bắt buộc / Tự chọn của một khối: HP không thuộc nhóm tự chọn = bắt buộc; mỗi nhóm tự chọn = mức tối đa của nhóm */
+    function blockSummary(block) {
+        const list = COURSES.filter(c => c.block === block);
+        const mandatory = list.filter(c => !c.capGroup).reduce((a, c) => a + c.credits, 0);
+        const groups = [];
+        list.filter(c => c.capGroup).forEach(c => { if (!groups.includes(c.capGroup)) groups.push(c.capGroup); });
+        /* Các nhóm cùng "xor" là chọn một trong số đó nên chỉ cộng một lần */
+        const counted = new Set();
+        const elective = groups.reduce((a, g) => {
+            const cap = ELECTIVE_CAPS[g];
+            if (!cap || (cap.xor && counted.has(cap.xor))) return a;
+            if (cap.xor) counted.add(cap.xor);
+            return a + (cap.max || 0);
+        }, 0);
+        return { list, mandatory, elective, total: mandatory + elective, groups };
     }
 
-    function score10To4(s) {
-        if (s === null) return null;
-        if (s >= 9.0) return 4.0;
-        if (s >= 8.0) return 3.5;
-        if (s >= 7.0) return 3.0;
-        if (s >= 6.5) return 2.5;
-        if (s >= 5.5) return 2.0;
-        if (s >= 5.0) return 1.5;
-        if (s >= 4.0) return 1.0;
-        return 0.0;
+    function formatPrereq(v) {
+        if (!v) return "";
+        return v.replace(/^MIN_(\d+)$/, "≥ $1 TC");
     }
 
-    function score10ToLetter(s) {
-        if (s === null) return null;
-        if (s >= 9.0) return "A";
-        if (s >= 8.0) return "B+";
-        if (s >= 7.0) return "B";
-        if (s >= 6.5) return "C+";
-        if (s >= 5.5) return "C";
-        if (s >= 5.0) return "D+";
-        if (s >= 4.0) return "D";
-        return "F";
-    }
+    function renderReference() {
+        const major = refState.major;
+        const activeBlocks = COURSES.some(c => c.block === 0) ? [0, 1, 2, 3] : [1, 2, 3];
+        const sums = activeBlocks.map(blockSummary);
+        const mandatoryAll = sums.reduce((a, s) => a + s.mandatory, 0);
+        const electiveAll = sums.reduce((a, s) => a + s.elective, 0);
+        const totalAll = mandatoryAll + electiveAll;
 
-    /* Điểm chữ của một điểm trung bình thang 4 (lấy theo mức gần nhất) */
-    function gpa4ToLetter(g) {
-        if (g === null) return null;
-        if (g >= 3.75) return "A";
-        if (g >= 3.25) return "B+";
-        if (g >= 2.75) return "B";
-        if (g >= 2.25) return "C+";
-        if (g >= 1.75) return "C";
-        if (g >= 1.25) return "D+";
-        if (g >= 0.5)  return "D";
-        return "F";
-    }
+        document.getElementById("refTitle").textContent = `Chương trình đào tạo ngành ${major.name}`;
+        document.getElementById("refSub").textContent =
+            `Mã ngành: ${major.code}  •  Khóa ${refState.cohortNum}  •  ${refState.unit}  •  ${totalAll} tín chỉ  •  ${COURSES.length} học phần`;
 
-    function classifyGpa(g) {
-        if (g === null) return null;
-        if (g >= 3.60) return { label: "Xuất sắc", cls: "rank-xs" };
-        if (g >= 3.20) return { label: "Giỏi", cls: "rank-gioi" };
-        if (g >= 2.50) return { label: "Khá", cls: "rank-kha" };
-        if (g >= 2.00) return { label: "Trung bình", cls: "rank-tb" };
-        if (g >= 1.00) return { label: "Yếu", cls: "rank-yeu" };
-        return { label: "Kém", cls: "rank-kem" };
-    }
+        const b0Sum = sums.find((_, i) => activeBlocks[i] === 0);
+        const b123Sums = sums.filter((_, i) => activeBlocks[i] !== 0);
 
-    function gradeChip(letter) {
-        return `<span class="grade-chip grade-${letter.charAt(0)}">${letter}</span>`;
-    }
+        document.getElementById("refStats").innerHTML = `
+            <div class="ref-tile t-total"><div class="lbl">Tổng số tín chỉ</div><div class="val">${totalAll}<small>TC</small></div></div>
+            <div class="ref-tile"><div class="lbl">Bắt buộc</div><div class="val">${mandatoryAll}<small>TC</small></div></div>
+            <div class="ref-tile"><div class="lbl">Tự chọn</div><div class="val">${electiveAll}<small>TC</small></div></div>
+            ${b0Sum ? `<div class="ref-tile"><div class="lbl">Tiếng Anh tăng cường</div><div class="val">${b0Sum.total}<small>TC</small></div></div>` : ""}
+            <div class="ref-tile t-b1"><div class="lbl">Giáo dục đại cương</div><div class="val">${b123Sums[0].total}<small>TC</small></div></div>
+            <div class="ref-tile t-b2"><div class="lbl">Cơ sở ngành</div><div class="val">${b123Sums[1].total}<small>TC</small></div></div>
+            <div class="ref-tile t-b3"><div class="lbl">Chuyên ngành</div><div class="val">${b123Sums[2].total}<small>TC</small></div></div>
+        `;
 
-    const isGDTC = (course) => course.capGroup === "GDTC_3";
-    const isConditional = (course) => /\(\*\)/.test(course.name);
+        const q = foldText(refState.search.trim());
+        const f = refState.filter;
+        const matches = (c) => {
+            if (f === "BB" && c.capGroup) return false;
+            if (f === "TC" && !c.capGroup) return false;
+            if (/^B[0123]$/.test(f) && c.block !== Number(f[1])) return false;
+            if (q && !foldText(c.code).includes(q) && !foldText(c.name).includes(q)) return false;
+            return true;
+        };
 
-    function updateScore(code, raw) {
-        const text = String(raw).trim();
-        const val = normScore(text);
-        if (text !== "" && val === null) {
-            alert("Điểm trung bình môn phải nằm trong khoảng 0 – 10!");
-            renderUI();
-            return;
-        }
-        enrolledRecords = enrolledRecords.map(r => r.code === code ? { ...r, score10: val } : r);
-        savedHistory = savedHistory.map(h => ({
-            ...h,
-            records: (h.records || []).map(r => r.code === code ? { ...r, score10: val } : r)
-        }));
-        saveRecords();
-        saveHistory();
-        renderUI();
-    }
+        let stt = 0;
+        let html = "";
+        sums.forEach((s, i) => {
+            const block = activeBlocks[i];
+            const rows = [];
 
-    /* =========================================================================
-       3. HỢP NHẤT DỮ LIỆU LỊCH SỬ & BẢNG ĐANG NHẬP ĐỂ XÉT TIÊN QUYẾT / TÍN CHỈ
-       ========================================================================= */
-    function getUnifiedRecords() {
-        const byCode = new Map();
-
-        savedHistory.forEach(entry => {
-            (entry.records || []).forEach(rec => {
-                byCode.set(rec.code, {
-                    ...rec,
-                    semester: entry.semester || rec.semester,
-                    fromHistory: true
-                });
-            });
-        });
-
-        enrolledRecords.forEach(rec => {
-            byCode.set(rec.code, {
-                ...rec,
-                fromHistory: false
-            });
-        });
-
-        return Array.from(byCode.values());
-    }
-
-    function evaluateAllRecords() {
-        const unified = getUnifiedRecords();
-
-        const sorted = [...unified].sort((a, b) => {
-            const sa = getSemesterSortKey(a.semester);
-            const sb = getSemesterSortKey(b.semester);
-            if (sa !== sb) return sa - sb;
-            return (a.addedAt || 0) - (b.addedAt || 0);
-        });
-
-        const groupUsedCredits = { GDTC_3: 0, NN_10: 0, TC_DC: 0, TC_CSN: 0, TC_CN: 0, TC_TN: 0 };
-        let accumulatedValidCredits = 0;
-
-        const semesterRank = {};
-        sorted.forEach(rec => {
-            semesterRank[rec.code] = getSemesterSortKey(rec.semester);
-        });
-
-        const failedCodes = new Set(
-            sorted.filter(r => {
-                const sc = normScore(r.score10);
-                return sc !== null && sc < 4.0 && !r.isExempt;
-            }).map(r => r.code)
-        );
-
-        return sorted.map(rec => {
-            const course = COURSE_MAP[rec.code];
-            if (!course) return null;
-
-            let effectiveCredits = course.credits;
-            const notes = [];
-            let hasWarning = false;
-
-            const scoreVal = normScore(rec.score10);
-            const isFail = scoreVal !== null && scoreVal < 4.0 && !rec.isExempt;
-
-            if (isFail) {
-                effectiveCredits = 0;
-                hasWarning = true;
-                notes.push("Học phần điểm F — không được tính tín chỉ, cần học lại!");
-            } else if (course.capGroup && ELECTIVE_CAPS[course.capGroup]) {
-                const capInfo = ELECTIVE_CAPS[course.capGroup];
-                const used = groupUsedCredits[course.capGroup];
-                const remaining = capInfo.max - used;
-                const capWarnMsg = course.capGroup === "GDTC_3"
-                    ? "Đã đạt tối đa 3 tín chỉ Giáo dục thể chất!"
-                    : "Đã đạt tối đa lượng tín chỉ tự chọn của nhóm này!";
-
-                if (remaining <= 0) {
-                    effectiveCredits = 0;
-                    hasWarning = true;
-                    notes.push(capWarnMsg);
-                } else if (course.credits > remaining) {
-                    effectiveCredits = remaining;
-                    groupUsedCredits[course.capGroup] = capInfo.max;
-                    hasWarning = true;
-                    notes.push(`Chỉ tính ${remaining}/${course.credits} TC — ${capWarnMsg}`);
-                } else {
-                    groupUsedCredits[course.capGroup] += course.credits;
-                }
-            }
-
-            if (course.prereq) {
-                if (course.prereq === "MIN_105") {
-                    if (accumulatedValidCredits < 105) {
-                        hasWarning = true;
-                        notes.push(`Sinh viên cần tích lũy ≥ 105 TC để có thể học môn này! (Hiện có: ${accumulatedValidCredits} TC)`);
-                    }
-                } else {
-                    const reqRank = semesterRank[course.prereq];
-                    const curRank = getSemesterSortKey(rec.semester);
-                    if (failedCodes.has(course.prereq)) {
-                        hasWarning = true;
-                        notes.push(`Môn tiên quyết ${course.prereq} bị điểm F, cần học lại để đủ điều kiện!`);
-                    } else if (reqRank === undefined || reqRank > curRank) {
-                        hasWarning = true;
-                        notes.push(`Sinh viên cần học môn ${course.prereq} để có thể học môn này!`);
-                    }
-                }
-            }
-
-            if (rec.isExempt) {
-                notes.unshift("Được miễn học phần này!");
-            }
-
-            accumulatedValidCredits += effectiveCredits;
-
-            return {
-                ...rec,
-                course,
-                effectiveCredits,
-                isFail,
-                notes,
-                hasWarning
+            const addRow = (c) => {
+                stt++;
+                const isEl = Boolean(c.capGroup);
+                rows.push(`
+                    <tr>
+                        <td>${stt}</td>
+                        <td><span class="code-pill">${c.code}</span></td>
+                        <td class="left name">${c.name}</td>
+                        <td><strong>${c.credits}</strong></td>
+                        <td>${isEl ? "" : c.credits}</td>
+                        <td>${isEl ? c.credits : ""}</td>
+                        <td>${c.lt || ""}</td>
+                        <td>${c.th || ""}</td>
+                        <td>${formatPrereq(c.prereq)}</td>
+                        <td>${c.coreq || ""}</td>
+                    </tr>`);
             };
-        }).filter(Boolean);
+
+            s.list.filter(c => !c.capGroup && matches(c)).forEach(addRow);
+            s.groups.forEach(g => {
+                const items = s.list.filter(c => c.capGroup === g && matches(c));
+                if (items.length === 0) return;
+                rows.push(`<tr class="group-row"><td colspan="10">${CAP_NAMES[g] || (ELECTIVE_CAPS[g] && ELECTIVE_CAPS[g].label) || g} (chọn ${(ELECTIVE_CAPS[g] && ELECTIVE_CAPS[g].max) || 0} TC)</td></tr>`);
+                items.forEach(addRow);
+            });
+
+            if (rows.length === 0) return;
+
+            html += `
+                <div class="ref-block">
+                    <div class="ref-block-head">${BLOCK_TITLES[block]}</div>
+                    <div class="table-scroll">
+                        <table class="ref-table">
+                            <thead>
+                                <tr>
+                                    <th>TT</th>
+                                    <th>Mã số học phần</th>
+                                    <th class="left">Tên học phần</th>
+                                    <th>Số tín chỉ</th>
+                                    <th>Bắt buộc</th>
+                                    <th>Tự chọn</th>
+                                    <th>Số tiết LT</th>
+                                    <th>Số tiết TH</th>
+                                    <th>HP tiên quyết</th>
+                                    <th>HP song hành</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows.join("")}</tbody>
+                        </table>
+                    </div>
+                    <div class="ref-sum">Cộng: ${s.total} TC (Bắt buộc: ${s.mandatory} TC; Tự chọn: ${s.elective} TC)</div>
+                </div>`;
+        });
+
+        if (!html) {
+            html = `<div class="ref-empty">Không tìm thấy học phần phù hợp.</div>`;
+        } else {
+            html += `<div class="ref-grand">Tổng cộng: ${totalAll} TC (Bắt buộc: ${mandatoryAll} TC; Tự chọn: ${electiveAll} TC)</div>`;
+        }
+        document.getElementById("refTables").innerHTML = html;
+
+        document.getElementById("refNote").textContent =
+            "(*): là học phần điều kiện, không tính điểm trung bình chung tích lũy. " +
+            "Học phần tự chọn: sinh viên chọn đủ số tín chỉ của từng nhóm. Số tiết LT / TH: lý thuyết / thực hành.";
+
+        notifyParentHeight();
     }
 
     /* =========================================================================
-       4. RENDER THỐNG KÊ HỌC PHẦN & BIỂU ĐỒ BIẾN ĐỘNG TÍN CHỈ
+       8. MÀN HÌNH CHỌN KHÓA → KHOA/TRƯỜNG → NGÀNH ĐÀO TẠO
        ========================================================================= */
-    function renderHistoryStats(evaluatedAll) {
-        const creditBody = document.getElementById("historyTableBody");
-        const gpaBody = document.getElementById("gpaTableBody");
-        const creditSvg = document.getElementById("creditTrendChart");
+    const COHORTS = [
+    { id: "K51", num: 51, soon: false },
+    { id: "K52", num: 52, soon: false },
+    { id: "K53", num: 53, soon: true },
+    { id: "K54", num: 54, soon: true, onlySoon: true }
+    ];
 
-        const evalMap = new Map(evaluatedAll.map(item => [item.code, item]));
+    const selState = { cohort: "K51", unitIdx: null, major: null, notice: "" };
 
-        const sortedHistory = [...savedHistory].sort((a, b) =>
-            getSemesterSortKey(a.semester) - getSemesterSortKey(b.semester)
-        );
+    function renderSelector() {
+        const cohort = COHORTS.find(c => c.id === selState.cohort);
+        document.getElementById("selTitle").textContent = cohort.onlySoon
+            ? "Tính điểm trung bình (GPA) • COMING SOON"
+            : `Tính điểm trung bình (GPA) • Khóa ${cohort.num}`;
 
-        if (sortedHistory.length === 0) {
-            creditBody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text-muted);">Chưa có học kỳ nào được lưu vào lịch sử. Hãy thêm học phần và nhấn <strong>"Lưu học kỳ này vào lịch sử"</strong>.</td></tr>`;
-            gpaBody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--text-muted);">Chưa có học kỳ nào được lưu vào lịch sử. Hãy nhập điểm, thêm học phần và nhấn <strong>"Lưu học kỳ này vào lịch sử"</strong>.</td></tr>`;
-            creditSvg.innerHTML = `
-                <text x="480" y="105" text-anchor="middle" fill="var(--text-muted)" font-size="13">
-                    Biểu đồ sẽ hiển thị khi bạn lưu ít nhất 1 học kỳ vào lịch sử
-                </text>
-            `;
-            document.getElementById("gpaTrendChart").innerHTML = `
-                <text x="480" y="125" text-anchor="middle" fill="var(--text-muted)" font-size="13">
-                    Biểu đồ GPA sẽ hiển thị khi bạn nhập điểm và lưu ít nhất 1 học kỳ vào lịch sử
-                </text>
-            `;
-            return;
-        }
-
-        let cumulativeCredits = 0;   // Tổng TC tích lũy (cộng dồn, không tính điểm F)
-        let cumW = 0, cumC = 0;      // Dùng tính ĐTB tích lũy
-        const rows = [];
-
-        sortedHistory.forEach(entry => {
-            const validRecords = (entry.records || []).filter(r => COURSE_MAP[r.code]);
-            let semCredits = 0;      // TC của kỳ, không tính học phần điểm F
-            let semW = 0, semC = 0;  // Dùng tính ĐTB học kỳ
-            let scoredCount = 0, failCount = 0;
-
-            validRecords.forEach(r => {
-                const ev = evalMap.get(r.code);
-                const course = COURSE_MAP[r.code];
-                const eff = ev ? ev.effectiveCredits : course.credits;
-                semCredits += eff;
-
-                const sc = normScore(ev ? ev.score10 : r.score10);
-                const exempt = Boolean(ev ? ev.isExempt : r.isExempt);
-                const isF = sc !== null && sc < 4.0 && !exempt;
-                if (isF) failCount++;
-
-                if (sc === null) return;
-                scoredCount++;
-                if (exempt) return;
-
-                // Trọng số: học phần điểm F vẫn lấy đủ số tín chỉ của học phần
-                const w = isF ? course.credits : eff;
-                if (w <= 0) return;
-                const g4 = score10To4(sc);
-
-                // ĐTB học kỳ: tính cả điểm F và học phần điều kiện, trừ GDTC
-                if (!isGDTC(course)) { semW += w * g4; semC += w; }
-                // ĐTB tích lũy: bỏ học phần (*) và học phần điểm F
-                if (!isF && !isConditional(course)) { cumW += w * g4; cumC += w; }
-            });
-
-            cumulativeCredits += semCredits;
-
-            const gpaSem = semC > 0 ? Math.round((semW / semC) * 100) / 100 : null;
-            const gpaCum = cumC > 0 ? Math.round((cumW / cumC) * 100) / 100 : null;
-
-            rows.push({
-                semester: entry.semester,
-                label: getSemesterLabel(entry.semester),
-                credits: semCredits,
-                courseCount: validRecords.length,
-                scoredCount,
-                failCount,
-                cumulative: cumulativeCredits,
-                gpaSem,
-                gpaCum
-            });
-        });
-
-        const dash = `<span class="note-ok">—</span>`;
-
-        /* --- Bảng THỐNG KÊ HỌC PHẦN --- */
-        creditBody.innerHTML = rows.map(r => {
-            const pct = Math.min(100, Math.round((r.cumulative / 141) * 100));
-            const failNote = r.failCount > 0
-                ? `<div class="hist-sub" style="color:#ef4444;">${r.failCount} học phần điểm F không được tính</div>`
-                : ``;
-            return `
-                <tr>
-                    <td style="text-align:left; font-weight:600;">${r.label}</td>
-                    <td style="text-align:center;">
-                        <span class="hist-credits">${r.credits} tín chỉ</span>
-                        <span style="color:var(--text-muted); font-size:12.5px;"> (${r.courseCount} học phần)</span>
-                        ${failNote}
-                    </td>
-                    <td style="text-align:center;">
-                        <span class="hist-progress">${r.cumulative} / 141 TC (${pct}%)</span>
-                    </td>
-                    <td style="text-align:center;">
-                        <button type="button" class="btn-del-pill" onclick="deleteHistorySemester('${r.semester}')">Xóa</button>
-                    </td>
-                </tr>
-            `;
-        }).join("");
-
-        /* --- Bảng THỐNG KÊ GPA --- */
-        gpaBody.innerHTML = rows.map(r => {
-            const letterSem = gpa4ToLetter(r.gpaSem);
-            const letterCum = gpa4ToLetter(r.gpaCum);
-            const rank = classifyGpa(r.gpaSem);
-            return `
-                <tr>
-                    <td style="text-align:left; font-weight:600;">
-                        ${r.label}
-                        <div class="hist-sub">${r.scoredCount}/${r.courseCount} học phần đã nhập điểm</div>
-                    </td>
-                    <td style="text-align:center;">
-                        <span class="hist-credits">${r.credits} tín chỉ</span>
-                        <span style="color:var(--text-muted); font-size:12.5px;"> (${r.courseCount} học phần)</span>
-                    </td>
-                    <td style="text-align:center; font-weight:800;">${r.gpaSem === null ? dash : r.gpaSem.toFixed(2)}</td>
-                    <td style="text-align:center;">${letterSem ? gradeChip(letterSem) : dash}</td>
-                    <td style="text-align:center; font-weight:800;">${r.gpaCum === null ? dash : r.gpaCum.toFixed(2)}</td>
-                    <td style="text-align:center;">${letterCum ? gradeChip(letterCum) : dash}</td>
-                    <td style="text-align:center; font-weight:700;">${r.credits}</td>
-                    <td style="text-align:center;"><span class="hist-progress">${r.cumulative}</span></td>
-                    <td style="text-align:center;">${rank ? `<span class="rank-chip ${rank.cls}">${rank.label}</span>` : dash}</td>
-                </tr>
-            `;
-        }).join("");
-
-        /* --- Biểu đồ tín chỉ --- */
-        const W = 960, H = 210;
-        const padLeft = 48, padRight = 55, padTop = 22, padBottom = 38;
-        const plotW = W - padLeft - padRight;
-        const plotH = H - padTop - padBottom;
-
-        const maxVal = Math.max(25, ...rows.map(p => p.credits));
-        const yMax = Math.ceil(maxVal / 5) * 5;
-        const step = yMax <= 30 ? 5 : 10;
-
-        let gridHtml = "";
-        for (let v = 0; v <= yMax; v += step) {
-            const y = padTop + plotH - (v / yMax) * plotH;
-            gridHtml += `
-                <line x1="${padLeft}" y1="${y}" x2="${W - padRight}" y2="${y}" stroke="var(--track-bg)" stroke-width="1" />
-                <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11.5">${v}</text>
-            `;
-        }
-
-        const coords = rows.map((p, idx) => {
-            const x = rows.length === 1
-                ? padLeft + 24
-                : padLeft + (idx / (rows.length - 1)) * plotW;
-            const y = padTop + plotH - (p.credits / yMax) * plotH;
-            return { ...p, x, y };
-        });
-
-        let lineHtml = "";
-        if (coords.length > 1) {
-            const ptsStr = coords.map(c => `${c.x},${c.y}`).join(" ");
-            const areaStr = `${coords[0].x},${padTop + plotH} ${ptsStr} ${coords[coords.length - 1].x},${padTop + plotH}`;
-            lineHtml += `<polygon points="${areaStr}" fill="rgba(59, 102, 245, 0.14)" />`;
-            lineHtml += `<polyline points="${ptsStr}" fill="none" stroke="#3b66f5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
-        }
-
-        const dotsAndLabelsHtml = coords.map(c => `
-            <g>
-                <title>${c.label}: ${c.credits} tín chỉ (${c.courseCount} học phần) • Tích lũy: ${c.cumulative}/141 TC</title>
-                <circle cx="${c.x}" cy="${c.y}" r="5.5" fill="#3b66f5" stroke="#ffffff" stroke-width="2" />
-                <text x="${c.x}" y="${c.y - 10}" text-anchor="middle" fill="#3b66f5" font-size="11.5" font-weight="700">${c.credits} TC</text>
-                <text x="${c.x}" y="${H - 12}" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">${c.label}</text>
-            </g>
+        document.getElementById("cohortTabs").innerHTML = COHORTS.map(c => `
+            <button type="button" class="cohort-tab${c.id === selState.cohort ? " active" : ""}" data-cohort="${c.id}">
+                ${c.onlySoon
+                    ? "COMING SOON"
+                    : `Khóa ${c.num}${c.soon ? ' <span class="soon-badge">COMING SOON</span>' : ""}`}
+            </button>
         `).join("");
 
-        creditSvg.innerHTML = `${gridHtml}${lineHtml}${dotsAndLabelsHtml}`;
+        const body = document.getElementById("selBody");
 
-        renderGpaChart(rows);
-    }
-
-    /* Biểu đồ biến động ĐTB học kỳ & ĐTB tích lũy (thang 4) */
-    function renderGpaChart(points) {
-        const svg = document.getElementById("gpaTrendChart");
-        const hasData = points.some(p => p.gpaSem !== null || p.gpaCum !== null);
-        if (!hasData) {
-            svg.innerHTML = `
-                <text x="480" y="125" text-anchor="middle" fill="var(--text-muted)" font-size="13">
-                    Nhập ĐTBM cho các học phần để xem biểu đồ GPA
-                </text>
-            `;
+        if (!CTDT_READY) {
+            body.innerHTML = `<div class="sel-notice"><i class="fas fa-exclamation-triangle"></i> Không tải được dữ liệu chương trình. Hãy giữ nguyên thư mục <strong>ctdt-units</strong> cùng cấp với file ctdt.html.</div>`;
+            notifyParentHeight();
             return;
         }
 
-        const W = 960, H = 250;
-        const padLeft = 48, padRight = 55, padTop = 38, padBottom = 38;
-        const plotW = W - padLeft - padRight;
-        const plotH = H - padTop - padBottom;
-        const yOf = v => padTop + plotH - (v / 4) * plotH;
-        const xOf = i => points.length === 1 ? padLeft + 24 : padLeft + (i / (points.length - 1)) * plotW;
+        if (cohort.soon) {
+            const soonDesc = cohort.onlySoon
+                ? "Chương trình đào tạo sẽ được cập nhật trong thời gian tới."
+                : `Chương trình đào tạo Khóa ${cohort.num} sẽ được cập nhật trong thời gian tới.`;
 
-        let html = "";
-        for (let v = 0; v <= 4; v++) {
-            const y = yOf(v);
-            html += `
-                <line x1="${padLeft}" y1="${y}" x2="${W - padRight}" y2="${y}" stroke="var(--track-bg)" stroke-width="1" />
-                <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11.5">${v.toFixed(1)}</text>
-            `;
-        }
-
-        const series = [
-            { key: "gpaSem", color: "#3b66f5", name: "ĐTB học kỳ", dy: -11 },
-            { key: "gpaCum", color: "#a855f7", name: "ĐTB tích lũy", dy: 20 }
-        ];
-
-        series.forEach(se => {
-            const pts = points
-                .map((p, i) => {
-                    const other = p[se.key === "gpaSem" ? "gpaCum" : "gpaSem"];
-                    const v = p[se.key];
-                    // Nhãn của đường nằm trên thì hiện phía trên, đường nằm dưới thì hiện phía dưới (tránh chồng chữ)
-                    const above = other === null || v > other || (v === other && se.key === "gpaSem");
-                    return { v, x: xOf(i), label: p.label, dy: above ? -11 : 20 };
-                })
-                .filter(c => c.v !== null)
-                .map(c => ({ ...c, y: yOf(c.v) }));
-
-            if (pts.length > 1) {
-                html += `<polyline points="${pts.map(c => `${c.x},${c.y}`).join(" ")}" fill="none" stroke="${se.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
-            }
-            pts.forEach(c => {
-                html += `
-                    <g>
-                        <title>${c.label} — ${se.name}: ${c.v.toFixed(2)}</title>
-                        <circle cx="${c.x}" cy="${c.y}" r="5.5" fill="${se.color}" stroke="#ffffff" stroke-width="2" />
-                        <text x="${c.x}" y="${c.y + c.dy}" text-anchor="middle" fill="${se.color}" font-size="11.5" font-weight="700">${c.v.toFixed(2)}</text>
-                    </g>
-                `;
-            });
-        });
-
-        points.forEach((p, i) => {
-            html += `<text x="${xOf(i)}" y="${H - 12}" text-anchor="middle" fill="var(--text-muted)" font-size="11.5">${p.label}</text>`;
-        });
-
-        html += `
-            <g font-size="12" font-weight="700">
-                <circle cx="${padLeft + 6}" cy="16" r="5" fill="#3b66f5" /><text x="${padLeft + 18}" y="20" fill="var(--text-main)">ĐTB học kỳ</text>
-                <circle cx="${padLeft + 126}" cy="16" r="5" fill="#a855f7" /><text x="${padLeft + 138}" y="20" fill="var(--text-main)">ĐTB tích lũy</text>
-            </g>
-        `;
-        svg.innerHTML = html;
-    }
-
-    function deleteHistorySemester(semesterCode) {
-        if (!confirm(`Xóa dữ liệu đã lưu của "${getSemesterLabel(semesterCode)}" khỏi lịch sử?`)) return;
-        savedHistory = savedHistory.filter(h => h.semester !== semesterCode);
-        saveHistory();
-        initCourseDropdown();
-        renderUI();
-    }
-
-    document.getElementById("saveHistoryBtn").addEventListener("click", () => {
-        const filterSem = document.getElementById("semesterFilter").value;
-        let targetSemesters = [];
-
-        if (filterSem !== "ALL") {
-            targetSemesters = [filterSem];
-        } else {
-            const uniqueSems = [...new Set(enrolledRecords.map(r => r.semester))];
-            if (uniqueSems.length === 0) {
-                alert("Chưa có học phần nào trong danh sách để lưu vào lịch sử!");
-                return;
-            }
-            targetSemesters = uniqueSems;
-        }
-
-        let savedCount = 0;
-        targetSemesters.forEach(semCode => {
-            const semRecords = enrolledRecords.filter(r => r.semester === semCode);
-            if (semRecords.length === 0) return;
-
-            const idx = savedHistory.findIndex(h => h.semester === semCode);
-            const payload = {
-                semester: semCode,
-                records: semRecords.map(r => ({ ...r })),
-                savedAt: Date.now()
-            };
-
-            if (idx >= 0) {
-                savedHistory[idx] = payload;
-            } else {
-                savedHistory.push(payload);
-            }
-            savedCount++;
-        });
-
-        if (savedCount === 0) {
-            alert(`Chưa có học phần nào trong "${getSemesterLabel(filterSem)}" để lưu!`);
+            body.innerHTML = `
+                <div class="soon-box">
+                    <div class="soon-icon"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="soon-title">COMING SOON</div>
+                    <div class="soon-sub">${soonDesc}</div>
+                </div>`;
+            notifyParentHeight();
             return;
         }
 
-        saveHistory();
-        initCourseDropdown();
-        renderUI();
-
-        const savedNames = targetSemesters
-            .filter(s => enrolledRecords.some(r => r.semester === s))
-            .map(s => getSemesterLabel(s))
-            .join(", ");
-        alert(`Đã lưu thành công ${savedNames} vào lịch sử thống kê học phần!`);
-    });
-
-    document.getElementById("clearWorkingBtn").addEventListener("click", () => {
-        if (enrolledRecords.length === 0) {
-            alert("Bảng nhập học phần hiện tại đang trống.");
-            return;
-        }
-        if (!confirm("Dọn sạch bảng nhập tạm bên trên để bắt đầu nhập học kỳ mới? (Các học kỳ đã bấm 'Lưu học kỳ này vào lịch sử' vẫn được giữ nguyên).")) {
-            return;
-        }
-        enrolledRecords = [];
-        saveRecords();
-        renderUI();
-    });
-
-    document.getElementById("toggleGpaBtn").addEventListener("click", function () {
-        const body = document.getElementById("gpaSectionBody");
-        const isHidden = body.style.display === "none";
-        body.style.display = isHidden ? "block" : "none";
-        this.textContent = isHidden ? "Thu gọn ▲" : "Mở rộng ▼";
-    });
-
-    document.getElementById("toggleStatsBtn").addEventListener("click", function () {
-        const body = document.getElementById("statsSectionBody");
-        const isHidden = body.style.display === "none";
-        body.style.display = isHidden ? "block" : "none";
-        this.textContent = isHidden ? "Thu gọn ▲" : "Mở rộng ▼";
-    });
-
-    /* =========================================================================
-       5. BIỂU ĐỒ RADAR & CẬP NHẬT TOÀN BỘ GIAO DIỆN
-       ========================================================================= */
-    function renderRadarChart(pct1, pct2, pct3) {
-        const svg = document.getElementById("radarChart");
-        const cx = 145, cy = 122, maxR = 72;
-        const angles = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6];
-        const getPoint = (angle, ratio) => [
-            cx + Math.cos(angle) * maxR * ratio,
-            cy + Math.sin(angle) * maxR * ratio
-        ];
-
-        let gridHtml = "";
-        [0.25, 0.5, 0.75, 1].forEach(level => {
-            const pts = angles.map(a => getPoint(a, level).join(",")).join(" ");
-            gridHtml += `<polygon points="${pts}" fill="none" stroke="var(--track-bg)" stroke-width="1.2" />`;
-        });
-
-        angles.forEach(a => {
-            const [x, y] = getPoint(a, 1);
-            gridHtml += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--track-bg)" stroke-width="1.2" />`;
-        });
-
-        const ratios = [pct1, pct2, pct3].map(p => Math.max(0.04, Math.min(1, p / 100)));
-        const dataPts = angles.map((a, i) => getPoint(a, ratios[i]));
-        const polyStr = dataPts.map(p => p.join(",")).join(" ");
-
-        const dotsHtml = dataPts.map(([x, y]) =>
-            `<circle cx="${x}" cy="${y}" r="4" fill="#3b66f5" stroke="#fff" stroke-width="1.5" />`
+        const unitsHtml = UNITS.map((u, i) =>
+            `<div class="sel-item${i === selState.unitIdx ? " active" : ""}" data-unit="${i}">${u.name}</div>`
         ).join("");
 
-        svg.innerHTML = `
-            ${gridHtml}
-            <polygon points="${polyStr}" fill="rgba(59, 102, 245, 0.25)" stroke="#3b66f5" stroke-width="2" />
-            ${dotsHtml}
-            <text x="145" y="30" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-weight="700">Nhóm I</text>
-            <text x="234" y="178" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-weight="700">Nhóm II</text>
-            <text x="56" y="178" text-anchor="middle" fill="var(--text-muted)" font-size="11.5" font-weight="700">Nhóm III</text>
+        let majorsHtml;
+        if (selState.unitIdx === null) {
+            majorsHtml = `<div class="sel-empty">Chọn một khoa / trường ở bên trái để xem các ngành đào tạo.</div>`;
+        } else {
+            const unit = UNITS[selState.unitIdx];
+            const cohortData = unit.cohorts && unit.cohorts[selState.cohort];
+            const groups = cohortData && cohortData.majors;
+            if (!groups || groups.length === 0) {
+                majorsHtml = `<div class="sel-empty">Chưa có dữ liệu ngành đào tạo của đơn vị này (Khóa ${cohort.num}).</div>`;
+            } else {
+                majorsHtml = groups.map(g => `
+                    <div class="sel-group">${g.group}</div>
+                    ${g.items.map(m => `
+                        <div class="sel-item${m.code === selState.major ? " active" : ""}" data-major="${m.code}">
+                            <span>${m.name}</span>
+                            <span>
+                                <span class="code">${m.code}</span>${isCurriculumAvailable(unit, selState.cohort, m.code) ? '<span class="ready-badge">Đã có CTĐT</span>' : ""}
+                            </span>
+                        </div>`).join("")}
+                `).join("");
+            }
+        }
+
+        body.innerHTML = `
+            <div class="sel-grid">
+                <div class="sel-panel">
+                    <div class="sel-panel-head">Đơn vị đào tạo</div>
+                    <div class="sel-list">${unitsHtml}</div>
+                </div>
+                <div class="sel-panel">
+                    <div class="sel-panel-head">Ngành đào tạo</div>
+                    <div class="sel-list">${majorsHtml}</div>
+                </div>
+            </div>
+            ${selState.notice ? `<div class="sel-notice"><i class="fas fa-info-circle"></i> ${selState.notice}</div>` : ""}
         `;
+        notifyParentHeight();
     }
 
-    function renderUI() {
-        const selectedSem = document.getElementById("semesterFilter").value;
-        const evaluatedAll = evaluateAllRecords();
+    function findMajor(code) {
+        const unit = UNITS[selState.unitIdx];
+        const cohortData = unit && unit.cohorts && unit.cohorts[selState.cohort];
+        const groups = (cohortData && cohortData.majors) || [];
+        for (const g of groups) {
+            const m = g.items.find(x => x.code === code);
+            if (m) return m;
+        }
+        return null;
+    }
 
-        renderHistoryStats(evaluatedAll);
+    function openCtdtView() {
+        const major = findMajor(selState.major);
+        const cohort = COHORTS.find(c => c.id === selState.cohort);
+        const unit = UNITS[selState.unitIdx];
+        const unitName = unit.name;
 
-        const scoped = selectedSem === "ALL"
-            ? evaluatedAll
-            : evaluatedAll.filter(item => item.semester === selectedSem || getSemesterLabel(item.semester) === getSemesterLabel(selectedSem));
+        loadCurriculum(unit, selState.major, cohort.num);
+        refState = { cohortNum: cohort.num, unit: unitName, major, filter: "ALL", search: "" };
+        document.getElementById("refFilter").value = "ALL";
+        /* Chỉ hiện lựa chọn "Tiếng Anh tăng cường" khi chương trình có khối này */
+        const optB0 = document.querySelector('#refFilter option[value="B0"]');
+        optB0.hidden = optB0.disabled = !COURSES.some(c => c.block === 0);
+        document.getElementById("refSearch").value = "";
+        document.getElementById("ctdtContextChip").textContent = `Khóa ${cohort.num} • ${unitName} • ${major.name}`;
+        renderReference();
 
-        let totalCredits = 0;
-        let g1 = 0, g2 = 0, g3 = 0;
+        document.getElementById("selectorView").hidden = true;
+        document.getElementById("refView").hidden = false;
+        window.scrollTo(0, 0);
+        notifyParentHeight();
+    }
 
-        scoped.forEach(item => {
-            totalCredits += item.effectiveCredits;
-            if (item.course.block === 1) g1 += item.effectiveCredits;
-            if (item.course.block === 2) g2 += item.effectiveCredits;
-            if (item.course.block === 3) g3 += item.effectiveCredits;
-        });
+    function backToSelector() {
+        document.getElementById("refView").hidden = true;
+        document.getElementById("selectorView").hidden = false;
+        window.scrollTo(0, 0);
+        renderSelector();
+    }
 
-        document.getElementById("kpiCredits").textContent = totalCredits;
-        document.getElementById("kpiCourses").textContent = scoped.length;
+    document.getElementById("cohortTabs").addEventListener("click", (e) => {
+        const tab = e.target.closest("[data-cohort]");
+        if (!tab) return;
+        selState.cohort = tab.dataset.cohort;
+        selState.unitIdx = null;
+        selState.major = null;
+        selState.notice = "";
+        renderSelector();
+    });
 
-        const pctTotal = Math.min(100, Math.round((totalCredits / 141) * 100));
-        document.getElementById("kpiPercent").textContent = `${pctTotal}%`;
-        const circumference = 2 * Math.PI * 26;
-        document.getElementById("ringProgress").style.strokeDashoffset = circumference * (1 - pctTotal / 100);
-
-        const pct1 = Math.min(100, (g1 / 47) * 100);
-        const pct2 = Math.min(100, (g2 / 35) * 100);
-        const pct3 = Math.min(100, (g3 / 59) * 100);
-
-        document.getElementById("txtGroup1").textContent = `${g1} / 47`;
-        document.getElementById("txtGroup2").textContent = `${g2} / 35`;
-        document.getElementById("txtGroup3").textContent = `${g3} / 59`;
-
-        document.getElementById("barGroup1").style.width = `${pct1}%`;
-        document.getElementById("barGroup2").style.width = `${pct2}%`;
-        document.getElementById("barGroup3").style.width = `${pct3}%`;
-
-        renderRadarChart(pct1, pct2, pct3);
-
-        const q = tableSearch.trim().toLowerCase();
-        const filteredRows = scoped.filter(item => {
-            if (tableFilter === "BB" && item.course.type !== "BB") return false;
-            if (tableFilter === "TC" && item.course.type !== "TC") return false;
-            if (tableFilter === "WARN" && !item.hasWarning && !item.isExempt) return false;
-            if (tableFilter === "G1" && item.course.block !== 1) return false;
-            if (tableFilter === "G2" && item.course.block !== 2) return false;
-            if (tableFilter === "G3" && item.course.block !== 3) return false;
-            if (q && !item.code.toLowerCase().includes(q) && !item.course.name.toLowerCase().includes(q)) return false;
-            return true;
-        });
-
-        const tbody = document.getElementById("courseTableBody");
-        if (filteredRows.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:26px;color:var(--text-muted);">Chưa có học phần nào trong mục này. Nhấn <strong>"+ Thêm học phần"</strong> để bắt đầu.</td></tr>`;
+    document.getElementById("selBody").addEventListener("click", (e) => {
+        const unit = e.target.closest("[data-unit]");
+        if (unit) {
+            selState.unitIdx = Number(unit.dataset.unit);
+            selState.major = null;
+            selState.notice = "";
+            renderSelector();
             return;
         }
+        const major = e.target.closest("[data-major]");
+        if (major) {
+            selState.major = major.dataset.major;
+            const m = findMajor(selState.major);
+            if (isCurriculumAvailable(UNITS[selState.unitIdx], selState.cohort, selState.major)) {
+                selState.notice = "";
+                openCtdtView();
+            } else {
+                const cohort = COHORTS.find(c => c.id === selState.cohort);
+                selState.notice = `Chương trình đào tạo ngành ${m.name} (Khóa ${cohort.num}) đang được cập nhật.`;
+                renderSelector();
+            }
+        }
+    });
 
-        tbody.innerHTML = filteredRows.map((item, idx) => {
-            const c = item.course;
-            const typeBadge = c.type === "BB"
-                ? `<span class="badge badge-bb">Bắt buộc</span>`
-                : `<span class="badge badge-tc">Tự chọn</span>`;
+    document.getElementById("backToSelectorBtn").addEventListener("click", backToSelector);
 
-            const savedTag = item.fromHistory
-                ? `<span class="badge badge-saved" title="Đã lưu trong lịch sử thống kê">Đã lưu</span>`
-                : ``;
+    /* ---------- Tải PDF: tạo file trực tiếp (không qua hộp thoại In) ----------
+       Thư viện và phông chữ nằm trong pdf-lib.js, chỉ nạp khi bấm nút lần đầu.
+       Bản PDF luôn gồm toàn bộ chương trình, không phụ thuộc tìm kiếm / bộ lọc. */
+    let pdfLibPromise = null;
 
-            const creditDisplay = item.effectiveCredits < c.credits
-                ? `<strong>${item.effectiveCredits}</strong> <span style="color:var(--text-muted);font-size:12px;">/${c.credits}</span>`
-                : `<strong>${c.creditText || c.credits}</strong>`;
+    function loadPdfLib() {
+        if (!pdfLibPromise) {
+            pdfLibPromise = new Promise((resolve, reject) => {
+                const el = document.createElement("script");
+                el.src = "pdf-lib.js";
+                el.onload = resolve;
+                el.onerror = () => { el.remove(); pdfLibPromise = null; reject(new Error("Không tải được pdf-lib.js")); };
+                document.head.appendChild(el);
+            });
+        }
+        return pdfLibPromise;
+    }
 
-            let noteHtml = `<span class="note-ok">—</span>`;
-            if (item.notes.length > 0) {
-                noteHtml = item.notes.map(n => {
-                    if (n.includes("Được miễn")) {
-                        return `<div class="note-exempt"><i class="fas fa-check-circle"></i> ${n}</div>`;
+    /* Dựng nội dung bảng: mỗi dòng có kind để định dạng */
+    function pdfRows(blocks, sums) {
+        const rows = [];
+        const full = (kind, text) => rows.push({ kind, cells: [{ content: text, colSpan: 8 }] });
+        let stt = 0;
+        const course = (c) => {
+            const prereq = formatPrereq(c.prereq);
+            rows.push({ kind: "course", cells: [
+                ++stt, c.code, c.name, c.credits, c.lt || "", c.th || "",
+                prereq === "Bố trí theo nhóm ngành" ? "" : prereq, c.coreq || ""
+            ].map(v => ({ content: String(v) })) });
+        };
+        sums.forEach((s, i) => {
+            full("block", BLOCK_TITLES[blocks[i]].toUpperCase());
+            s.list.filter(c => !c.capGroup).forEach(course);
+            s.groups.forEach(g => {
+                const cap = ELECTIVE_CAPS[g] || {};
+                const name = (CAP_NAMES[g] || cap.label || g).replace(/\s*\([^()]*TC[^()]*\)\s*$/, "");
+                full("group", `${name} (chọn ${cap.max || 0} tín chỉ)`);
+                s.list.filter(c => c.capGroup === g).forEach(course);
+            });
+            full("sub", `Cộng: ${s.total} TC (Bắt buộc: ${s.mandatory} TC; Tự chọn: ${s.elective} TC)`);
+        });
+        return rows;
+    }
+
+    function createCurriculumPdf() {
+        const major = refState.major;
+        const blocks = COURSES.some(c => c.block === 0) ? [0, 1, 2, 3] : [1, 2, 3];
+        const sums = blocks.map(blockSummary);
+        const mandatory = sums.reduce((a, s) => a + s.mandatory, 0);
+        const elective = sums.reduce((a, s) => a + s.elective, 0);
+        const rows = pdfRows(blocks, sums);
+
+        const M = 14, NAVY = [20, 54, 92], LINE = [125, 141, 161];
+        const newDoc = () => {
+            const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
+            Object.entries(window.CTDT_PDF_FONTS).forEach(([style, data]) => {
+                doc.addFileToVFS(`ctdt-${style}.ttf`, data);
+                doc.addFont(`ctdt-${style}.ttf`, "ctdt", style);
+            });
+            doc.setFont("ctdt", "normal");
+            return doc;
+        };
+        const baseStyles = { font: "ctdt", fontSize: 9.5, textColor: 17, lineColor: LINE, lineWidth: 0.2,
+                             cellPadding: 1.3, halign: "center", valign: "middle" };
+
+        /* breaks: chỉ số các dòng phải bắt đầu ở trang mới. Trả về dòng tiêu đề đầu tiên bị bơ vơ cuối trang. */
+        function render(doc, breaks) {
+            const W = doc.internal.pageSize.getWidth();
+            const text = (t, x, y, size, style, color, opt) => {
+                doc.setFont("ctdt", style); doc.setFontSize(size); doc.setTextColor(...color);
+                doc.text(t, x, y, opt);
+            };
+            text(refState.unit, M, 14, 10, "bold", [17, 17, 17]);
+            text("Sổ Rèn Luyện · Chương Trình Đào Tạo", W - M, 14, 10, "normal", NAVY, { align: "right" });
+            doc.setDrawColor(...NAVY); doc.setLineWidth(0.5); doc.line(M, 16.5, W - M, 16.5);
+
+            text("CHƯƠNG TRÌNH ĐÀO TẠO", W / 2, 25, 11, "normal", [17, 17, 17], { align: "center" });
+            doc.setFont("ctdt", "bold"); doc.setFontSize(16);
+            const title = doc.splitTextToSize(`NGÀNH ${major.name}`.toUpperCase(), W - 2 * M);
+            text(title, W / 2, 32.5, 16, "bold", NAVY, { align: "center" });
+            let y = 32.5 + (title.length - 1) * 6.6 + 6.5;
+            text(`Mã ngành: ${major.code}  •  Khóa ${refState.cohortNum}`, W / 2, y, 11, "italic", [17, 17, 17], { align: "center" });
+
+            const table = (opt) => {
+                if (typeof doc.autoTable === "function") doc.autoTable(opt); else window.autoTable(doc, opt);
+            };
+            table({
+                startY: y + 4, margin: { left: M, right: M }, theme: "grid",
+                head: [["Tổng số tín chỉ", "Bắt buộc", "Tự chọn", ...blocks.map(b => ["Tiếng Anh tăng cường", "Đại cương", "Cơ sở ngành", "Chuyên ngành"][b])]],
+                body: [[mandatory + elective, mandatory, elective, ...sums.map(s => s.total)].map(String)],
+                styles: baseStyles,
+                headStyles: { fillColor: [234, 240, 247], textColor: 17, fontStyle: "bold", fontSize: 9 },
+                bodyStyles: { fontStyle: "bold", fontSize: 12 },
+                tableWidth: W - 2 * M
+            });
+
+            const pageOf = [];
+            let from = 0;
+            const cuts = [...breaks.filter(b => b > 0).sort((a, b) => a - b), rows.length + 1];
+            let startY = doc.lastAutoTable.finalY + 4;
+            const total = { kind: "total", cells: [{ colSpan: 8,
+                content: `TỔNG CỘNG: ${mandatory + elective} TÍN CHỈ (Bắt buộc: ${mandatory}; Tự chọn: ${elective})` }] };
+            const all = [...rows, total];
+            cuts.forEach((to, n) => {
+                if (n > 0) { doc.addPage(); startY = M; }
+                const part = all.slice(from, to);
+                const offset = from;
+                table({
+                    startY, margin: { left: M, right: M, top: M, bottom: 16 }, theme: "grid",
+                    head: [["TT", "Mã HP", "Tên học phần", "TC", "LT", "TH", "Tiên quyết", "Song hành"]],
+                    body: part.map(r => r.cells),
+                    styles: baseStyles,
+                    headStyles: { fillColor: NAVY, textColor: 255, fontStyle: "bold", fontSize: 9 },
+                    columnStyles: { 0: { cellWidth: 9 }, 1: { cellWidth: 19 }, 2: { cellWidth: "auto", halign: "left" },
+                                    3: { cellWidth: 8 }, 4: { cellWidth: 9 }, 5: { cellWidth: 9 },
+                                    6: { cellWidth: 29 }, 7: { cellWidth: 25 } },
+                    rowPageBreak: "avoid", showHead: "everyPage",
+                    didParseCell: (d) => {
+                        if (d.section !== "body") return;
+                        const kind = part[d.row.index].kind, st = d.cell.styles;
+                        if (kind === "block") Object.assign(st, { fillColor: [207, 220, 236], fontStyle: "bold", halign: "left", fontSize: 10 });
+                        if (kind === "group") Object.assign(st, { fillColor: [241, 244, 249], fontStyle: "bold", halign: "left" });
+                        if (kind === "sub")   Object.assign(st, { fontStyle: "bold", halign: "right" });
+                        if (kind === "total") Object.assign(st, { fillColor: [207, 220, 236], fontStyle: "bold", halign: "center", fontSize: 11, cellPadding: 2 });
+                    },
+                    didDrawCell: (d) => {
+                        if (d.section === "body" && pageOf[offset + d.row.index] === undefined) {
+                            pageOf[offset + d.row.index] = doc.internal.getCurrentPageInfo().pageNumber;
+                        }
                     }
-                    return `<div class="note-warn"><i class="fas fa-exclamation-triangle"></i> ${n}</div>`;
-                }).join("");
-            }
-
-            const sc = normScore(item.score10);
-            const g4 = score10To4(sc);
-            const letter = score10ToLetter(sc);
-            const scoreCell = item.isExempt
-                ? `<span class="note-ok">—</span>`
-                : `<input type="number" class="score-input${sc !== null && sc < 4 ? " score-fail" : ""}" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0–10" value="${sc === null ? "" : sc}" onchange="updateScore('${item.code}', this.value)" title="Nhập ĐTBM thang 10 rồi nhấn Enter">`;
-
-            return `
-                <tr>
-                    <td>${idx + 1}</td>
-                    <td><span class="code-pill">${c.code}</span></td>
-                    <td><strong>${c.name}</strong>${savedTag}</td>
-                    <td>${c.blockName}</td>
-                    <td>${typeBadge}</td>
-                    <td>${creditDisplay}</td>
-                    <td>${c.lt} LT / ${c.th} TH</td>
-                    <td>${getSemesterLabel(item.semester)}</td>
-                    <td>${noteHtml}</td>
-                    <td style="text-align:center;">${scoreCell}</td>
-                    <td style="text-align:center;font-weight:700;">${g4 === null ? '<span class="note-ok">—</span>' : g4.toFixed(1)}</td>
-                    <td style="text-align:center;">${letter ? gradeChip(letter) : '<span class="note-ok">—</span>'}</td>
-                    <td style="text-align:center;">
-                        <button type="button" class="btn-more" title="Thao tác" onclick="event.stopPropagation(); openRowMenu(this, '${item.code}', ${Boolean(item.fromHistory)})">
-                            <span class="dots">•••</span>
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join("");
-    }
-
-    function deleteRecord(code, isFromHistory) {
-        if (isFromHistory) {
-            if (!confirm(`Học phần ${code} đã được lưu trong lịch sử. Bạn có chắc muốn xóa khỏi cả lịch sử đã lưu không?`)) return;
-            savedHistory = savedHistory
-                .map(h => ({ ...h, records: (h.records || []).filter(r => r.code !== code) }))
-                .filter(h => h.records.length > 0);
-            saveHistory();
-        }
-        enrolledRecords = enrolledRecords.filter(r => r.code !== code);
-        saveRecords();
-        initCourseDropdown();
-        renderUI();
-    }
-
-    /* =========================================================================
-       5B. MENU "..." MỖI DÒNG (Chỉnh sửa / Xóa)
-       ========================================================================= */
-    const rowMenu = document.getElementById("rowMenu");
-    let rowMenuTarget = null;
-    let rowMenuInfo = null;
-    let rowMenuOpenedAt = 0;
-
-    function closeRowMenu() {
-        rowMenu.classList.remove("open");
-        rowMenuTarget = null;
-    }
-
-    function openRowMenu(btn, code, fromHistory) {
-        if (rowMenuTarget === btn && rowMenu.classList.contains("open")) {
-            closeRowMenu();
-            return;
-        }
-        rowMenuTarget = btn;
-        rowMenuInfo = { code, fromHistory };
-        rowMenuOpenedAt = Date.now();
-        rowMenu.classList.add("open");
-
-        const r = btn.getBoundingClientRect();
-        const mw = rowMenu.offsetWidth, mh = rowMenu.offsetHeight;
-        const left = Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8));
-        let top = r.bottom + 6;
-        if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
-        rowMenu.style.left = Math.round(left) + "px";
-        rowMenu.style.top = Math.round(top) + "px";
-    }
-
-    document.getElementById("rowMenuEdit").addEventListener("click", () => {
-        const info = rowMenuInfo;
-        closeRowMenu();
-        if (!info) return;
-        const rec = getUnifiedRecords().find(r => r.code === info.code);
-        if (rec) openCourseModal(rec);
-    });
-
-    document.getElementById("rowMenuDelete").addEventListener("click", () => {
-        const info = rowMenuInfo;
-        closeRowMenu();
-        if (info) deleteRecord(info.code, info.fromHistory);
-    });
-
-    document.addEventListener("click", (e) => {
-        if (!rowMenu.contains(e.target)) closeRowMenu();
-    });
-    document.addEventListener("scroll", () => {
-        // Bỏ qua sự kiện cuộn vừa phát sinh khi menu mới mở (do trình duyệt tự căn nút vào vùng nhìn)
-        if (Date.now() - rowMenuOpenedAt < 300) return;
-        closeRowMenu();
-    }, true);
-    window.addEventListener("resize", closeRowMenu);
-
-    /* =========================================================================
-       6. MODAL THÊM HỌC PHẦN
-       ========================================================================= */
-    function initCourseDropdown() {
-        const select = document.getElementById("selectCourse");
-        const prevVal = select.value;
-        select.innerHTML = `<option value="">-- Chọn học phần --</option>`;
-
-        const savedCodes = new Set();
-        savedHistory.forEach(h => (h.records || []).forEach(r => savedCodes.add(r.code)));
-
-        const groups = [
-            { id: 1, label: "I. Khối kiến thức Giáo dục đại cương (47 TC)" },
-            { id: 2, label: "II. Khối kiến thức Cơ sở ngành (35 TC)" },
-            { id: 3, label: "III. Khối kiến thức Chuyên ngành (59 TC)" }
-        ];
-
-        groups.forEach(g => {
-            const optgroup = document.createElement("optgroup");
-            optgroup.label = g.label;
-            COURSES.filter(c => c.block === g.id).forEach(c => {
-                const opt = document.createElement("option");
-                opt.value = c.code;
-                const savedSuffix = savedCodes.has(c.code) ? " [Đã lưu lịch sử]" : "";
-                opt.textContent = `${c.code} - ${c.name} (${c.credits} TC)${savedSuffix}`;
-                optgroup.appendChild(opt);
-            });
-            select.appendChild(optgroup);
-        });
-
-        if (prevVal) select.value = prevVal;
-    }
-
-    function resetModalFields() {
-        document.getElementById("selectCourse").value = "";
-        document.getElementById("fieldGroup").value = "";
-        document.getElementById("fieldCode").value = "";
-        document.getElementById("fieldCredits").value = "";
-        document.getElementById("fieldType").value = "";
-        document.getElementById("fieldHours").value = "";
-        document.getElementById("fieldCondition").value = "";
-        document.getElementById("chkExempt").checked = false;
-        document.getElementById("exemptBox").style.display = "none";
-        document.getElementById("coreqHint").style.display = "none";
-        document.getElementById("fieldScore10").value = "";
-        syncScoreField();
-    }
-
-    /* Cập nhật ĐTBM thang 4 / thang chữ theo điểm thang 10 đang nhập; khóa ô điểm khi chọn "Được miễn" */
-    function syncScoreField() {
-        const input = document.getElementById("fieldScore10");
-        const exempt = document.getElementById("chkExempt").checked;
-        input.disabled = exempt;
-        if (exempt) input.value = "";
-
-        const sc = normScore(input.value);
-        const g4 = score10To4(sc);
-        document.getElementById("fieldScore4").value = g4 === null ? "" : g4.toFixed(1);
-        document.getElementById("fieldScoreLetter").value = sc === null ? "" : score10ToLetter(sc);
-    }
-    document.getElementById("fieldScore10").addEventListener("input", syncScoreField);
-    document.getElementById("chkExempt").addEventListener("change", syncScoreField);
-
-    let lastParentViewport = null;
-
-    window.addEventListener("message", (event) => {
-        if (event.data && event.data.type === "PARENT_VIEWPORT_INFO") {
-            lastParentViewport = event.data;
-            if (document.getElementById("addCourseModal").classList.contains("open")) {
-                positionModalInViewport();
-            }
-        }
-    });
-
-    function setParentScrollLock(locked) {
-        if (window.self !== window.top) {
-            try {
-                window.parent.postMessage({ type: "CTDT_MODAL_OPEN", locked: Boolean(locked) }, "*");
-            } catch (e) {}
-            try {
-                if (window.parent && window.parent.document && window.parent.document.body) {
-                    window.parent.document.body.style.overflow = locked ? "hidden" : "";
-                    window.parent.document.documentElement.style.overflow = locked ? "hidden" : "";
-                }
-            } catch (e) {}
-        }
-    }
-
-    /* Lấy vùng của iframe đang THỰC SỰ hiển thị trên màn hình (toạ độ trong iframe).
-       IntersectionObserver hoạt động cả khi trang cha khác origin (cross-origin). */
-    function getVisibleRect() {
-        return new Promise(resolve => {
-            const target = document.querySelector(".container");
-            if (!target || !("IntersectionObserver" in window)) return resolve(null);
-            let done = false;
-            let timer = null;
-            const io = new IntersectionObserver((entries) => {
-                const r = entries[entries.length - 1].intersectionRect;
-                finish(r && r.width > 0 && r.height > 0
-                    ? { top: r.top, left: r.left, width: r.width, height: r.height }
-                    : null);
-            }, { threshold: [0] });
-            function finish(rect) {
-                if (done) return;
-                done = true;
-                clearTimeout(timer);
-                io.disconnect();
-                resolve(rect);
-            }
-            timer = setTimeout(() => finish(null), 300);
-            io.observe(target);
-        });
-    }
-
-    /* Dự phòng khi IntersectionObserver không trả về kết quả */
-    function legacyVisibleRect(vw) {
-        try {
-            if (window.frameElement) {
-                const fr = window.frameElement.getBoundingClientRect();
-                const pH = (lastParentViewport && lastParentViewport.innerHeight) || window.parent.innerHeight;
-                const top = Math.max(0, -fr.top);
-                const bottom = Math.min(fr.height, pH - fr.top);
-                if (bottom - top > 200) return { top, left: 0, width: vw, height: bottom - top };
-            } else if (lastParentViewport) {
-                const i = lastParentViewport;
-                const top = Math.max(0, (i.scrollY || 0) - (i.frameTop || 0));
-                return { top, left: 0, width: vw, height: i.innerHeight || 800 };
-            }
-        } catch (e) {}
-        return { top: 0, left: 0, width: vw, height: Math.min(window.innerHeight, 800) };
-    }
-
-    let modalPositionToken = 0;
-
-    async function positionModalInViewport() {
-        const backdrop = document.getElementById("addCourseModal");
-        const box = backdrop.querySelector(".modal-box");
-        const token = ++modalPositionToken;
-
-        const vw = document.documentElement.clientWidth || window.innerWidth;
-        const vh = window.innerHeight;
-
-        // Chế độ chạy độc lập: vùng nhìn thấy chính là cửa sổ trình duyệt
-        let vis = { top: 0, left: 0, width: vw, height: vh };
-
-        // Chế độ nhúng iframe: lấy phần iframe đang nằm trong màn hình người dùng
-        if (window.self !== window.top) {
-            const r = await getVisibleRect();
-            if (token !== modalPositionToken || !backdrop.classList.contains("open")) return;
-            vis = r || legacyVisibleRect(vw);
-        }
-
-        const margin = 16;
-        const maxH = Math.max(260, vis.height - margin * 2);
-        box.style.maxHeight = Math.round(maxH) + "px";
-
-        const boxH = Math.min(box.offsetHeight || 460, maxH);
-        const boxW = Math.min(box.offsetWidth || 540, vw - margin * 2);
-
-        // Đặt gần đầu vùng nhìn thấy (khoảng 8% chiều cao), đảm bảo không tràn đáy
-        const gapTop = Math.max(margin, Math.min(vis.height * 0.08, vis.height - boxH - margin));
-        let top = vis.top + gapTop;
-        top = Math.max(margin, Math.min(top, vh - boxH - margin));
-
-        // Căn giữa theo chiều ngang của vùng nhìn thấy
-        let left = vis.left + (vis.width - boxW) / 2;
-        left = Math.max(margin, Math.min(left, vw - boxW - margin));
-
-        box.style.top = Math.round(top) + "px";
-        box.style.left = Math.round(left) + "px";
-        box.style.visibility = "visible";
-    }
-
-    let editingCode = null;
-
-    function exitEditMode() {
-        editingCode = null;
-        document.getElementById("selectCourse").disabled = false;
-        document.getElementById("chkExempt").disabled = false;
-        document.getElementById("modalTitle").textContent = "Thêm học phần";
-        document.getElementById("confirmAddBtn").textContent = "Thêm học phần";
-    }
-
-    function closeCourseModal() {
-        exitEditMode();
-        const backdrop = document.getElementById("addCourseModal");
-        const box = backdrop.querySelector(".modal-box");
-        backdrop.classList.remove("open");
-        modalPositionToken++;
-        box.style.top = "";
-        box.style.left = "";
-        box.style.maxHeight = "";
-        box.style.visibility = "";
-        document.body.style.overflow = "";
-        document.documentElement.style.overflow = "";
-        setParentScrollLock(false);
-    }
-
-    document.getElementById("selectCourse").addEventListener("change", function () {
-        const code = this.value;
-        const c = COURSE_MAP[code];
-        const exemptBox = document.getElementById("exemptBox");
-        const coreqHint = document.getElementById("coreqHint");
-        document.getElementById("chkExempt").checked = false;
-        syncScoreField();
-
-        if (!c) {
-            resetModalFields();
-            return;
-        }
-
-        document.getElementById("fieldGroup").value = c.blockName;
-        document.getElementById("fieldCode").value = c.code;
-        document.getElementById("fieldCredits").value = `${c.creditText || c.credits} tín chỉ`;
-
-        const capLabel = c.capGroup && ELECTIVE_CAPS[c.capGroup] ? ` (${ELECTIVE_CAPS[c.capGroup].label})` : "";
-        document.getElementById("fieldType").value = (c.type === "BB" ? "Bắt buộc" : "Tự chọn") + capLabel;
-        document.getElementById("fieldHours").value = `${c.lt} tiết LT / ${c.th} tiết TH`;
-
-        const condParts = [];
-        if (c.prereq === "MIN_105") condParts.push("Tiên quyết: ≥ 105 TC");
-        else if (c.prereq) condParts.push(`Tiên quyết: ${c.prereq}`);
-        if (c.coreq) condParts.push(`Song hành: ${c.coreq}`);
-        if (c.noteCond) condParts.push(c.noteCond);
-        document.getElementById("fieldCondition").value = condParts.length ? condParts.join(" • ") : "Không có";
-
-        exemptBox.style.display = c.langTrack ? "block" : "none";
-
-        const cluster = COREQUISITE_CLUSTERS.find(arr => arr.includes(c.code));
-        if (cluster) {
-            const others = cluster.filter(x => x !== c.code);
-            coreqHint.style.display = "block";
-            coreqHint.innerHTML = `<i class="fas fa-link"></i> Học phần song hành: Khi thêm sẽ tự động thêm cùng <strong>${others.join(", ")}</strong>.`;
-        } else {
-            coreqHint.style.display = "none";
-        }
-    });
-
-    function saveEditedRecord() {
-        const code = editingCode;
-        const semester = document.getElementById("selectModalSemester").value;
-        if (!semester) {
-            alert("Vui lòng chọn học kỳ!");
-            return;
-        }
-        const scoreText = document.getElementById("fieldScore10").value.trim();
-        const score10 = normScore(scoreText);
-        if (scoreText !== "" && score10 === null) {
-            alert("Điểm trung bình môn phải nằm trong khoảng 0 – 10!");
-            return;
-        }
-
-        const apply = r => ({ ...r, semester, score10: r.isExempt ? null : score10 });
-
-        enrolledRecords = enrolledRecords.map(r => r.code === code ? apply(r) : r);
-
-        let moved = null;
-        savedHistory = savedHistory
-            .map(h => ({
-                ...h,
-                records: (h.records || []).filter(r => {
-                    if (r.code === code) { moved = apply(r); return false; }
-                    return true;
-                })
-            }))
-            .filter(h => h.records.length > 0);
-
-        if (moved) {
-            const idx = savedHistory.findIndex(h => h.semester === semester);
-            if (idx >= 0) savedHistory[idx].records.push(moved);
-            else savedHistory.push({ semester, records: [moved], savedAt: Date.now() });
-        }
-
-        saveRecords();
-        saveHistory();
-        initCourseDropdown();
-        renderUI();
-        closeCourseModal();
-    }
-
-    document.getElementById("confirmAddBtn").addEventListener("click", function () {
-        if (editingCode) {
-            saveEditedRecord();
-            return;
-        }
-        const selectedCode = document.getElementById("selectCourse").value;
-        const semester = document.getElementById("selectModalSemester").value;
-        const isExempt = document.getElementById("chkExempt").checked;
-
-        if (!selectedCode) {
-            alert("Vui lòng chọn tên học phần!");
-            return;
-        }
-        if (!semester) {
-            alert("Vui lòng chọn học kỳ!");
-            return;
-        }
-
-        const scoreText = document.getElementById("fieldScore10").value.trim();
-        const score10 = normScore(scoreText);
-        if (scoreText !== "" && score10 === null) {
-            alert("Điểm trung bình môn phải nằm trong khoảng 0 – 10!");
-            return;
-        }
-
-        const course = COURSE_MAP[selectedCode];
-        let codesToAdd = [selectedCode];
-
-        if (isExempt && course.langTrack && EXEMPT_LANG_GROUPS[course.langTrack]) {
-            codesToAdd = [...EXEMPT_LANG_GROUPS[course.langTrack]];
-        } else {
-            const cluster = COREQUISITE_CLUSTERS.find(arr => arr.includes(selectedCode));
-            if (cluster) {
-                codesToAdd = [...cluster];
-            }
-        }
-
-        const existingWorking = new Set(enrolledRecords.map(r => r.code));
-        const existingHistory = new Set();
-        savedHistory.forEach(h => (h.records || []).forEach(r => existingHistory.add(r.code)));
-
-        let addedCount = 0;
-
-        codesToAdd.forEach((code, idx) => {
-            if (!existingWorking.has(code) && !existingHistory.has(code)) {
-                enrolledRecords.push({
-                    id: `${Date.now()}_${code}_${idx}`,
-                    code,
-                    semester,
-                    isExempt: Boolean(isExempt && COURSE_MAP[code]?.langTrack),
-                    score10: (code === selectedCode && !isExempt) ? score10 : null,
-                    addedAt: Date.now() + idx
                 });
-                existingWorking.add(code);
-                addedCount++;
-            }
-        });
-
-        if (addedCount === 0) {
-            alert("Học phần (hoặc các môn song hành tương ứng) đã được thêm hoặc đã lưu ở học kỳ trước rồi!");
-            return;
-        }
-
-        saveRecords();
-        renderUI();
-        closeCourseModal();
-    });
-
-    function openCourseModal(editRec) {
-        syncFromParent();
-        exitEditMode();
-        resetModalFields();
-        const topSem = document.getElementById("semesterFilter").value;
-        const modalSem = document.getElementById("selectModalSemester");
-
-        if (editRec) {
-            editingCode = editRec.code;
-            const sel = document.getElementById("selectCourse");
-            sel.value = editRec.code;
-            sel.dispatchEvent(new Event("change"));
-            sel.disabled = true;
-
-            const chk = document.getElementById("chkExempt");
-            chk.checked = Boolean(editRec.isExempt);
-            chk.disabled = true;
-            document.getElementById("exemptBox").style.display = "none";
-            document.getElementById("coreqHint").style.display = "none";
-
-            if (![...modalSem.options].some(o => o.value === editRec.semester)) {
-                const opt = document.createElement("option");
-                opt.value = editRec.semester;
-                opt.textContent = getSemesterLabel(editRec.semester);
-                modalSem.appendChild(opt);
-            }
-            modalSem.value = editRec.semester;
-
-            const sc = normScore(editRec.score10);
-            document.getElementById("fieldScore10").value = sc === null ? "" : sc;
-            syncScoreField();
-
-            document.getElementById("modalTitle").textContent = "Chỉnh sửa học phần";
-            document.getElementById("confirmAddBtn").textContent = "Lưu thay đổi";
-        } else if (topSem !== "ALL") {
-            modalSem.value = topSem;
-        } else if (parentSelectedSemester && activeSemesters.some(s => s.value === parentSelectedSemester)) {
-            modalSem.value = parentSelectedSemester;
-        }
-
-        const backdrop = document.getElementById("addCourseModal");
-        backdrop.querySelector(".modal-box").style.visibility = "hidden";
-        backdrop.classList.add("open");
-        document.body.style.overflow = "hidden";
-        document.documentElement.style.overflow = "hidden";
-        setParentScrollLock(true);
-        positionModalInViewport();
-
-        if (window.self !== window.top) {
-            try {
-                window.parent.postMessage({ type: "REQUEST_PARENT_VIEWPORT" }, "*");
-            } catch (e) {}
-        }
-    }
-
-    document.getElementById("openModalBtn").addEventListener("click", () => openCourseModal(null));
-
-    document.getElementById("closeModalBtn").addEventListener("click", closeCourseModal);
-
-    document.getElementById("addCourseModal").addEventListener("click", (e) => {
-        if (e.target.id === "addCourseModal") {
-            closeCourseModal();
-        }
-    });
-
-    document.addEventListener("keydown", (e) => {
-        const backdrop = document.getElementById("addCourseModal");
-        if (!backdrop.classList.contains("open")) return;
-        if (e.key === "Escape") {
-            closeCourseModal();
-            return;
-        }
-        if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"].includes(e.key)) {
-            const box = backdrop.querySelector(".modal-box");
-            if (document.activeElement && box.contains(document.activeElement) && document.activeElement.tagName === "SELECT") {
-                return;
-            }
-            e.preventDefault();
-        }
-    });
-
-    document.getElementById("addCourseModal").addEventListener("wheel", (e) => {
-        setParentScrollLock(true);
-        const box = document.querySelector("#addCourseModal .modal-box");
-        if (!box.contains(e.target)) {
-            e.preventDefault();
-            return;
-        }
-        const atTop = box.scrollTop <= 0 && e.deltaY < 0;
-        const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 1 && e.deltaY > 0;
-        if (atTop || atBottom) {
-            e.preventDefault();
-        }
-    }, { passive: false });
-
-    document.getElementById("addCourseModal").addEventListener("touchmove", (e) => {
-        setParentScrollLock(true);
-        const box = document.querySelector("#addCourseModal .modal-box");
-        if (!box.contains(e.target)) {
-            e.preventDefault();
-        }
-    }, { passive: false });
-
-    window.addEventListener("scroll", () => {
-        if (document.getElementById("addCourseModal").classList.contains("open")) {
-            setParentScrollLock(true);
-            positionModalInViewport();
-        }
-    }, { passive: true });
-
-    document.getElementById("semesterFilter").addEventListener("change", renderUI);
-    document.getElementById("tableSearch").addEventListener("input", (e) => {
-        tableSearch = e.target.value;
-        renderUI();
-    });
-
-    document.getElementById("clearAllCoursesBtn").addEventListener("click", () => {
-        const sel = document.getElementById("semesterFilter").value;
-        const inScope = (semester) => sel === "ALL" || semester === sel || getSemesterLabel(semester) === getSemesterLabel(sel);
-
-        const count = getUnifiedRecords().filter(r => inScope(r.semester)).length;
-        if (count === 0) {
-            alert("Chưa có học phần nào để xóa!");
-            return;
-        }
-
-        const scopeText = sel === "ALL" ? "ở tất cả học kỳ" : `của ${getSemesterLabel(sel)}`;
-        if (!confirm(`Xóa tất cả ${count} học phần ${scopeText}?\nCác học phần đã lưu trong lịch sử thống kê cũng sẽ bị xóa và không thể khôi phục.`)) return;
-
-        enrolledRecords = enrolledRecords.filter(r => !inScope(r.semester));
-        savedHistory = savedHistory.filter(h => !inScope(h.semester));
-        saveRecords();
-        saveHistory();
-        initCourseDropdown();
-        renderUI();
-    });
-
-    document.getElementById("tableFilterSelect").addEventListener("change", (e) => {
-        tableFilter = e.target.value;
-        renderUI();
-    });
-
-    /* =========================================================================
-       7. XUẤT PDF "KẾT QUẢ HỌC TẬP" (không cần thư viện ngoài)
-       Vẽ từng trang A4 ngang bằng canvas → JPEG → ghép thành file PDF.
-       ========================================================================= */
-    function parseSemesterInfo(code) {
-        const m = /^HK(\d)_(\d{2})(\d{2})$/.exec(code);
-        if (m) return { term: m[1], year: `20${m[2]} – 20${m[3]}` };
-        const label = getSemesterLabel(code);
-        const roman = { I: "1", II: "2", III: "3" };
-        const t = /Học kỳ\s+(III|II|I|\d)/i.exec(label);
-        const y = /(\d{4})\s*[–-]\s*(\d{4})/.exec(label);
-        return {
-            term: t ? (roman[t[1].toUpperCase()] || t[1]) : "",
-            year: y ? `${y[1]} – ${y[2]}` : ""
-        };
-    }
-
-    function buildPdfFromJpegs(pages, pageW, pageH) {
-        const enc = new TextEncoder();
-        const chunks = [];
-        let len = 0;
-        const offsets = [];
-        const push = (x) => {
-            const b = typeof x === "string" ? enc.encode(x) : x;
-            chunks.push(b);
-            len += b.length;
-        };
-        const obj = (id, writer) => {
-            offsets[id] = len;
-            push(`${id} 0 obj\n`);
-            writer();
-            push("endobj\n");
-        };
-
-        push("%PDF-1.4\n");
-        const n = pages.length;
-        const pageIds = pages.map((_, i) => 3 + i * 3);
-
-        obj(1, () => push("<< /Type /Catalog /Pages 2 0 R >>\n"));
-        obj(2, () => push(`<< /Type /Pages /Count ${n} /Kids [${pageIds.map(id => id + " 0 R").join(" ")}] >>\n`));
-
-        pages.forEach((pg, i) => {
-            const pageId = 3 + i * 3, contentId = pageId + 1, imageId = pageId + 2;
-            obj(pageId, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>\n`));
-            const content = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q`;
-            obj(contentId, () => push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\n`));
-            obj(imageId, () => {
-                push(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.data.length} >>\nstream\n`);
-                push(pg.data);
-                push("\nendstream\n");
+                from = to;
             });
-        });
 
-        const total = 3 + n * 3;
-        const xrefPos = len;
-        let xref = `xref\n0 ${total}\n0000000000 65535 f \n`;
-        for (let id = 1; id < total; id++) {
-            xref += String(offsets[id]).padStart(10, "0") + " 00000 n \n";
+            let y2 = doc.lastAutoTable.finalY + 6;
+            doc.setFont("ctdt", "italic"); doc.setFontSize(9);
+            const note = doc.splitTextToSize(
+                "(*): học phần điều kiện, không tính vào điểm trung bình chung tích lũy. TC: tín chỉ; LT / TH: số tiết lý thuyết / thực hành. " +
+                "Với mỗi nhóm tự chọn, sinh viên chọn đủ số tín chỉ ghi ở tiêu đề nhóm. " +
+                (sums.some(s => s.groups.some(g => ELECTIVE_CAPS[g] && ELECTIVE_CAPS[g].xor)) ? "Các nhóm định hướng chỉ chọn một. " : "") +
+                "Bản này dùng để tham khảo, hãy đối chiếu với chương trình đào tạo do nhà trường ban hành.", W - 2 * M);
+            if (y2 + note.length * 4 > doc.internal.pageSize.getHeight() - 14) { doc.addPage(); y2 = M + 4; }
+            text(note, M, y2, 9, "italic", [17, 17, 17]);
+
+            for (let i = 0; i < rows.length - 1; i++) {
+                const heading = rows[i].kind === "block" || rows[i].kind === "group";
+                const inside = i > 0 && (rows[i - 1].kind === "block");
+                if (heading && !inside) {
+                    let j = i + 1;
+                    while (j < rows.length - 1 && rows[j].kind !== "course") j++;
+                    if (pageOf[j] !== pageOf[i] && !breaks.includes(i)) return i;
+                }
+            }
+            return -1;
         }
-        push(xref);
-        push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
 
-        return new Blob(chunks, { type: "application/pdf" });
+        const breaks = [];
+        let doc = newDoc();
+        let orphan = render(doc, breaks);
+        while (orphan >= 0 && breaks.length < 12) {
+            breaks.push(orphan);
+            doc = newDoc();
+            orphan = render(doc, breaks);
+        }
+
+        const pages = doc.internal.getNumberOfPages();
+        for (let p = 1; p <= pages; p++) {
+            doc.setPage(p);
+            /* Logo mờ giữa trang. Vẽ sau cùng với độ trong suốt thấp để ô bảng không che mất */
+            if (window.CTDT_PDF_LOGO) {
+                const size = 140;
+                doc.saveGraphicsState();
+                doc.setGState(new doc.GState({ opacity: 0.09 }));
+                doc.addImage(window.CTDT_PDF_LOGO, "PNG",
+                    (doc.internal.pageSize.getWidth() - size) / 2, (doc.internal.pageSize.getHeight() - size) / 2,
+                    size, size, "ctdt-logo", "FAST");
+                doc.restoreGraphicsState();
+            }
+            doc.setFont("ctdt", "normal"); doc.setFontSize(9); doc.setTextColor(90);
+            doc.text(`Trang ${p}/${pages}`, doc.internal.pageSize.getWidth() - M, doc.internal.pageSize.getHeight() - 7, { align: "right" });
+        }
+        return doc;
     }
 
-    async function exportResultPdf() {
-        const btn = document.getElementById("exportPdfBtn");
-        const evaluated = evaluateAllRecords();
-        if (evaluated.length === 0) {
-            alert("Chưa có học phần nào để xuất PDF!");
-            return;
-        }
+    document.getElementById("exportPdfBtn").addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        if (!refState.major || btn.disabled) return;
+        const label = btn.innerHTML;
         btn.disabled = true;
-
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tạo...';
         try {
-            try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
-
-            const PW = 842, PH = 595, M = 36, SCALE = 3;
-            const FONT = "'Segoe UI', Arial, 'Helvetica Neue', sans-serif";
-            const FS = 9.5, LH = 12.5, PADY = 5, PADX = 4;
-            const fmt = (v, d = 1) => v.toFixed(d).replace(".", ",");
-
-            const pages = [];
-            let ctx = null, y = M;
-
-            const newPage = () => {
-                const cv = document.createElement("canvas");
-                cv.width = PW * SCALE;
-                cv.height = PH * SCALE;
-                const c = cv.getContext("2d");
-                c.scale(SCALE, SCALE);
-                c.fillStyle = "#ffffff";
-                c.fillRect(0, 0, PW, PH);
-                c.textBaseline = "middle";
-                pages.push({ cv, ctx: c });
-                ctx = c;
-                y = M;
-            };
-
-            const wrap = (text, maxW, font) => {
-                ctx.font = font;
-                const words = String(text).split(/\s+/).filter(Boolean);
-                const lines = [];
-                let cur = "";
-                words.forEach(w => {
-                    const t = cur ? cur + " " + w : w;
-                    if (!cur || ctx.measureText(t).width <= maxW) cur = t;
-                    else { lines.push(cur); cur = w; }
-                });
-                if (cur) lines.push(cur);
-                return lines.length ? lines : [""];
-            };
-
-            /* Chuẩn bị bảng: tính chiều cao từng dòng; trả về đối tượng có hàm vẽ */
-            const layoutTable = (cols, headers, rows) => {
-                const hFont = `700 8.5px ${FONT}`;
-                const hLines = headers.map(h => h.split("\n"));
-                const hH = Math.max(...hLines.map(l => l.length)) * 11 + 2 * PADY;
-                const body = rows.map(r => {
-                    const cells = r.map((c, i) => {
-                        const o = (c !== null && typeof c === "object") ? c : { t: String(c) };
-                        const font = `${o.bold ? 700 : 400} ${FS}px ${FONT}`;
-                        return { ...o, font, lines: wrap(o.t, cols[i].w - 2 * PADX, font) };
-                    });
-                    const h = Math.max(...cells.map(c => c.lines.length)) * LH + 2 * PADY;
-                    return { cells, h };
-                });
-                const height = hH + body.reduce((a, r) => a + r.h, 0);
-
-                const paint = (x0, y0) => {
-                    ctx.lineWidth = 0.6;
-                    ctx.strokeStyle = "#222222";
-                    let cx = x0;
-                    ctx.fillStyle = "#eef1f6";
-                    ctx.fillRect(x0, y0, cols.reduce((a, c) => a + c.w, 0), hH);
-                    cols.forEach((col, i) => {
-                        ctx.strokeRect(cx, y0, col.w, hH);
-                        ctx.fillStyle = "#111111";
-                        ctx.font = hFont;
-                        ctx.textAlign = "center";
-                        const ls = hLines[i];
-                        ls.forEach((ln, k) => {
-                            ctx.fillText(ln, cx + col.w / 2, y0 + (hH - ls.length * 11) / 2 + 5.5 + k * 11);
-                        });
-                        cx += col.w;
-                    });
-                    let cy = y0 + hH;
-                    body.forEach(row => {
-                        cx = x0;
-                        row.cells.forEach((cell, i) => {
-                            const col = cols[i];
-                            ctx.strokeStyle = "#222222";
-                            ctx.strokeRect(cx, cy, col.w, row.h);
-                            ctx.fillStyle = cell.color || "#111111";
-                            ctx.font = cell.font;
-                            const left = col.align === "left";
-                            ctx.textAlign = left ? "left" : "center";
-                            const tx = left ? cx + PADX : cx + col.w / 2;
-                            const startY = cy + (row.h - cell.lines.length * LH) / 2 + LH / 2;
-                            cell.lines.forEach((ln, k) => ctx.fillText(ln, tx, startY + k * LH));
-                            cx += col.w;
-                        });
-                        cy += row.h;
-                    });
-                };
-                return { height, paint };
-            };
-
-            /* ---- Gom dữ liệu theo học kỳ ---- */
-            const groups = [];
-            const groupMap = new Map();
-            evaluated.forEach(it => {
-                if (!groupMap.has(it.semester)) {
-                    const g = { semester: it.semester, info: parseSemesterInfo(it.semester), items: [] };
-                    groupMap.set(it.semester, g);
-                    groups.push(g);
-                }
-                groupMap.get(it.semester).items.push(it);
-            });
-
-            const contentW = PW - 2 * M;
-            const mainFixed = [28, 58, 0, 32, 80, 38, 52, 62, 54, 54, 60];
-            const nameW = contentW - mainFixed.reduce((a, b) => a + b, 0);
-            const mainCols = mainFixed.map((w, i) => ({ w: i === 2 ? nameW : w, align: i === 2 ? "left" : "center" }));
-            const mainHeaders = ["STT", "Mã học phần", "Tên học phần", "Số TC", "Năm học", "Học kỳ", "HPTQ", "HPSH", "ĐTBM\n(thang 10)", "ĐTBM\n(thang 4)", "ĐTBM\n(thang chữ)"];
-
-            newPage();
-
-            // Tiêu đề
-            ctx.fillStyle = "#111111";
-            ctx.textAlign = "center";
-            ctx.font = `800 20px ${FONT}`;
-            ctx.fillText("KẾT QUẢ HỌC TẬP", PW / 2, y + 10);
-            ctx.font = `400 10px ${FONT}`;
-            const studentName = (document.getElementById("studentNameText")?.textContent || "").trim();
-            const today = new Date().toLocaleDateString("vi-VN");
-            ctx.fillText(`Sinh viên: ${studentName || "—"}   •   Ngành Kinh tế   •   Ngày xuất: ${today}`, PW / 2, y + 32);
-            y += 52;
-
-            // Mỗi học kỳ một bảng
-            groups.forEach(g => {
-                const rows = g.items.map((it, idx) => {
-                    const c = it.course;
-                    const sc = normScore(it.score10);
-                    const s4 = score10To4(sc);
-                    const letter = score10ToLetter(sc);
-                    const fail = Boolean(it.isFail);
-                    const red = fail ? "#dc2626" : null;
-                    let a = "—", b = "—", d = "—";
-                    if (it.isExempt) { a = "Miễn"; b = ""; d = ""; }
-                    else if (sc !== null) { a = fmt(sc); b = fmt(s4); d = letter; }
-                    return [
-                        String(idx + 1),
-                        c.code,
-                        c.name,
-                        String(c.creditText || c.credits),
-                        g.info.year,
-                        g.info.term,
-                        c.prereq === "MIN_105" ? "≥105 TC" : (c.prereq || ""),
-                        c.coreq || "",
-                        { t: a, color: red },
-                        { t: b, color: red },
-                        { t: d, color: red, bold: sc !== null }
-                    ];
-                });
-                const tbl = layoutTable(mainCols, mainHeaders, rows);
-                if (y + tbl.height > PH - M - 14) newPage();
-                tbl.paint(M, y);
-                y += tbl.height + 16;
-            });
-
-            // Bảng tổng hợp (2 khối cạnh nhau như mẫu)
-            const sumRows = groups.map((g, i) => [
-                String(i + 1),
-                g.info.year,
-                g.info.term,
-                String(g.items.length),
-                String(g.items.reduce((a, it) => a + it.effectiveCredits, 0))
-            ]);
-            const half = Math.ceil(sumRows.length / 2);
-            const sumCols = [30, 95, 60, 100, 90].map(w => ({ w, align: "center" }));
-            const sumHeaders = ["STT", "Năm học", "Học kỳ", "Số học phần", "Số TC"];
-            const leftTbl = layoutTable(sumCols, sumHeaders, sumRows.slice(0, half));
-            const rightRows = sumRows.slice(half);
-            const rightTbl = rightRows.length ? layoutTable(sumCols, sumHeaders, rightRows) : null;
-            const sumH = Math.max(leftTbl.height, rightTbl ? rightTbl.height : 0) + 44;
-            if (y + sumH > PH - M - 14) newPage();
-            leftTbl.paint(M, y);
-            if (rightTbl) rightTbl.paint(M + contentW - 375, y);
-            y += Math.max(leftTbl.height, rightTbl ? rightTbl.height : 0) + 18;
-
-            // Tổng kết
-            let cumW = 0, cumC = 0, totalCredits = 0;
-            evaluated.forEach(it => {
-                totalCredits += it.effectiveCredits;
-                const sc = normScore(it.score10);
-                if (sc === null || it.isExempt || it.isFail || isConditional(it.course)) return;
-                if (it.effectiveCredits <= 0) return;
-                cumW += it.effectiveCredits * score10To4(sc);
-                cumC += it.effectiveCredits;
-            });
-            const gpaCum = cumC > 0 ? Math.round((cumW / cumC) * 100) / 100 : null;
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#111111";
-            ctx.font = `700 10.5px ${FONT}`;
-            ctx.fillText(
-                `Tổng số tín chỉ tích lũy: ${totalCredits} / 141     •     ĐTB tích lũy (thang 4): ${gpaCum === null ? "—" : fmt(gpaCum, 2) + " (" + gpa4ToLetter(gpaCum) + ")"}`,
-                M, y
-            );
-            ctx.fillStyle = "#555555";
-            ctx.font = `italic 400 8.5px ${FONT}`;
-            ctx.fillText("Ghi chú: (*) học phần điều kiện • HPTQ: học phần tiên quyết • HPSH: học phần song hành • Học phần điểm F không được tính tín chỉ.", M, y + 16);
-
-            // Số trang
-            pages.forEach((pg, i) => {
-                pg.ctx.fillStyle = "#666666";
-                pg.ctx.font = `400 8.5px ${FONT}`;
-                pg.ctx.textAlign = "center";
-                pg.ctx.fillText(`Trang ${i + 1}/${pages.length}`, PW / 2, PH - 18);
-            });
-
-            // Canvas → JPEG → PDF
-            const jpegs = pages.map(pg => {
-                const b64 = pg.cv.toDataURL("image/jpeg", 0.92).split(",")[1];
-                const bin = atob(b64);
-                const data = new Uint8Array(bin.length);
-                for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
-                return { data, w: pg.cv.width, h: pg.cv.height };
-            });
-            const blob = buildPdfFromJpegs(jpegs, PW, PH);
-
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "KẾT QUẢ HỌC TẬP.pdf";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            await loadPdfLib();
+            const name = `CTDT K${refState.cohortNum} - ${refState.major.code} - ${refState.major.name}`.replace(/[\\/:*?"<>|]/g, "-");
+            createCurriculumPdf().save(name + ".pdf");
         } catch (err) {
             console.error(err);
-            alert("Không thể tạo file PDF. Vui lòng thử lại!");
+            alert("Chưa tạo được PDF. Hãy kiểm tra file pdf-lib.js nằm cùng thư mục với ctdt.html.");
         } finally {
             btn.disabled = false;
+            btn.innerHTML = label;
         }
+    });
+
+    /* Tìm kiếm + bộ lọc học phần */
+    document.getElementById("refSearch").addEventListener("input", (e) => {
+        refState.search = e.target.value;
+        renderReference();
+    });
+    document.getElementById("refFilter").addEventListener("change", (e) => {
+        refState.filter = e.target.value;
+        renderReference();
+    });
+
+    /* Mở thẳng ngành từ tham số URL: ctdt_2.html?khoa=K51&donvi=Trường%20Công%20nghệ%20thông%20tin%20và%20Truyền%20thông&nganh=7480201 */
+    function tryOpenFromUrlParams() {
+        if (!CTDT_READY) return false;
+        const params = new URLSearchParams(window.location.search);
+        const khoa = (params.get("khoa") || "K51").toUpperCase();
+        const donvi = params.get("donvi");
+        const nganh = params.get("nganh");
+        if (!donvi || !nganh) return false;
+        if (!COHORTS.some(c => c.id === khoa && !c.soon)) return false;
+
+        let uIdx = -1;
+        if (/^\d+$/.test(donvi)) {
+            uIdx = Number(donvi);
+        } else {
+            const norm = donvi.trim().toLowerCase();
+            uIdx = UNITS.findIndex(u => u.name.toLowerCase() === norm);
+        }
+        if (uIdx < 0 || uIdx >= UNITS.length) return false;
+
+        selState.cohort = khoa;
+        selState.unitIdx = uIdx;
+        selState.major = nganh;
+        const m = findMajor(nganh);
+        if (m && isCurriculumAvailable(UNITS[uIdx], khoa, nganh)) {
+            openCtdtView();
+            return true;
+        }
+        return false;
     }
 
-    document.getElementById("exportPdfBtn").addEventListener("click", exportResultPdf);
+    renderSelector();
 
-    const themeBtn = document.getElementById("themeToggleBtn");
-    themeBtn.addEventListener("click", () => {
-        document.body.classList.toggle("dark-mode");
-        const isDark = document.body.classList.contains("dark-mode");
-        themeBtn.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-        localStorage.setItem("ctdt_dark_mode", isDark ? "1" : "0");
 
+    /* =========================================================================
+       9. GIAO DIỆN SÁNG / TỐI & KHỞI CHẠY
+       ========================================================================= */
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const isDark = !document.body.classList.contains("dark-mode");
+        applyTheme(isDark);
         if (window.self !== window.top) {
             window.parent.postMessage({ type: "CTDT_THEME_CHANGED", isDark }, "*");
         }
     });
 
-    if (localStorage.getItem("ctdt_dark_mode") === "1") {
-        document.body.classList.add("dark-mode");
-        themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
-    }
+    if (localStorage.getItem("ctdt_dark_mode") === "1") applyTheme(true);
 
-    // Khởi chạy
-    renderSemesterSelects();
-    initCourseDropdown();
     syncFromParent();
-    renderUI();
-    notifyParentHeight();
+    if (!tryOpenFromUrlParams()) {
+        notifyParentHeight();
+    }
 
     if (window.self !== window.top) {
         window.parent.postMessage({ type: "REQUEST_CTDT_SYNC" }, "*");
         if (window.ResizeObserver) {
             const ro = new ResizeObserver(() => notifyParentHeight());
-            ro.observe(document.querySelector(".container"));
+            document.querySelectorAll(".container").forEach(el => ro.observe(el));
         }
         window.addEventListener("resize", notifyParentHeight);
     }
