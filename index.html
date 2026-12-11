@@ -9,6 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="sakura.js"></script>
     <script src="lang.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="themes.css">
     <script>
         (function() {
@@ -2503,6 +2504,14 @@
             -webkit-appearance: none !important;
             opacity: 0 !important;
         }
+        .sidebar-profile .srl-badge {
+            padding: 3px 9px;
+            font-size: 10.5px;
+        }
+        .sidebar-profile .ach-pill {
+            padding: 2px 7px;
+            font-size: 10px;
+        }
     </style>
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -2543,6 +2552,7 @@
             }
         })();
     </script>
+    <script src="membership.js"></script>
     <script src="themes.js"></script>
     <script>
     (function () {
@@ -2911,6 +2921,9 @@
                                 <h2 id="home-user-name" style="margin: 0 0 6px; font-size: 22px;">Sinh viên</h2>
                                 <p id="home-user-meta" style="margin: 0; color: var(--text-light); font-size: 13px; word-break: break-word;"></p>
 
+                                <!-- Huy hiệu đang trang bị hiển thị tại đây -->
+                                <div id="welcome-tier-badge" style="margin: 10px auto 2px; display: flex; justify-content: center;"></div>
+
                                 <div class="session-stats">
                                     <div class="session-stat-item">
                                         <span class="session-stat-val" id="home-stat-score" style="color: #3b82f6;">0</span>
@@ -3019,6 +3032,8 @@
                         <div class="profile-text-wrap">
                             <div class="profile-name" id="sidebar-name">Đang tải...</div>
                             <div class="profile-mssv" id="sidebar-mssv">Chưa cập nhật MSSV</div>
+                            <!-- Thêm thẻ chứa huy hiệu ở ngay đây -->
+                            <div id="user-tier-badge" style="margin-top: 6px;"></div>
                         </div>
                         <div class="profile-more" onclick="switchTab('profile', event)" title="Thông tin sinh viên">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
