@@ -2092,7 +2092,7 @@
         html.restoring-session #login-page {
             display: none !important;
         }
-        /* === MÀN HÌNH INTRO (SPLASH SCREEN - NHỊP CHẬM MƯỢT) === */
+/* === MÀN HÌNH INTRO (SPLASH SCREEN - NHỊP CHẬM MƯỢT TỐI ƯU GPU) === */
         #srl-intro-screen {
             position: fixed;
             inset: 0;
@@ -2103,6 +2103,10 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            contain: strict;
+            transform: translate3d(0, 0, 0);
+            will-change: opacity;
+            backface-visibility: hidden;
             transition: opacity 0.8s ease, visibility 0.8s ease;
         }
 
@@ -2120,6 +2124,9 @@
         .intro-logo-wrap {
             width: 300px;
             max-width: 82vw;
+            transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+            will-change: transform, opacity;
+            backface-visibility: hidden;
             animation: introZoomOut 1.15s cubic-bezier(0.65, 0, 0.25, 1) 4.35s forwards;
         }
 
@@ -2127,10 +2134,11 @@
             width: 100%;
             height: auto;
             overflow: visible;
-            filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.35));
+            shape-rendering: optimizeSpeed;
+            text-rendering: optimizeSpeed;
         }
 
-        /* Nét vẽ chữ SRL chậm hơn */
+        /* Nét vẽ chữ SRL chậm mượt */
         .srl-stroke {
             fill: none;
             stroke: url(#srlNeonGrad);
@@ -2139,16 +2147,19 @@
             stroke-linejoin: round;
             stroke-dasharray: 650;
             stroke-dashoffset: 650;
+            will-change: stroke-dashoffset, opacity;
             animation:
                 drawSrlStroke 2.2s cubic-bezier(0.35, 0, 0.2, 1) 0.3s forwards,
                 fadeOutStroke 0.65s ease 2.45s forwards;
         }
 
-        /* Lớp màu fill hiện ra sau khi vẽ xong nét */
+        /* Lớp màu fill hiện ra sau khi vẽ xong nét (tối ưu bằng scale + opacity thay vì animate drop-shadow) */
         .srl-fill {
             fill: url(#srlFillGrad);
             opacity: 0;
+            transform-box: fill-box;
             transform-origin: center;
+            will-change: opacity, transform;
             animation: fillSrlGlow 1.05s cubic-bezier(0.22, 1, 0.36, 1) 2.1s forwards;
         }
 
@@ -2163,9 +2174,10 @@
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
             opacity: 0;
-            transform: translateY(14px);
-            filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.5));
+            transform: translate3d(0, 14px, 0);
+            will-change: transform, opacity;
             animation:
                 slideUpTitle 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.65s forwards,
                 fadeOutTitle 0.6s ease 4.25s forwards;
@@ -2177,6 +2189,8 @@
             letter-spacing: 2px;
             color: #94a3b8;
             opacity: 0;
+            transform: translate3d(0, 10px, 0);
+            will-change: transform, opacity;
             animation:
                 slideUpTitle 0.8s ease 2.9s forwards,
                 fadeOutTitle 0.6s ease 4.25s forwards;
@@ -2193,40 +2207,40 @@
         @keyframes fillSrlGlow {
             0% {
                 opacity: 0;
-                filter: drop-shadow(0 0 0px rgba(56, 189, 248, 0));
+                transform: scale3d(0.97, 0.97, 1);
             }
             60% {
                 opacity: 1;
-                filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.95));
+                transform: scale3d(1.02, 1.02, 1);
             }
             100% {
                 opacity: 1;
-                filter: drop-shadow(0 0 12px rgba(99, 102, 241, 0.55));
+                transform: scale3d(1, 1, 1);
             }
         }
 
         @keyframes slideUpTitle {
             to {
                 opacity: 1;
-                transform: translateY(0);
+                transform: translate3d(0, 0, 0);
             }
         }
 
         @keyframes fadeOutTitle {
             to {
                 opacity: 0;
-                transform: translateY(-6px);
+                transform: translate3d(0, -6px, 0);
             }
         }
 
-        /* Hiệu ứng phóng to xuyên qua logo chậm hơn */
+        /* Phóng to xuyên qua logo bằng scale3d thuần GPU (giảm từ 18 xuống 11 để không vỡ raster) */
         @keyframes introZoomOut {
             0% {
-                transform: scale(1);
+                transform: scale3d(1, 1, 1);
                 opacity: 1;
             }
             100% {
-                transform: scale(18);
+                transform: scale3d(11, 11, 1);
                 opacity: 0;
             }
         }
@@ -2468,7 +2482,27 @@
             height: 40px !important;
             padding: 0 10px !important;
             font-size: 13px !important;
-        }}  
+        }}
+
+        #dashboard-bg-video,
+        #theme-bg-video {
+            background: transparent !important;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        #dashboard-bg-video::-webkit-media-controls,
+        #dashboard-bg-video::-webkit-media-controls-start-playback-button,
+        #dashboard-bg-video::-webkit-media-controls-overlay-play-button,
+        #dashboard-bg-video::-webkit-media-controls-panel,
+        #theme-bg-video::-webkit-media-controls,
+        #theme-bg-video::-webkit-media-controls-start-playback-button,
+        #theme-bg-video::-webkit-media-controls-overlay-play-button,
+        #theme-bg-video::-webkit-media-controls-panel {
+            display: none !important;
+            -webkit-appearance: none !important;
+            opacity: 0 !important;
+        }
     </style>
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -2769,8 +2803,10 @@
 
     <div class="page-container">
         <!-- VIDEO NỀN MỜ ẢO (ĐẶT Ở ĐÂY) -->
+        <!-- Chỗ 1: Video nền Dashboard -->
         <div class="dashboard-video-bg-wrap">
-            <video id="dashboard-bg-video" autoplay loop muted playsinline>
+            <video id="dashboard-bg-video" autoplay loop muted playsinline preload="auto"
+                poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
                 <source src="theme-video.mp4" type="video/mp4">
             </video>
             <div class="dashboard-video-overlay"></div>
@@ -2799,7 +2835,9 @@
                         </div>
                     </div>
                 </div>
-                <video id="theme-bg-video" autoplay loop muted playsinline style="display: none;">
+                <!-- Chỗ 2: Video nền Theme -->
+                <video id="theme-bg-video" autoplay loop muted playsinline preload="auto" style="display: none;"
+                    poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
                     <source id="theme-bg-video-src" src="theme-video.mp4" type="video/mp4">
                 </video>
                 <div class="tagline">Mỗi hoạt động, một dấu mốc</div>
@@ -9612,6 +9650,38 @@ ${modeConfirmDetail}`
                 setTimeout(() => introEl.remove(), 800);
             }, 5300);
         })();
+        
+        (function fixWebViewBackgroundVideos() {
+        const videoIds = ['dashboard-bg-video', 'theme-bg-video'];
+
+        function resumeVideos() {
+            videoIds.forEach((id) => {
+                const v = document.getElementById(id);
+                if (!v || getComputedStyle(v).display === 'none') return;
+                v.muted = true;
+                const playPromise = v.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {
+                        // Nếu WebView/Tiết kiệm pin chặn tự động phát thì ẩn hẳn thẻ video để lộ nền đẹp bên dưới
+                        v.style.opacity = '0';
+                    });
+                }
+            });
+        }
+
+        videoIds.forEach((id) => {
+            const v = document.getElementById(id);
+            if (!v) return;
+            v.addEventListener('playing', () => { v.style.opacity = '1'; });
+            v.addEventListener('error', () => { v.style.opacity = '0'; });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) resumeVideos();
+        });
+
+        window.addEventListener('pageshow', resumeVideos);
+    })();
     </script>
 </body>
 </html>
