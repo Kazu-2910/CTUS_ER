@@ -2968,7 +2968,7 @@
                         </form>
                     </div>
 
-                    <!-- 2. GIAO DIỆN KHI ĐÃ ĐĂNG NHẬP (Hiện khi bấm "Sổ Rèn Luyện" quay về trang chủ) -->
+
                     <!-- 2. GIAO DIỆN KHI ĐÃ ĐĂNG NHẬP -->
                     <div id="auth-logged-in-view" style="display: none;">
                         <div class="session-card">
@@ -3008,7 +3008,7 @@
                                 </div>
 
                                 <div class="session-hint">
-                                    🛡️ Phiên tự động đăng xuất sau 7 phút không tương tác
+                                    🛡️ Phiên tự động đăng xuất sau 20 phút không tương tác
                                 </div>
                             </div>
                         </div>
@@ -5689,7 +5689,10 @@
             applyAvatarDisplay(fullName);
         }
 
-        const SESSION_TIMEOUT_MS = 7 * 60 * 1000; // 7 phút (nằm trong khoảng 5 - 10 phút)
+        // Nhận diện đang chạy trên App Capacitor (Android/iOS) hay trình duyệt Web
+        const isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+        // 20 phút cho Web
+        const SESSION_TIMEOUT_MS = 20 * 60 * 1000;
 
         function markSessionActive() {
             if (currentUserId) {
@@ -5958,8 +5961,31 @@
                     switchAuthMode('login');
                 }
 
+        function updateHomeSessionStats(pts, count) {
+            const scoreEl = document.getElementById('home-stat-score');
+            const countEl = document.getElementById('home-stat-count');
+            const rankEl  = document.getElementById('home-stat-rank');
+            if (!scoreEl && !countEl && !rankEl) return;
 
-function updateLoginBoxView(isLoggedIn) {
+            const finalPts = (typeof pts === 'number') ? pts : (globalTotalPoints || 0);
+            const finalCount = (typeof count === 'number')
+                ? count
+                : activities.filter(act => act.date && act.date.trim() !== '' && act.org && act.org.trim() !== '').length;
+
+            let rankText = 'Kém';
+            if (finalPts >= 90) rankText = 'Xuất sắc';
+            else if (finalPts >= 80) rankText = 'Tốt';
+            else if (finalPts >= 70) rankText = 'Khá';
+            else if (finalPts >= 60) rankText = 'Trung bình – khá';
+            else if (finalPts >= 50) rankText = 'Trung bình';
+            else if (finalPts >= 30) rankText = 'Yếu';
+
+            if (scoreEl) scoreEl.innerText = finalPts;
+            if (countEl) countEl.innerText = finalCount;
+            if (rankEl)  rankEl.innerText  = rankText;
+        }
+
+        function updateLoginBoxView(isLoggedIn) {
             const guestView = document.getElementById('auth-guest-view');
             const loggedInView = document.getElementById('auth-logged-in-view');
             if (!guestView || !loggedInView) return;
@@ -5967,6 +5993,7 @@ function updateLoginBoxView(isLoggedIn) {
             if (isLoggedIn && currentUserId) {
                 guestView.style.display = 'none';
                 loggedInView.style.display = 'block';
+                updateHomeSessionStats();
 
                 const nameEl = document.getElementById('home-user-name');
                 const metaEl = document.getElementById('home-user-meta');
@@ -6369,6 +6396,7 @@ function updateLoginBoxView(isLoggedIn) {
             document.getElementById('progress-circle-text').innerText = pPercent + '%';
 
             renderClassification(totalPoints);
+            updateHomeSessionStats(totalPoints, validActivitiesCount); // <-- Thêm dòng này
             
             
             const ctx = document.getElementById('radarChart');
@@ -8205,7 +8233,8 @@ let syncCloudTimer = null;
         });
 
         document.addEventListener('visibilitychange', async () => {
-            if (!currentUserId) return;
+            if (!currentUserId || isNativeApp) return; // Bỏ qua hoàn toàn nếu đang dùng App
+
             if (document.visibilityState === 'hidden') {
                 markSessionActive();
             } else if (document.visibilityState === 'visible') {
@@ -8214,7 +8243,7 @@ let syncCloudTimer = null;
                     if (window.flushCloudBackupNow) {
                         try { await window.flushCloudBackupNow(); } catch (e) {}
                     }
-                    alert("Phiên đăng nhập đã hết hạn do không hoạt động quá 7 phút. Vui lòng đăng nhập lại!");
+                    alert("Phiên đăng nhập đã hết hạn do không hoạt động quá 20 phút. Vui lòng đăng nhập lại!");
                     logout(null);
                 } else {
                     markSessionActive();
@@ -8224,13 +8253,14 @@ let syncCloudTimer = null;
 
         // Kiểm tra định kỳ mỗi 30 giây khi đang mở tab
         setInterval(async () => {
-            if (!currentUserId) return;
+            if (!currentUserId || isNativeApp) return; // Bỏ qua hoàn toàn nếu đang dùng App
+
             const lastActive = parseInt(localStorage.getItem("srl_last_active_" + currentUserId) || localStorage.getItem("srl_last_active_global") || "0", 10);
             if (lastActive && (Date.now() - lastActive > SESSION_TIMEOUT_MS)) {
                 if (window.flushCloudBackupNow) {
                     try { await window.flushCloudBackupNow(); } catch (e) {}
                 }
-                alert("Phiên đăng nhập đã hết hạn do không hoạt động quá 7 phút. Vui lòng đăng nhập lại!");
+                alert("Phiên đăng nhập đã hết hạn do không hoạt động quá 20 phút. Vui lòng đăng nhập lại!");
                 logout(null);
             }
         }, 30000);
@@ -8265,22 +8295,22 @@ let syncCloudTimer = null;
                     10
                 );
 
-        // Nếu đã đóng trang quá 7 phút -> tự động đăng xuất về trang đăng nhập
-            if (lastActive && (Date.now() - lastActive > SESSION_TIMEOUT_MS)) {
-                if (window.flushCloudBackupNow) {
-                    try { await window.flushCloudBackupNow(); } catch (e) {}
+    // Nếu đã đóng trang quá 20 phút (chỉ áp dụng trên Web, bỏ qua trên App)
+                if (!isNativeApp && lastActive && (Date.now() - lastActive > SESSION_TIMEOUT_MS)) {
+                    if (window.flushCloudBackupNow) {
+                        try { await window.flushCloudBackupNow(); } catch (e) {}
+                    }
+                    localStorage.removeItem('srl_has_session');
+                    document.documentElement.classList.remove('restoring-session');
+                    clearSessionTimestamps(firebaseUser.uid);
+                    try { await auth.signOut(); } catch (e) {}
+                    document.getElementById('login-page').style.display = 'flex';
+                    document.getElementById('dashboard-page').style.display = 'none';
+                } else {
+                    // Trên App (hoặc Web chưa quá 20p) -> Đồng bộ dữ liệu mới nhất từ Firestore
+                    await completeUserSession(firebaseUser, null, null, true);
+                    document.documentElement.classList.remove("session-restoring", "restoring-session");
                 }
-                localStorage.removeItem('srl_has_session');
-                document.documentElement.classList.remove('restoring-session');
-                clearSessionTimestamps(firebaseUser.uid);
-                try { await auth.signOut(); } catch (e) {}
-                document.getElementById('login-page').style.display = 'flex';
-                document.getElementById('dashboard-page').style.display = 'none';
-            } else {
-                // Đồng bộ dữ liệu mới nhất từ Firestore (không chớp màn hình)
-                await completeUserSession(firebaseUser, null, null, true);
-                document.documentElement.classList.remove("session-restoring", "restoring-session");
-            }
             } else if (!firebaseUser) {
                 // Phiên Firebase không còn tồn tại -> gỡ ẩn và hiển thị trang chủ đăng nhập
                 localStorage.removeItem('srl_has_session');

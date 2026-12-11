@@ -923,11 +923,60 @@
         }
     }
 
-    function buildOptionsHtml(selectedVal) {
+function buildOptionsHtml(selectedVal) {
         return Object.keys(FALL_EFFECTS).map(key => {
             const sel = key === selectedVal ? ' selected' : '';
             return `<option value="${key}"${sel}>${FALL_EFFECTS[key].label}</option>`;
         }).join('');
+    }
+
+    // --- ĐỒNG BỘ LÊN FIRESTORE (DÙNG CHUNG DOCUMENT system/config) ---
+    function saveFallConfigToFirestore() {
+        try {
+            if (typeof firebase !== 'undefined' && firebase.firestore) {
+                firebase.firestore().collection('system').doc('config').set({
+                    fallEffects: {
+                        effect: localStorage.getItem(EFFECT_KEY) || 'sakura',
+                        autoMonthly: isAutoMonthlyEnabled(),
+                        monthlyMap: getMonthlyMap(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }
+                }, { merge: true }).catch(err => console.warn('Không thể lưu hiệu ứng lên Cloud:', err));
+            }
+        } catch (e) {
+            console.warn('Firestore chưa sẵn sàng:', e);
+        }
+    }
+
+    // --- LẮNG NGHE REALTIME TỪ FIRESTORE CHO MỌI THIẾT BỊ ---
+    let firestoreBound = false;
+    function bindFirestoreSync() {
+        if (firestoreBound) return;
+        if (typeof firebase !== 'undefined' && firebase.firestore) {
+            firestoreBound = true;
+            firebase.firestore().collection('system').doc('config')
+                .onSnapshot((doc) => {
+                    if (!doc.exists) return;
+                    const raw = doc.data();
+                    const data = raw && raw.fallEffects ? raw.fallEffects : null;
+                    if (!data) return;
+
+                    if (data.effect && FALL_EFFECTS[data.effect]) {
+                        localStorage.setItem(EFFECT_KEY, data.effect);
+                    }
+                    if (typeof data.autoMonthly === 'boolean') {
+                        localStorage.setItem(AUTO_MONTH_KEY, data.autoMonthly ? '1' : '0');
+                    }
+                    if (data.monthlyMap && typeof data.monthlyMap === 'object') {
+                        localStorage.setItem(MONTH_MAP_KEY, JSON.stringify(data.monthlyMap));
+                    }
+                    syncUI();
+                }, (err) => {
+                    console.warn('Lỗi đồng bộ hiệu ứng rơi:', err);
+                });
+        } else {
+            setTimeout(bindFirestoreSync, 400);
+        }
     }
 
     function syncUI() {
@@ -989,6 +1038,7 @@
                         const nextMap = getMonthlyMap();
                         nextMap[mNum] = this.value;
                         localStorage.setItem(MONTH_MAP_KEY, JSON.stringify(nextMap));
+                        saveFallConfigToFirestore();
                         if (isAutoMonthlyEnabled()) {
                             renderFallEffect(getActiveEffectKey());
                             syncUI();
@@ -1013,11 +1063,13 @@
         const validKey = FALL_EFFECTS[effectKey] ? effectKey : 'sakura';
         localStorage.setItem(EFFECT_KEY, validKey);
         localStorage.setItem(AUTO_MONTH_KEY, '0');
+        saveFallConfigToFirestore();
         syncUI();
     };
 
     window.setAutoMonthlyFall = function (enabled) {
         localStorage.setItem(AUTO_MONTH_KEY, enabled ? '1' : '0');
+        saveFallConfigToFirestore();
         syncUI();
     };
 
@@ -1027,6 +1079,7 @@
 
     function init() {
         syncUI();
+        bindFirestoreSync();
     }
 
     if (document.readyState === 'loading') {

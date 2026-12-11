@@ -1226,6 +1226,15 @@
             .greeting { font-size: 18px; }
         }
     </style>
+    <script src="lang.js"></script>
+    <script>
+        // Tự động đồng bộ khi trang cha đổi ngôn ngữ (srl_lang)
+        window.addEventListener("storage", (e) => {
+        if (e.key === "srl_lang" && typeof setLanguage === "function") {
+            setLanguage(e.newValue || "vi");
+        }
+        });
+    </script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
