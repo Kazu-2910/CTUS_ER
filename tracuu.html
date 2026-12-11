@@ -20,21 +20,23 @@
       --shadow-glass: 0 8px 32px rgba(15, 23, 42, 0.08);
     }
 
-    * {
+  * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     html, body {
       background: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: var(--text-main);
       height: auto;
       min-height: 0;
       overflow-x: hidden;
       overflow-y: hidden;
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
@@ -63,9 +65,9 @@
     }
 
     .hero h1 {
-      font-size: 25px;
-      font-weight: 700;
-      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
       margin-bottom: 6px;
       letter-spacing: -0.3px;
     }
@@ -113,11 +115,28 @@
       flex: 1;
       border: none;
       outline: none;
-      font-size: 15px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
       color: var(--text-main);
       background: transparent;
       padding: 9px 4px;
       min-width: 0;
+    }
+
+    .search-btn {
+      background: linear-gradient(135deg, #4b74f6 0%, #3b66f5 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 22px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(59, 102, 245, 0.3);
+      transition: all 0.2s;
+      flex-shrink: 0;
     }
 
     #searchInput::placeholder {
@@ -148,6 +167,7 @@
       border: none;
       border-radius: 12px;
       padding: 10px 22px;
+      font-family: inherit;
       font-size: 14.5px;
       font-weight: 600;
       cursor: pointer;
@@ -882,7 +902,7 @@
 <body>
   <div class="container">
     <header class="hero">
-      <h1>Tra Cứu Thông Tin Ngành</h1>
+      <h1>TRA CỨU THÔNG TIN NGÀNH</h1>
       <p>Nhập <strong>mã ngành</strong>, <strong>tên ngành</strong> hoặc <strong>mã tổ hợp xét tuyển</strong> (VD: A00, X26) để xem thông tin</p>
     </header>
 
