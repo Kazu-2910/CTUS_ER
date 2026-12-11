@@ -674,7 +674,7 @@ const SRL_DICT = {
         'Quay về Trang chủ': 'Back to Home',
         // --- Trang Tra cứu điểm chuẩn (tracuu.html) ---
         "Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)": "CTU Admission Cutoff Scores Lookup (2015 – 2027)",
-        "Tra Cứu Thông Tin Ngành": "Academic Major Information Lookup",
+        "TRA CỨU THÔNG TIN NGÀNH": "ACADEMIC MAJOR INFORMATION LOOKUP",
         "Nhập": "Enter",
         "mã ngành": "major code",
         "tên ngành": "major name",
@@ -1180,7 +1180,7 @@ const SRL_DICT = {
         'Quay về Trang chủ': 'ホームへ戻る',
         // --- Trang Tra cứu điểm chuẩn (tracuu.html) ---
         "Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)": "カントー大学 合格基準点検索 (2015 – 2027)",
-        "Tra Cứu Thông Tin Ngành": "学科・入試情報検索",
+        "TRA CỨU THÔNG TIN NGÀNH": "学科・入試情報検索",
         "Nhập": "入力：",
         "mã ngành": "学科コード",
         "tên ngành": "学科名",
@@ -1686,7 +1686,7 @@ const SRL_DICT = {
         'Quay về Trang chủ': '홈으로 돌아가기',
         // --- Trang Tra cứu điểm chuẩn (tracuu.html) ---
         "Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)": "껀터대학교 합격 커트라인 조회 (2015 – 2027)",
-        "Tra Cứu Thông Tin Ngành": "학과 정보 조회",
+        "TRA CỨU THÔNG TIN NGÀNH": "학과 정보 조회",
         "Nhập": "입력:",
         "mã ngành": "학과 코드",
         "tên ngành": "학과명",
@@ -2192,7 +2192,7 @@ const SRL_DICT = {
         'Quay về Trang chủ': '返回首页',
         // --- Trang Tra cứu điểm chuẩn (tracuu.html) ---
         "Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)": "芹苴大学录取分数线查询 (2015 – 2027)",
-        "Tra Cứu Thông Tin Ngành": "专业信息查询",
+        "TRA CỨU THÔNG TIN NGÀNH": "专业信息查询",
         "Nhập": "输入",
         "mã ngành": "专业代码",
         "tên ngành": "专业名称",
@@ -2698,7 +2698,7 @@ const SRL_DICT = {
         'Quay về Trang chủ': 'Retour à l’accueil',
         // --- Trang Tra cứu điểm chuẩn (tracuu.html) ---
         "Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)": "Scores d'admission à l'Université de Can Tho (2015 – 2027)",
-        "Tra Cứu Thông Tin Ngành": "Recherche d'informations sur les filières",
+        "TRA CỨU THÔNG TIN NGÀNH": "RECHERCHE D'INFORMATIONS SUR LES FILIÈRES",
         "Nhập": "Saisissez le",
         "mã ngành": "code filière",
         "tên ngành": "nom de la filière",
@@ -2756,7 +2756,7 @@ const lastTranslatedMap = new WeakMap();
     en: {
       // --- Giao diện tĩnh (tracuu.html) ---
       "Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)": "CTU Admission Cutoff Scores Lookup (2015 – 2027)",
-      "Tra Cứu Thông Tin Ngành": "Academic Major Information Lookup",
+      "TRA CỨU THÔNG TIN NGÀNH": "ACADEMIC MAJOR INFORMATION LOOKUP",
       "Nhập": "Enter",
       "mã ngành": "major code",
       "tên ngành": "major name",
@@ -3011,7 +3011,7 @@ const lastTranslatedMap = new WeakMap();
 
     ja: {
       "Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)": "カントー大学 合格基準点検索 (2015 – 2027)",
-      "Tra Cứu Thông Tin Ngành": "学科・入試情報検索",
+      "TRA CỨU THÔNG TIN NGÀNH": "学科・入試情報検索",
       "Nhập": "入力：",
       "mã ngành": "学科コード",
       "tên ngành": "学科名",
@@ -3263,7 +3263,7 @@ const lastTranslatedMap = new WeakMap();
 
     ko: {
       "Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)": "껀터대학교 합격 커트라인 조회 (2015 – 2027)",
-      "Tra Cứu Thông Tin Ngành": "학과 정보 조회",
+      "TRA CỨU THÔNG TIN NGÀNH": "학과 정보 조회",
       "Nhập": "입력:",
       "mã ngành": "학과 코드",
       "tên ngành": "학과명",
@@ -3515,7 +3515,7 @@ const lastTranslatedMap = new WeakMap();
 
     zh: {
       "Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)": "芹苴大学录取分数线查询 (2015 – 2027)",
-      "Tra Cứu Thông Tin Ngành": "专业信息查询",
+      "TRA CỨU THÔNG TIN NGÀNH": "专业信息查询",
       "Nhập": "输入",
       "mã ngành": "专业代码",
       "tên ngành": "专业名称",
@@ -3768,7 +3768,7 @@ const lastTranslatedMap = new WeakMap();
 
     fr: {
       "Tra cứu điểm chuẩn Đại học Cần Thơ (2015 – 2027)": "Scores d'admission à l'Université de Can Tho (2015 – 2027)",
-      "Tra Cứu Thông Tin Ngành": "Recherche d'informations sur les filières",
+      "TRA CỨU THÔNG TIN NGÀNH": "RECHERCHE D'INFORMATIONS SUR LES FILIÈRES",
       "Nhập": "Saisissez le",
       "mã ngành": "code filière",
       "tên ngành": "nom de la filière",
@@ -5094,3 +5094,102 @@ window.expandMultilingualKeywords = function(rawQuery) {
 
   return Array.from(results);
 };
+// =========================================================================
+// BẢN VÁ GỘP: TIÊU ĐỀ CTĐT/GPA, HƯỚNG DẪN CHỌN KHOA & TAB COMING SOON
+// =========================================================================
+(function patchCurriculumAndComingSoon() {
+  if (typeof SRL_DICT === "undefined" || typeof SRL_PATTERNS === "undefined") return;
+
+  const MERGED_DICT = {
+    en: {
+      "CHƯƠNG TRÌNH ĐÀO TẠO": "CURRICULUM",
+      "Chương trình đào tạo": "Curriculum",
+      "CHƯƠNG TRÌNH ĐÀO TẠO • COMING SOON": "CURRICULUM • COMING SOON",
+      "Chương trình đào tạo • COMING SOON": "Curriculum • Coming Soon",
+      "TÍNH ĐIỂM TRUNG BÌNH (GPA) • COMING SOON": "GPA CALCULATOR • COMING SOON",
+      "Tính điểm trung bình (GPA) • COMING SOON": "GPA Calculator • Coming Soon",
+      "Chọn một khoa / trường ở bên trái để xem các ngành đào tạo.": "Select a faculty / school on the left to view training majors.",
+      "Tính điểm trung bình (GPA) sẽ được cập nhật trong thời gian tới.": "The GPA calculator will be updated in the near future."
+    },
+    ja: {
+      "CHƯƠNG TRÌNH ĐÀO TẠO": "教育課程",
+      "Chương trình đào tạo": "教育課程",
+      "CHƯƠNG TRÌNH ĐÀO TẠO • COMING SOON": "教育課程 • COMING SOON",
+      "Chương trình đào tạo • COMING SOON": "教育課程 • COMING SOON",
+      "TÍNH ĐIỂM TRUNG BÌNH (GPA) • COMING SOON": "GPA計算 • COMING SOON",
+      "Tính điểm trung bình (GPA) • COMING SOON": "GPA計算 • COMING SOON",
+      "Chọn một khoa / trường ở bên trái để xem các ngành đào tạo.": "左側の学部・学科群を選択して専攻一覧を表示します。",
+      "Tính điểm trung bình (GPA) sẽ được cập nhật trong thời gian tới.": "GPA計算機能は今後更新される予定です。"
+    },
+    ko: {
+      "CHƯƠNG TRÌNH ĐÀO TẠO": "교육과정",
+      "Chương trình đào tạo": "교육과정",
+      "CHƯƠNG TRÌNH ĐÀO TẠO • COMING SOON": "교육과정 • COMING SOON",
+      "Chương trình đào tạo • COMING SOON": "교육과정 • COMING SOON",
+      "TÍNH ĐIỂM TRUNG BÌNH (GPA) • COMING SOON": "평점(GPA) 계산기 • COMING SOON",
+      "Tính điểm trung bình (GPA) • COMING SOON": "평점(GPA) 계산기 • COMING SOON",
+      "Chọn một khoa / trường ở bên trái để xem các ngành đào tạo.": "왼쪽에서 단과대학/학부를 선택하여 전공을 확인하세요.",
+      "Tính điểm trung bình (GPA) sẽ được cập nhật trong thời gian tới.": "평점(GPA) 계산 기능은 추후 업데이트될 예정입니다."
+    },
+    zh: {
+      "CHƯƠNG TRÌNH ĐÀO TẠO": "培养方案",
+      "Chương trình đào tạo": "培养方案",
+      "CHƯƠNG TRÌNH ĐÀO TẠO • COMING SOON": "培养方案 • COMING SOON",
+      "Chương trình đào tạo • COMING SOON": "培养方案 • COMING SOON",
+      "TÍNH ĐIỂM TRUNG BÌNH (GPA) • COMING SOON": "平均学分绩点 (GPA) 计算 • COMING SOON",
+      "Tính điểm trung bình (GPA) • COMING SOON": "平均学分绩点 (GPA) 计算 • COMING SOON",
+      "Chọn một khoa / trường ở bên trái để xem các ngành đào tạo.": "请在左侧选择一个学院以查看培养专业。",
+      "Tính điểm trung bình (GPA) sẽ được cập nhật trong thời gian tới.": "平均学分绩点 (GPA) 计算功能将在近期更新。"
+    },
+    fr: {
+      "CHƯƠNG TRÌNH ĐÀO TẠO": "PROGRAMME DE FORMATION",
+      "Chương trình đào tạo": "Programme de formation",
+      "CHƯƠNG TRÌNH ĐÀO TẠO • COMING SOON": "PROGRAMME DE FORMATION • COMING SOON",
+      "Chương trình đào tạo • COMING SOON": "Programme de formation • Coming Soon",
+      "TÍNH ĐIỂM TRUNG BÌNH (GPA) • COMING SOON": "CALCULATEUR DE MOYENNE (GPA) • COMING SOON",
+      "Tính điểm trung bình (GPA) • COMING SOON": "Calculateur de moyenne (GPA) • Coming Soon",
+      "Chọn một khoa / trường ở bên trái để xem các ngành đào tạo.": "Sélectionnez une faculté / école à gauche pour voir les filières de formation.",
+      "Tính điểm trung bình (GPA) sẽ được cập nhật trong thời gian tới.": "Le calculateur de moyenne (GPA) sera mis à jour prochainement."
+    }
+  };
+
+  const DYNAMIC_PATTERNS = {
+    en: {
+      title: (_, num) => `CURRICULUM • COHORT ${num}`,
+      gpaCohortNote: (_, num) => `The Cohort ${num} GPA calculator will be updated in the near future.`
+    },
+    ja: {
+      title: (_, num) => `教育課程 • 第${num}期`,
+      gpaCohortNote: (_, num) => `第${num}期のGPA計算機能は今後更新される予定です。`
+    },
+    ko: {
+      title: (_, num) => `교육과정 • 제${num}기`,
+      gpaCohortNote: (_, num) => `제${num}기 평점(GPA) 계산 기능은 추후 업데이트될 예정입니다.`
+    },
+    zh: {
+      title: (_, num) => `培养方案 • 第${num}届`,
+      gpaCohortNote: (_, num) => `第${num}届平均学分绩点 (GPA) 计算功能将在近期更新。`
+    },
+    fr: {
+      title: (_, num) => `PROGRAMME DE FORMATION • PROMOTION ${num}`,
+      gpaCohortNote: (_, num) => `Le calculateur de moyenne (GPA) de la promotion ${num} sera mis à jour prochainement.`
+    }
+  };
+
+  ["en", "ja", "ko", "zh", "fr"].forEach((lang) => {
+    Object.assign(SRL_DICT[lang], MERGED_DICT[lang]);
+    if (!SRL_PATTERNS[lang]) SRL_PATTERNS[lang] = [];
+
+    // 1. Tiêu đề "CHƯƠNG TRÌNH ĐÀO TẠO • KHÓA 51"
+    SRL_PATTERNS[lang].unshift([
+      /^Chương trình đào tạo\s*[•·-]\s*Khóa\s*(\d+)$/i,
+      DYNAMIC_PATTERNS[lang].title
+    ]);
+
+    // 2. Câu thông báo "Tính điểm trung bình (GPA) Khóa 53 sẽ được cập nhật trong thời gian tới."
+    SRL_PATTERNS[lang].unshift([
+      /^Tính điểm trung bình \(GPA\)\s*Khóa\s*(\d+)\s*sẽ được cập nhật trong thời gian tới\.?$/i,
+      DYNAMIC_PATTERNS[lang].gpaCohortNote
+    ]);
+  });
+})();
