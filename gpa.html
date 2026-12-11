@@ -58,8 +58,10 @@
             background: transparent !important;
             min-height: auto !important;
             height: auto !important;
-            overflow: hidden !important;
-            padding-bottom: 24px !important;
+            overflow-x: hidden !important;
+            padding: 4px 2px 24px !important;
+            width: 100%;
+            max-width: 100%;
         }
 
         body.is-embedded .btn-back {
@@ -1224,6 +1226,9 @@
             .overview-panel { grid-template-columns: 1fr; }
             .radar-box { border-left: none; border-top: 1px solid var(--track-bg); padding-left: 0; padding-top: 18px; }
             .greeting { font-size: 18px; }
+            .glass-card { padding: 16px 14px; }
+            .gp-item-header { gap: 8px; }
+            .gp-item-header span:last-child { white-space: nowrap; flex-shrink: 0; }
         }
     </style>
     <script src="lang.js"></script>
@@ -3521,7 +3526,28 @@
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang tạo...';
         try {
             await loadPdfLib();
-            createResultPdf(evaluated).save("KẾT QUẢ HỌC TẬP.pdf");
+            const fileName = "KẾT QUẢ HỌC TẬP.pdf";
+            const doc = createResultPdf(evaluated);
+
+            // Nếu đang nhúng trong trang chính index.html (Web hoặc App Android APK)
+            if (window.parent && window.parent !== window) {
+                const pdfBlob = doc.output("blob");
+                try {
+                    if (typeof window.parent.saveOrShareFile === "function") {
+                        await window.parent.saveOrShareFile(pdfBlob, fileName);
+                        return;
+                    }
+                } catch (err) {}
+
+                window.parent.postMessage({
+                    type: "SAVE_OR_SHARE_FILE",
+                    blob: pdfBlob,
+                    fileName: fileName
+                }, "*");
+            } else {
+                // Nếu mở trực tiếp file gpa.html độc lập
+                doc.save(fileName);
+            }
         } catch (err) {
             console.error(err);
             alert("Chưa tạo được PDF. Hãy kiểm tra file pdf-lib.js nằm cùng thư mục với gpa.html.");

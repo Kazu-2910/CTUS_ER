@@ -2470,115 +2470,6 @@
             padding: 0 10px !important;
             font-size: 13px !important;
         }}  
-
-        /* KHÓA CỨNG TỶ LỆ MÀN HÌNH ĐĂNG NHẬP (CẢ KHI PHÓNG TO LẪN THU NHỎ 25%) */
-            #login-page {
-                /* XÓA dòng display: flex !important; ở đây đi */
-                flex-direction: row !important;
-                min-width: 1200px !important;
-                min-height: 700px !important;
-                width: 100% !important;
-                height: 100% !important;
-                overflow: auto !important;
-            }
-
-            #login-page .left-panel {
-                flex: 1.2 !important;
-                min-width: 680px !important;
-                padding: 50px 70px !important;
-                justify-content: center !important; /* Căn giữa dọc để cân đối với form bên phải */
-            }
-
-            #login-page .right-panel {
-                flex: 0.8 !important;
-                min-width: 480px !important;
-                padding: 40px !important;
-            }
-
-            /* Khóa kích thước chuẩn cho khung ảnh tốt nghiệp, không cho phình to khi thu nhỏ */
-            #login-page .image-container {
-                flex: none !important;
-                width: 100% !important;
-                max-width: 680px !important;
-                height: 340px !important;
-                min-height: 340px !important;
-                margin-bottom: 30px !important;
-            }
-
-            #login-page .image-divider {
-                max-width: 680px !important;
-                margin: 0 !important;
-            }
-            @media (min-width: 901px) {
-            #login-page {
-                display: flex !important;
-                flex-direction: row !important;
-                min-width: 1200px !important;
-                min-height: 700px !important;
-                width: 100% !important;
-                height: 100% !important;
-                overflow: auto !important;
-            }
-
-            #login-page .left-panel {
-                flex: 1.2 !important;
-                min-width: 680px !important;
-                padding: 45px 70px !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: center !important;
-                align-items: center !important;
-            }
-
-            /* Khóa chiều rộng tối đa 760px và căn giữa: vừa khít lúc 100%, không bị kéo giãn lúc 25% */
-            #login-page .left-header,
-            #login-page .tagline,
-            #login-page .main-heading,
-            #login-page .description,
-            #login-page .image-divider {
-                width: 100% !important;
-                max-width: 760px !important;
-                margin-left: auto !important;
-                margin-right: auto !important;
-            }
-
-            /* Khung ảnh dáng ngang chuẩn, khóa cả chiều rộng tối đa lẫn chiều cao */
-            #login-page .image-container {
-                flex: none !important;
-                width: 100% !important;
-                max-width: 760px !important;
-                height: 225px !important;
-                min-height: 225px !important;
-                max-height: 225px !important;
-                margin: 0 auto 35px auto !important;
-                background-size: cover !important;
-                background-position: center 45% !important;
-                border-radius: 20px !important;
-            }
-
-            #login-page .right-panel {
-                flex: 0.8 !important;
-                min-width: 480px !important;
-                padding: 40px !important;
-            }
-
-            #login-page .right-panel {
-                flex: 0.8 !important;
-                min-width: 480px !important;
-                height: 100% !important;
-                padding: 40px !important;
-                align-items: flex-start !important; /* Không đẩy tràn lên mép trên */
-                overflow-y: auto !important;        /* Tự cuộn riêng cột phải nếu form dài */
-            }
-
-            #login-page .login-box {
-                margin: auto 0 !important; /* Tự căn giữa khi ngắn, tự giữ mép trên khi dài */
-            }
-        }
-        #login-page[style*="display: none"],
-        #login-page[style*="display:none"] {
-            display: none !important;
-        }
     </style>
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -3085,7 +2976,6 @@
                         <span class="menu-label">GPA</span>
                     </div>
                 </div>
-                
                 <div class="sidebar-profile">
                     <div class="profile-avatar" id="sidebar-avatar" onclick="switchTab('profile', event)" style="cursor: pointer;" title="Xem hồ sơ & đổi ảnh đại diện">...</div>
                     <div class="profile-info">
@@ -9633,6 +9523,16 @@ ${modeConfirmDetail}`
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
+
+        // Cầu nối nhận yêu cầu lưu/chia sẻ file từ các tab con (ctdt.html, gpa.html...) gửi lên
+        window.addEventListener('message', async (event) => {
+            if (event.data && event.data.type === 'SAVE_OR_SHARE_FILE') {
+                const { blob, fileName } = event.data;
+                if (blob && fileName) {
+                    await saveOrShareFile(blob, fileName);
+                }
+            }
+        });
         // Tạo ID số nguyên hợp lệ cho thông báo Android từ act.id
         function getNotifId(actId) {
             return Math.abs(Math.floor(Number(actId) % 2147483647)) || Math.floor(Math.random() * 1000000);
