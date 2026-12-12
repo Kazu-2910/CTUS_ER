@@ -11,6 +11,8 @@
  *    6. Nhóm Mạng Xã Hội (26 huy hiệu: 6 cũ + 20 mới Zalo -> LeetCode)
  *    7. Nhóm Các Ngày Lễ (18 sự kiện lễ hội trong năm)
  *    8. Nhóm Thần Thú (9 thường) & Thần Thú Động (9 động, tự mở theo bảng quy tắc) & Nhóm Đặc Biệt
+ *    9. Nhóm Tết Âm Lịch (13 huy hiệu 2020 -> 2031: đăng nhập đúng ngày mùng 1 Tết)
+ *   10. Nhóm Tết Âm Lịch Limited (13 huy hiệu LIMITED 2020 -> 2031: đăng nhập đủ 7 ngày, mùng 1 -> mùng 7 Tết)
  *  - Hàng đợi chúc mừng (Celebration Queue) hiển thị lần lượt từng popup
  *  - Hiển thị đồng bộ 1 huy hiệu đang trang bị ở cả Sidebar & Welcome Card
  * =========================================================================
@@ -138,7 +140,7 @@
         },
         {
             id: "bedrock", name: "Bedrock", cssClass: "tier-bedrock", icon: "fa-cubes",
-            condText: "Sở hữu tất cả các huy hiệu trên hệ thống",
+            condText: "Sở hữu tất cả các huy hiệu trên hệ thống (trừ Nhóm Tết Âm Lịch và Nhóm Tết Âm Lịch Limited)",
             check: (s) => Boolean(s.hasAllBadges)
         }
     ];
@@ -299,6 +301,103 @@
             desc: "Đăng nhập vào đêm Giáng Sinh (từ 00:00 ngày 24/12)."
         }
     ];
+
+    // 2D. HUY HIỆU TẾT ÂM LỊCH (mỗi năm 1 mẫu, tên nhóm: "Nhóm Tết Âm Lịch")
+    //     Chỉ mở khi đăng nhập trong ngày MÙNG 1 TẾT (tính từ 00:00, theo giờ Việt Nam UTC+7).
+    //     Đang mở web đúng lúc qua 00:00 mùng 1 thì bộ đếm 60 giây ở setupAutoTrackers sẽ tự cấp.
+    //     date = ngày dương lịch của mùng 1 Tết (YYYY-MM-DD). Muốn thêm năm mới: thêm 1 dòng + 1 ảnh.
+    //     Các năm đã qua không còn nhận bằng cách đăng nhập được nữa, chỉ nhận qua mã Admin tặng.
+    const TET_GROUP = "Nhóm Tết Âm Lịch";
+    const TET_BADGES = [
+        { id: "tet_2020",  date: "2020-01-25", title: "Tết Canh Tý 2020",          img: "tet_2020.webp" },
+        { id: "tet_2021",  date: "2021-02-12", title: "Tết Tân Sửu 2021",          img: "tet_2021.webp" },
+        { id: "tet_2022",  date: "2022-02-01", title: "Tết Nhâm Dần 2022",         img: "tet_2022.webp" },
+        { id: "tet_2023",  date: "2023-01-22", title: "Tết Quý Mão 2023 (Mèo)",    img: "tet_2023.webp" },
+        { id: "tet_2023b", date: "2023-01-22", title: "Tết Quý Mão 2023 (Thỏ)",    img: "tet_2023b.webp" },
+        { id: "tet_2024",  date: "2024-02-10", title: "Tết Giáp Thìn 2024",        img: "tet_2024.webp" },
+        { id: "tet_2025",  date: "2025-01-29", title: "Tết Ất Tỵ 2025",            img: "tet_2025.webp" },
+        { id: "tet_2026",  date: "2026-02-17", title: "Tết Bính Ngọ 2026",         img: "tet_2026.webp" },
+        { id: "tet_2027",  date: "2027-02-06", title: "Tết Đinh Mùi 2027",         img: "tet_2027.webp" },
+        { id: "tet_2028",  date: "2028-01-26", title: "Tết Mậu Thân 2028",         img: "tet_2028.webp" },
+        { id: "tet_2029",  date: "2029-02-13", title: "Tết Kỷ Dậu 2029",           img: "tet_2029.webp" },
+        { id: "tet_2030",  date: "2030-02-02", title: "Tết Canh Tuất 2030",        img: "tet_2030.webp" },
+        { id: "tet_2031",  date: "2031-01-23", title: "Tết Tân Hợi 2031",          img: "tet_2031.webp" }
+    ];
+
+    // 2D-2. HUY HIỆU TẾT ÂM LỊCH LIMITED (13 huy hiệu, tên nhóm: "Nhóm Tết Âm Lịch Limited")
+    //     Loại LIMITED: phải đăng nhập ĐỦ 7 NGÀY, từ 00:00 mùng 1 đến hết mùng 7 Tết (giờ Việt Nam UTC+7).
+    //     Mỗi ngày có đăng nhập được ghi vào users/{uid}.tetDays (mảng YYYY-MM-DD); đủ 7 ngày liền
+    //     của một năm thì huy hiệu LIMITED năm đó tự mở. Thiếu dù 1 ngày thì không nhận được nữa.
+    //     Đang mở web đúng lúc qua 00:00 sang ngày mới thì bộ đếm 60 giây ở setupAutoTrackers sẽ tự ghi nhận ngày.
+    //     Nhóm này ĐỘC LẬP với "Nhóm Tết Âm Lịch" ở trên (huy hiệu mùng 1 vẫn nhận như cũ).
+    //     date = ngày dương lịch của mùng 1 Tết (YYYY-MM-DD). Muốn thêm năm mới: thêm 1 dòng + 1 ảnh.
+    //     Các năm đã qua không còn nhận bằng cách đăng nhập được nữa, chỉ nhận qua mã Admin tặng.
+    //     (2 huy hiệu Quý Mão 2023 cùng ngày nên cùng mở khi đủ 7 ngày.)
+    const TET_LIMITED_GROUP = "Nhóm Tết Âm Lịch Limited";
+    const TET_LIMITED_BADGES = [
+        { id: "tet_limited_2020",  date: "2020-01-25", tet: "Tết Canh Tý 2020",  title: "Tết Canh Tý 2020 Limited",         img: "2020_limited_tet.webp" },
+        { id: "tet_limited_2021",  date: "2021-02-12", tet: "Tết Tân Sửu 2021",  title: "Tết Tân Sửu 2021 Limited",         img: "2021_limited_tet.webp" },
+        { id: "tet_limited_2022",  date: "2022-02-01", tet: "Tết Nhâm Dần 2022", title: "Tết Nhâm Dần 2022 Limited",        img: "2022_limited_tet.webp" },
+        { id: "tet_limited_2023",  date: "2023-01-22", tet: "Tết Quý Mão 2023",  title: "Tết Quý Mão 2023 (Mèo) Limited",   img: "2023_limited_tet.webp" },
+        { id: "tet_limited_2023b", date: "2023-01-22", tet: "Tết Quý Mão 2023",  title: "Tết Quý Mão 2023 (Thỏ) Limited",   img: "2023b_limited_tet.webp" },
+        { id: "tet_limited_2024",  date: "2024-02-10", tet: "Tết Giáp Thìn 2024", title: "Tết Giáp Thìn 2024 Limited",      img: "2024_limited_tet.webp" },
+        { id: "tet_limited_2025",  date: "2025-01-29", tet: "Tết Ất Tỵ 2025",    title: "Tết Ất Tỵ 2025 Limited",           img: "2025_limited_tet.webp" },
+        { id: "tet_limited_2026",  date: "2026-02-17", tet: "Tết Bính Ngọ 2026", title: "Tết Bính Ngọ 2026 Limited",        img: "2026_limited_tet.webp" },
+        { id: "tet_limited_2027",  date: "2027-02-06", tet: "Tết Đinh Mùi 2027", title: "Tết Đinh Mùi 2027 Limited",        img: "2027_limited_tet.webp" },
+        { id: "tet_limited_2028",  date: "2028-01-26", tet: "Tết Mậu Thân 2028", title: "Tết Mậu Thân 2028 Limited",        img: "2028_limited_tet.webp" },
+        { id: "tet_limited_2029",  date: "2029-02-13", tet: "Tết Kỷ Dậu 2029",   title: "Tết Kỷ Dậu 2029 Limited",          img: "2029_limited_tet.webp" },
+        { id: "tet_limited_2030",  date: "2030-02-02", tet: "Tết Canh Tuất 2030", title: "Tết Canh Tuất 2030 Limited",      img: "2030_limited_tet.webp" },
+        { id: "tet_limited_2031",  date: "2031-01-23", tet: "Tết Tân Hợi 2031",  title: "Tết Tân Hợi 2031 Limited",         img: "2031_limited_tet.webp" }
+    ];
+
+    // Các nhóm huy hiệu theo thời hạn: không bắt buộc phải có để lên hạng Bedrock
+    // (năm Tết đã qua thì không ai đăng nhập lại được ngày đó nữa).
+    const TIME_LIMITED_GROUPS = [TET_GROUP, TET_LIMITED_GROUP];
+    function hasAllRequiredBadges(achievements) {
+        return achievements.filter(a => !TIME_LIMITED_GROUPS.includes(a.group)).every(a => a.unlocked);
+    }
+
+    // Ngày hiện tại theo giờ Việt Nam (YYYY-MM-DD), không phụ thuộc múi giờ của thiết bị
+    function getVNDateStr() {
+        try {
+            return new Intl.DateTimeFormat("en-CA", {
+                timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit"
+            }).format(new Date());
+        } catch (_) {
+            return getDateStr(0);
+        }
+    }
+
+    // Số ngày phải đăng nhập để nhận huy hiệu Tết LIMITED: mùng 1 -> mùng 7 = 7 ngày
+    const TET_REQUIRED_DAYS = 7;
+
+    // Cộng/trừ ngày trên chuỗi YYYY-MM-DD (tính theo UTC nên không lệch theo múi giờ thiết bị)
+    function addDaysToDateStr(dateStr, n) {
+        const d = new Date(`${dateStr}T00:00:00Z`);
+        d.setUTCDate(d.getUTCDate() + n);
+        return d.toISOString().slice(0, 10);
+    }
+
+    // 7 ngày (mùng 1 -> mùng 7) của một huy hiệu Tết LIMITED
+    function getTetWindow(t) {
+        return Array.from({ length: TET_REQUIRED_DAYS }, (_, i) => addDaysToDateStr(t.date, i));
+    }
+
+    // Ghi nhận hôm nay (giờ VN) vào danh sách ngày đăng nhập nếu nằm trong tuần Tết của năm nào đó
+    function recordTetLoginDay(savedDays) {
+        const days = Array.isArray(savedDays) ? savedDays.filter(d => typeof d === "string") : [];
+        const today = getVNDateStr();
+        if (!days.includes(today) && TET_LIMITED_BADGES.some(t => getTetWindow(t).includes(today))) {
+            days.push(today);
+        }
+        return days;
+    }
+
+    // Đã đăng nhập đủ cả 7 ngày của huy hiệu này chưa
+    function hasCompletedTet(t, tetDays) {
+        const set = new Set(Array.isArray(tetDays) ? tetDays : []);
+        return getTetWindow(t).every(d => set.has(d));
+    }
 
     // 2B. DANH SÁCH MÃ CODE THƯỞNG CÓ SẴN (MẶC ĐỊNH)
     //     Hiện để TRỐNG: không còn mã nào viết cứng trong code. Mã thưởng do Admin tự tạo
@@ -1157,6 +1256,53 @@
             }
         ];
 
+        // --- G. NHÓM TẾT ÂM LỊCH (mỗi năm 1 huy hiệu, mở khi đăng nhập ngày mùng 1 Tết) ---
+        const vnTodayStr = getVNDateStr();
+        const tetGroup = TET_BADGES.map(t => {
+            const [ty, tm, td] = t.date.split("-");
+            const base = `Đăng nhập trong ngày mùng 1 ${t.title.replace(/ \(.*\)$/, "")} (${td}/${tm}/${ty}, tính từ 00:00).`;
+            return {
+                id: t.id,
+                group: TET_GROUP,
+                title: t.title,
+                badgeText: t.title.replace(/\s*\([^)]*\)/, ""),
+                img: t.img,
+                fullImage: true,
+                cssClass: "ach-tet",
+                desc: vnTodayStr > t.date ? `${base} Sự kiện đã kết thúc, chỉ còn nhận qua mã Admin tặng.` : base,
+                unlocked: isAdmin || Boolean(manual[t.id])
+            };
+        });
+
+        // --- H. NHÓM TẾT ÂM LỊCH LIMITED (13 huy hiệu, đăng nhập đủ 7 ngày mùng 1 -> mùng 7) ---
+        const tetLoginDays = Array.isArray(s.tetDays) ? s.tetDays : [];
+        const fmtTetDate = (d) => { const [y, m, dd] = d.split("-"); return `${dd}/${m}/${y}`; };
+        const tetLimitedGroup = TET_LIMITED_BADGES.map(t => {
+            const win = getTetWindow(t);
+            const start = win[0];
+            const end = win[win.length - 1];
+            const base = `LIMITED — Đăng nhập đủ ${TET_REQUIRED_DAYS} ngày, từ 00:00 mùng 1 (${fmtTetDate(start)}) đến hết mùng 7 (${fmtTetDate(end)}) ${t.tet}.`;
+            let desc = base;
+            if (vnTodayStr > end) {
+                desc = `${base} Sự kiện đã kết thúc, chỉ còn nhận qua mã Admin tặng.`;
+            } else if (vnTodayStr >= start) {
+                const done = win.filter(d => tetLoginDays.includes(d)).length;
+                desc = `${base} Tiến độ: ${done}/${TET_REQUIRED_DAYS} ngày.`;
+            }
+            return {
+                id: t.id,
+                group: TET_LIMITED_GROUP,
+                title: t.title,
+                badgeText: t.title.replace(/\s*\([^)]*\)/, ""),
+                img: t.img,
+                fullImage: true,
+                limited: true,
+                cssClass: "ach-tet",
+                desc,
+                unlocked: isAdmin || Boolean(manual[t.id])
+            };
+        });
+
         // Tính tổng số huy hiệu đã mở khóa để xét Nhóm Độ Hiếm
         const preCountList = [
             ...specialGroup,
@@ -1166,7 +1312,9 @@
             ...titleGroup,
             ...achievementGroup,
             ...socialGroup,
-            ...holidayGroup
+            ...holidayGroup,
+            ...tetGroup,
+            ...tetLimitedGroup
         ];
         preCountList.forEach(a => { if (manual[a.id]) a.unlocked = true; if (revoked[a.id]) a.unlocked = false; });
         const unlockedAchsCount = preCountList.filter(item => item.unlocked).length;
@@ -1281,7 +1429,9 @@
             ...rarityGroup,
             ...achievementGroup,
             ...socialGroup,
-            ...holidayGroup
+            ...holidayGroup,
+            ...tetGroup,
+            ...tetLimitedGroup
         ];
     }
 
@@ -1290,6 +1440,7 @@
             return `
                 <img class="srl-full-logo-img" src="${item.img}" alt="${textLabel}">
                 ${(item.cssClass || "").indexOf("beast-badge") !== -1 ? `<span class="srl-beast-overlay-text">${textLabel}</span>` : ""}
+                ${(item.cssClass || "").indexOf("ach-tet") !== -1 ? `<span class="srl-tet-overlay-text" style="--tet-fs:${Math.max(7, Math.min(13, 104 / (String(textLabel).length * 0.44))).toFixed(2)}">${textLabel}</span>` : ""}
             `;
         }
         if (item.img) {
@@ -1347,6 +1498,13 @@
     // 5. TỰ ĐỘNG NHÚNG CSS
     function injectStyles() {
         if (document.getElementById("srl-membership-css")) return;
+        if (!document.getElementById("srl-tet-font")) {
+            const fontLink = document.createElement("link");
+            fontLink.id = "srl-tet-font";
+            fontLink.rel = "stylesheet";
+            fontLink.href = "https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&subset=vietnamese&display=swap";
+            document.head.appendChild(fontLink);
+        }
         const style = document.createElement("style");
         style.id = "srl-membership-css";
         style.textContent = `
@@ -1737,6 +1895,65 @@
                 z-index: 1 !important;
             }
 
+            /* Huy hiệu Tết Âm Lịch: ảnh có khung sẵn (chữ "Tết ... năm" nằm trong ảnh).
+               Ảnh 520x220, thân khung rộng 440px nằm chính giữa ảnh nên hiển thị rộng 109,79% ô chứa
+               (= 0.929 x 520/440): thân khung chiếm ~93% bề rộng ô 152px như các khung thần thú,
+               phần đầu con vật + vầng sáng tràn ra ngoài ô (overflow visible). */
+            .ach-pill.is-full-img.ach-tet,
+            .srl-badge.ach-tet {
+                --tet-w: 152px;
+                position: relative !important;
+                width: var(--tet-w) !important;
+                min-width: var(--tet-w) !important;
+                max-width: var(--tet-w) !important;
+                height: 28px !important;
+                padding: 0 !important;
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+            }
+            .sidebar-profile .ach-pill.is-full-img.ach-tet,
+            .sidebar-profile .srl-badge.ach-tet {
+                --tet-w: 124px;
+                height: 23px !important;
+            }
+            /* Chữ tên huy hiệu Tết (TẾT 2024 / LIMITED 2024...) phủ lên khung ảnh.
+               Chỉnh vị trí: --tet-text-x (ngang), --tet-text-y (dọc). Cỡ chữ tự co theo độ dài (--tet-fs). */
+            .ach-tet { --tet-text-x: 50%; --tet-text-y: 49%; --tet-k: 1; }
+            .sidebar-profile .ach-tet { --tet-k: 0.8158; }
+            .ach-tet .srl-tet-overlay-text {
+                position: absolute !important;
+                left: var(--tet-text-x) !important;
+                top: var(--tet-text-y) !important;
+                transform: translate(-50%, -50%) !important;
+                z-index: 2 !important;
+                font-size: calc(var(--tet-fs, 11) * 1px * var(--tet-k, 1)) !important;
+                font-family: "Dancing Script", "Pacifico", "Lobster", "Brush Script MT", cursive !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.2px !important;
+                color: #ffffff !important;
+                text-shadow:
+                    0 1px 3px rgba(0, 0, 0, 0.98),
+                    0 0 8px rgba(185, 28, 28, 0.95) !important;
+                pointer-events: none !important;
+                white-space: nowrap !important;
+            }
+            .ach-tet .srl-full-logo-img {
+                position: absolute !important;
+                left: 50% !important;
+                top: 50% !important;
+                width: calc(var(--tet-w) * 1.0979) !important;
+                height: auto !important;
+                max-width: none !important;
+                max-height: none !important;
+                object-fit: fill !important;
+                filter: none !important;
+                transform: translate(-50%, -50%) !important;
+                pointer-events: none !important;
+                z-index: 1 !important;
+            }
+
             /* =========================================================
                KHUNG QUẢN LÝ MÃ CODE DÀNH RIÊNG CHO ADMIN
                ========================================================= */
@@ -1955,6 +2172,12 @@
             .beast-thuong-thanh-phong  { --bl-img-w: 0.9474; --bl-img-shift: 0.0333; --bl-text-x: 56%; --bl-text-y: 52%; }
             .beast-thuong-chu-tuoc     { --bl-img-w: 0.9405; --bl-img-shift: 0.0353; --bl-text-x: 56%; --bl-text-y: 52%; }
             .beast-thuong-cuu-tuong    { --bl-img-w: 0.937; --bl-img-shift: 0.0288; --bl-text-x: 56%; --bl-text-y: 52%; }
+
+            /* Căn lại chữ theo chiều dọc cho Thần Thú Động (--bl-text-dy: âm = đẩy chữ LÊN, dương = đẩy chữ XUỐNG;
+               đơn vị = tỉ lệ bề rộng khung, 0.01 ~ 1.5px ở khung 152px) */
+            .beast-anim.beast-bach-ho    { --bl-text-dy: -0.030; }
+            .beast-anim.beast-huyen-vu   { --bl-text-dy: 0.022; }
+            .beast-anim.beast-hoang-nghe { --bl-text-dy: -0.012; }
 
             .beast-badge .srl-beast-overlay-text {
                 position: absolute !important;
@@ -2206,6 +2429,262 @@
                 background: #0284c7;
                 border-color: #38bdf8;
                 color: #ffffff;
+            }
+
+            /* =========================================================
+               BẢNG CHỌN HUY HIỆU — 2 CỘT: NHÓM (TRÁI) | HUY HIỆU (PHẢI)
+               Phía trên: thống kê, nhập code, nút Admin (Mã code / Thu hồi)
+               ========================================================= */
+            .srl-mm [hidden] { display: none !important; }
+            .srl-mem-modal.srl-mm {
+                max-width: 1040px;
+                width: 100%;
+                height: min(88vh, 780px);
+                max-height: 92vh;
+                padding: 0;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                border-radius: 22px;
+            }
+
+            /* --- Đầu bảng --- */
+            .srl-mm-head {
+                display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+                padding: 18px 22px 12px; flex-shrink: 0;
+            }
+            .srl-mm-head h3 { margin: 0; font-size: 18px; font-weight: 800; color: inherit; }
+            .srl-mm-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+            .srl-mm-close {
+                width: 34px; height: 34px; flex-shrink: 0;
+                border: none; border-radius: 50%;
+                background: #f1f5f9; color: #475569;
+                font-size: 22px; line-height: 1; cursor: pointer;
+                transition: background 0.15s, color 0.15s;
+            }
+            .srl-mm-close:hover { background: #fee2e2; color: #b91c1c; }
+
+            /* --- Thanh trên: thống kê + nhập code + Admin --- */
+            .srl-mm-top {
+                display: flex; flex-direction: column; gap: 10px;
+                padding: 0 22px 14px; flex-shrink: 0;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            .srl-mm-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+            .srl-mm-chip {
+                display: inline-flex; align-items: baseline; gap: 6px;
+                padding: 6px 11px; border-radius: 999px;
+                background: #f1f5f9; color: #334155; font-size: 12px;
+            }
+            .srl-mm-chip span { color: #64748b; font-weight: 600; }
+            .srl-mm-chip strong { font-weight: 800; color: #0f172a; }
+            .srl-mm-equipped {
+                margin-left: auto; display: inline-flex; align-items: center; gap: 10px;
+                padding: 9px 16px 9px 14px; border-radius: 999px;
+                background: #eff6ff; border: 1px solid #bfdbfe;
+            }
+            .srl-mm-equipped > span:first-child {
+                font-size: 11px; font-weight: 800; text-transform: uppercase;
+                letter-spacing: 0.4px; color: #1d4ed8;
+            }
+            .srl-mm-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+            .srl-mm-top .srl-redeem-bar.srl-mm-redeem { flex: 1 1 340px; margin: 0; min-width: 0; }
+            .srl-mm-admin-tabs { display: inline-flex; gap: 6px; flex-shrink: 0; }
+            .srl-mm-admin-btn {
+                height: 38px; padding: 0 14px; border-radius: 11px;
+                border: 1.5px solid rgba(220, 38, 38, 0.4);
+                background: rgba(220, 38, 38, 0.06); color: #b91c1c;
+                font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+                transition: background 0.15s, color 0.15s;
+            }
+            .srl-mm-admin-btn:hover { background: rgba(220, 38, 38, 0.14); }
+            .srl-mm-admin-btn.active { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+
+            /* --- Ngăn kéo Admin --- */
+            .srl-mm-drawer {
+                flex-shrink: 0; max-height: 40vh; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none;
+                padding: 12px 22px; background: rgba(254, 242, 242, 0.55);
+                border-bottom: 1px solid #fecaca;
+            }
+            .srl-mm-drawer .srl-admin-code-box { margin-bottom: 0; }
+            .srl-mm-drawer .srl-admin-code-head { cursor: default; }
+
+            /* --- Thân bảng: 2 cột --- */
+            .srl-mm-body { flex: 1; min-height: 0; display: flex; }
+            .srl-mm-nav {
+                width: 236px; flex-shrink: 0; overflow-y: auto;
+                padding: 14px 12px 16px;
+                display: flex; flex-direction: column; gap: 4px;
+                background: #f8fafc; border-right: 1px solid #e2e8f0;
+                scrollbar-width: none; -ms-overflow-style: none;
+            }
+            .srl-mm-nav-title {
+                font-size: 11px; font-weight: 800; text-transform: uppercase;
+                letter-spacing: 0.6px; color: #94a3b8; padding: 2px 8px 6px;
+            }
+            .srl-nav-item {
+                display: flex; align-items: center; gap: 10px; width: 100%;
+                padding: 9px 10px; border-radius: 12px;
+                border: 1px solid transparent; background: transparent;
+                color: #334155; text-align: left; cursor: pointer;
+                transition: background 0.15s, border-color 0.15s;
+            }
+            .srl-nav-item:hover { background: #eef2f7; }
+            .srl-nav-item.active {
+                background: #ffffff; border-color: #3b82f6; color: #1d4ed8;
+                box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+            }
+            .srl-nav-ico { width: 22px; text-align: center; font-size: 17px; flex-shrink: 0; }
+            .srl-nav-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+            .srl-nav-name {
+                font-size: 13px; font-weight: 700; line-height: 1.2;
+                overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            }
+            .srl-nav-bar { display: block; height: 4px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+            .srl-nav-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #2563eb); }
+            .srl-nav-count { font-size: 11.5px; font-weight: 800; color: #64748b; flex-shrink: 0; }
+            .srl-nav-item.active .srl-nav-count { color: #1d4ed8; }
+
+            /* --- Cột phải: lưới huy hiệu --- */
+            .srl-mm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+            .srl-mm-main-head {
+                display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+                gap: 10px 14px; padding: 14px 20px 10px; flex-shrink: 0;
+            }
+            .srl-mm-main-titles { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+            .srl-mm-main-titles h4 { margin: 0; font-size: 16px; font-weight: 800; color: inherit; }
+            .srl-mm-main-titles span { font-size: 12px; font-weight: 700; color: #64748b; white-space: nowrap; }
+            .srl-mm-main-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+            .srl-mm-filter { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #f1f5f9; }
+            .srl-mm-fbtn {
+                padding: 5px 12px; border: none; border-radius: 999px; background: transparent;
+                color: #64748b; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+            }
+            .srl-mm-fbtn.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14); }
+            .srl-mm-search {
+                width: 170px; height: 34px; padding: 0 13px; box-sizing: border-box;
+                border-radius: 999px; border: 1.5px solid #cbd5e1;
+                background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 600; outline: none;
+            }
+            .srl-mm-search:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
+
+            .srl-mm-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 20px 22px; scrollbar-width: none; -ms-overflow-style: none; }
+            .srl-mm-nav::-webkit-scrollbar, .srl-mm-scroll::-webkit-scrollbar, .srl-mm-drawer::-webkit-scrollbar { display: none; width: 0; height: 0; }
+            .srl-mm-pane + .srl-mm-pane { margin-top: 6px; }
+            .srl-mm-pane-title {
+                font-size: 12px; font-weight: 800; text-transform: uppercase;
+                letter-spacing: 0.4px; color: #64748b; margin: 14px 0 8px;
+            }
+            .srl-mm-pane-title span { font-weight: 700; }
+            .srl-mm-grid {
+                display: grid; gap: 12px;
+                grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+            }
+            .srl-mc {
+                display: flex; flex-direction: column; gap: 8px; padding: 12px;
+                border-radius: 14px; background: #f8fafc; border: 1px solid #e2e8f0;
+                transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+            }
+            .srl-mc:hover { border-color: #93c5fd; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1); transform: translateY(-1px); }
+            .srl-mc.is-equipped { background: #eff6ff; border-color: #3b82f6; box-shadow: 0 0 0 1px #3b82f6; }
+            .srl-mc-preview {
+                display: flex; align-items: center; justify-content: center;
+                min-height: 74px; padding: 14px 6px; border-radius: 10px;
+                background: #ffffff; border: 1px dashed #dbe3ee; overflow: visible;
+            }
+            .srl-mc.is-locked .srl-mc-preview { opacity: 0.6; filter: grayscale(0.35); }
+            .srl-mc-title { font-size: 13px; font-weight: 800; color: #0f172a; line-height: 1.3; }
+            .srl-mc-desc { flex: 1; font-size: 11.5px; line-height: 1.55; color: #475569; }
+            .srl-mc .srl-equip-btn { width: 100%; padding: 8px 10px; font-size: 12px; }
+            .srl-mc-lock {
+                padding: 8px 10px; border-radius: 999px; text-align: center;
+                background: #f1f5f9; color: #64748b; font-size: 12px; font-weight: 800;
+            }
+            .srl-mm-empty { padding: 48px 12px; text-align: center; font-size: 13px; font-weight: 600; color: #94a3b8; }
+
+            /* --- Chế độ tối --- */
+            body.dark-mode .srl-mm-sub { color: #94a3b8; }
+            body.dark-mode .srl-mm-close { background: rgba(255,255,255,0.08); color: #cbd5e1; }
+            body.dark-mode .srl-mm-close:hover { background: rgba(239,68,68,0.25); color: #fecaca; }
+            body.dark-mode .srl-mm-top { border-bottom-color: rgba(255,255,255,0.1); }
+            body.dark-mode .srl-mm-chip { background: rgba(15,23,42,0.55); color: #e2e8f0; }
+            body.dark-mode .srl-mm-chip span { color: #94a3b8; }
+            body.dark-mode .srl-mm-chip strong { color: #f8fafc; }
+            body.dark-mode .srl-mm-equipped { background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.4); }
+            body.dark-mode .srl-mm-equipped > span:first-child { color: #7dd3fc; }
+            body.dark-mode .srl-mm-admin-btn { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.45); color: #fca5a5; }
+            body.dark-mode .srl-mm-admin-btn.active { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+            body.dark-mode .srl-mm-drawer { background: rgba(127,29,29,0.16); border-bottom-color: rgba(248,113,113,0.3); }
+            body.dark-mode .srl-mm-nav { background: rgba(15,23,42,0.4); border-right-color: rgba(255,255,255,0.1); }
+            body.dark-mode .srl-nav-item { color: #cbd5e1; }
+            body.dark-mode .srl-nav-item:hover { background: rgba(255,255,255,0.06); }
+            body.dark-mode .srl-nav-item.active { background: rgba(56,189,248,0.14); border-color: #38bdf8; color: #7dd3fc; box-shadow: none; }
+            body.dark-mode .srl-nav-bar { background: rgba(255,255,255,0.12); }
+            body.dark-mode .srl-nav-count { color: #94a3b8; }
+            body.dark-mode .srl-nav-item.active .srl-nav-count { color: #7dd3fc; }
+            body.dark-mode .srl-mm-main-titles span { color: #94a3b8; }
+            body.dark-mode .srl-mm-filter { background: rgba(15,23,42,0.6); }
+            body.dark-mode .srl-mm-fbtn { color: #94a3b8; }
+            body.dark-mode .srl-mm-fbtn.active { background: rgba(56,189,248,0.2); color: #7dd3fc; box-shadow: none; }
+            body.dark-mode .srl-mm-search { background: rgba(15,23,42,0.75); border-color: rgba(255,255,255,0.18); color: #f8fafc; }
+            body.dark-mode .srl-mm-search:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,0.18); }
+            body.dark-mode .srl-mm-pane-title { color: #94a3b8; }
+            body.dark-mode .srl-mc { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); }
+            body.dark-mode .srl-mc:hover { border-color: #38bdf8; box-shadow: 0 6px 16px rgba(0,0,0,0.25); }
+            body.dark-mode .srl-mc.is-equipped { background: rgba(56,189,248,0.14); border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
+            body.dark-mode .srl-mc-preview { background: rgba(15,23,42,0.55); border-color: rgba(255,255,255,0.1); }
+            body.dark-mode .srl-mc-title { color: #f8fafc; }
+            body.dark-mode .srl-mc-desc { color: #94a3b8; }
+            body.dark-mode .srl-mc-lock { background: rgba(255,255,255,0.06); color: #94a3b8; }
+
+            /* --- Điện thoại / màn hình hẹp: cột Nhóm chuyển thành thanh cuộn ngang phía trên --- */
+            @media (max-width: 760px) {
+                .srl-mem-modal.srl-mm { height: 92vh !important; max-height: 92vh !important; padding: 0 !important; border-radius: 18px !important; }
+                .srl-mm-head { padding: 14px 14px 8px; align-items: center; }
+                .srl-mm-sub { display: none; }
+                .srl-mm-top { padding: 0 14px 12px; gap: 8px; }
+                .srl-mm-stats { flex-wrap: nowrap; overflow-x: auto; padding: 8px 0 6px; scrollbar-width: none; }
+                .srl-mm-stats::-webkit-scrollbar { display: none; }
+                .srl-mm-chip, .srl-mm-equipped { flex-shrink: 0; }
+                .srl-mm-equipped { margin-left: 0; order: -1; }
+                .srl-mm-tools { gap: 8px; }
+                .srl-mm-admin-tabs { width: 100%; }
+                .srl-mm-admin-btn { flex: 1; }
+                .srl-mm-drawer { padding: 10px 14px; max-height: 44vh; }
+                .srl-mm-body { flex-direction: column; }
+                .srl-mm-nav {
+                    width: auto; flex-direction: row; gap: 6px; overflow-x: auto; overflow-y: hidden;
+                    padding: 10px 12px; border-right: none; border-bottom: 1px solid #e2e8f0; flex-shrink: 0;
+                }
+                body.dark-mode .srl-mm-nav { border-bottom-color: rgba(255,255,255,0.1); }
+                .srl-mm-nav-title, .srl-nav-bar { display: none; }
+                .srl-nav-item { width: auto; flex-shrink: 0; padding: 7px 11px; gap: 6px; }
+                .srl-nav-txt { flex: none; }
+                .srl-nav-name { overflow: visible; }
+                .srl-mm-main-head { padding: 12px 14px 8px; }
+                .srl-mm-main-tools { width: 100%; }
+                .srl-mm-search { flex: 1; width: auto; min-width: 0; }
+                .srl-mm-scroll { padding: 2px 14px 18px; }
+                .srl-mm-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+            }
+
+            /* Điện thoại: cả bảng cuộn chung 1 khối, chỉ ghim tiêu đề và thanh Nhóm */
+            @media (max-width: 760px) {
+                .srl-mem-modal.srl-mm { display: block !important; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+                .srl-mm-head { position: sticky; top: 0; z-index: 30; background: inherit; height: 56px; box-sizing: border-box; padding: 8px 14px; align-items: center; }
+                .srl-mm-head h3 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .srl-mm-head > div { min-width: 0; }
+                .srl-mm-drawer { max-height: none; overflow: visible; }
+                .srl-mm-body, .srl-mm-main { display: block; }
+                .srl-mm-nav { position: sticky; top: 56px; z-index: 20; background: #f8fafc; }
+                body.dark-mode .srl-mm-nav { background: #0f172a; }
+                .srl-mm-scroll { overflow: visible; }
+                .srl-mm-grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+                .srl-mc { padding: 8px; gap: 6px; }
+                .srl-mc:hover { transform: none; }
+                .srl-mc-preview { min-height: 56px; padding: 10px 2px; }
+                #srlRevokeUserInput { flex: 1 1 0 !important; width: 0 !important; }
+                #srlViewUserBtn { flex: 0 0 auto !important; width: auto !important; }
             }
 
             /* =========================================================
@@ -2835,7 +3314,7 @@
         return { maxScore, count90, count95, count100, risingStar };
     }
 
-    function checkTodayEventBadges(existingEvents = {}) {
+    function checkTodayEventBadges(existingEvents = {}, tetDays = []) {
         const now = new Date();
         const curMonth = now.getMonth() + 1;
         const curDay = now.getDate();
@@ -2845,6 +3324,17 @@
             if (ev.month === curMonth && ev.day === curDay) {
                 updated[ev.id] = true;
             }
+        });
+
+        // Huy hiệu Tết Âm Lịch: chỉ cấp khi hôm nay (giờ Việt Nam) đúng là ngày mùng 1 Tết của năm đó
+        const vnToday = getVNDateStr();
+        TET_BADGES.forEach(t => {
+            if (t.date === vnToday) updated[t.id] = true;
+        });
+
+        // Huy hiệu Tết Âm Lịch LIMITED: chỉ cấp khi đã đăng nhập đủ 7 ngày, mùng 1 -> mùng 7 (giờ Việt Nam)
+        TET_LIMITED_BADGES.forEach(t => {
+            if (hasCompletedTet(t, tetDays)) updated[t.id] = true;
         });
 
         if (curMonth === 3 || curMonth === 4) {
@@ -2928,7 +3418,8 @@
             brokenKeys.forEach(k => {
                 if (data[k] === true) savedEvents[k.slice("unlockedEvents.".length)] = true;
             });
-            const unlockedEvents = checkTodayEventBadges(savedEvents);
+            const tetDays = recordTetLoginDay(data.tetDays);
+            const unlockedEvents = checkTodayEventBadges(savedEvents, tetDays);
 
             const scoreStats = extractScoreStats(data);
             const stats = {
@@ -2949,12 +3440,13 @@
                 volunteerCount: Number(data.volunteerCount || 0),
                 admin: isAdmin,
                 unlockedEvents,
+                tetDays,
                 revokedBadges: data.revokedBadges || {},
                 usedRewardCodes: Array.isArray(data.usedRewardCodes) ? data.usedRewardCodes : []
             };
 
             const achievements = evaluateAchievements(stats);
-            stats.hasAllBadges = isAdmin || achievements.every(a => a.unlocked);
+            stats.hasAllBadges = isAdmin || hasAllRequiredBadges(achievements);
 
             let currentTier = TIERS[0];
             for (const t of TIERS) {
@@ -2979,6 +3471,7 @@
                 earlyBird: isEarlyBird,
                 comeback: isComeback,
                 unlockedEvents,
+                tetDays,
                 tier: currentTier.id,
                 equippedBadge: equipped.id
             }, { merge: true });
@@ -3092,6 +3585,9 @@
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                        <button type="button" class="srl-mini-act" data-send-code="${item.code}" data-label="${item.label || item.badgeId}" title="Tặng mã cho người dùng">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
                         <button type="button" class="srl-mini-act" data-copy-code="${item.code}" title="Sao chép mã">
                             <i class="fas fa-copy"></i>
                         </button>
@@ -3105,6 +3601,33 @@
                 </div>
             `;
         }).join("");
+
+        containerEl.querySelectorAll("[data-send-code]").forEach(btn => {
+            btn.onclick = async () => {
+                const code = btn.getAttribute("data-send-code");
+                const keyword = (prompt(`Tặng mã ${code} cho ai? Nhập email, MSSV hoặc UID:`) || "").trim();
+                if (!keyword) return;
+                btn.disabled = true;
+                try {
+                    const snap = await findUserDoc(keyword);
+                    if (!snap || !snap.exists) { alert("Không tìm thấy tài khoản này."); return; }
+                    const who = snap.data().fullName || snap.data().email || snap.id;
+                    if (!confirm(`Gửi mã ${code} cho ${who}?`)) return;
+                    await sendUserNotice(snap.ref, {
+                        type: "gift",
+                        title: "🎁 Bạn được tặng mã thưởng",
+                        body: `Ban Quản Trị tặng bạn mã đổi "${btn.getAttribute("data-label")}".`,
+                        code
+                    });
+                    alert(`Đã gửi mã cho ${who}.`);
+                } catch (err) {
+                    console.error("[AdminCodes] Lỗi gửi mã:", err);
+                    alert(`Không gửi được: ${err.message}`);
+                } finally {
+                    btn.disabled = false;
+                }
+            };
+        });
 
         containerEl.querySelectorAll("[data-copy-code]").forEach(btn => {
             btn.onclick = async () => {
@@ -3167,6 +3690,11 @@
                 }
             };
         });
+    }
+
+    // Gửi thông báo vào chuông của một người dùng (chỉ Admin ghi được theo Rules)
+    function sendUserNotice(userRef, notice) {
+        return userRef.collection("notifications").add({ ...notice, read: false, createdAt: Date.now() });
     }
 
     // 9C. ADMIN THU HỒI / KHÔI PHỤC HUY HIỆU
@@ -3233,124 +3761,294 @@
             volunteerCount: Number(data.volunteerCount || 0),
             admin: ADMIN_UIDS.includes(uid) || ADMIN_EMAILS.includes(email),
             unlockedEvents,
+            tetDays: Array.isArray(data.tetDays) ? data.tetDays : [],
             revokedBadges: data.revokedBadges || {}
         };
         const achievements = evaluateAchievements(stats);
-        stats.hasAllBadges = stats.admin || achievements.every(a => a.unlocked);
-        const items = [
-            ...achievements.map(a => ({ id: a.id, name: a.title, group: a.group, owned: a.unlocked })),
-            ...TIERS.map(t => ({ id: t.id, name: `Hạng ${t.name}`, group: TIER_GROUP, owned: hasTier(t, stats) }))
+        stats.hasAllBadges = stats.admin || hasAllRequiredBadges(achievements);
+        return [
+            ...achievements.map(a => ({
+                id: a.id, title: a.title, group: a.group, owned: a.unlocked,
+                revoked: Boolean(stats.revokedBadges[a.id]),
+                pillHTML: `<span class="ach-pill ${a.cssClass}${a.fullImage ? " is-full-img" : ""}">${renderBadgeContent(a, a.badgeText)}</span>`
+            })),
+            ...TIERS.map(t => ({
+                id: t.id, title: `Hạng ${t.name}`, group: TIER_GROUP, owned: hasTier(t, stats),
+                revoked: Boolean(stats.revokedBadges[t.id]),
+                pillHTML: `<span class="srl-badge ${t.cssClass}"><i class="fas ${t.icon}"></i><span>${t.name}</span></span>`
+            }))
         ];
-        return {
-            owned: items.filter(i => i.owned),
-            revoked: items.filter(i => stats.revokedBadges[i.id])
+    }
+
+    // Bảng huy hiệu của một người: đang có = "Thu hồi", đã thu hồi = "Khôi phục", còn lại = "Chưa nhận"
+    function openRevokeBoard(firstSnap) {
+        document.getElementById("srl-revoke-board")?.remove();
+        const ref = firstSnap.ref;
+        const uid = firstSnap.id;
+        const me = firebase.auth().currentUser;
+        const isMe = Boolean(me) && uid === me.uid;
+        let data = firstSnap.data();
+        let items = [];
+        let filter = "all";
+        let query = "";
+        let group = "";
+        let busy = false;
+        let changed = false;
+
+        const normalize = v => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+        const email = data.email || (isMe ? me.email : "");
+        const name = data.fullName || data.displayName || (isMe ? me.displayName : "") || email || "(chưa có tên)";
+
+        const board = document.createElement("div");
+        board.id = "srl-revoke-board";
+        board.className = "srl-mem-backdrop";
+        board.innerHTML = `
+            <div class="srl-mem-modal srl-mm">
+                <div class="srl-mm-head">
+                    <div>
+                        <h3>Thu Hồi: ${escapeHTML(name)}${isMe ? " (bạn)" : ""}</h3>
+                        <div class="srl-mm-sub">MSSV: ${escapeHTML(data.mssv || data.studentId || "chưa có")} | Email: ${escapeHTML(email || "chưa có")} | UID: ${escapeHTML(uid)}</div>
+                    </div>
+                    <button type="button" class="srl-mm-close" data-close aria-label="Đóng">&times;</button>
+                </div>
+                <div class="srl-mm-top">
+                    <div class="srl-mm-tools">
+                        <button type="button" class="srl-mm-admin-btn" data-bulk="revoke-group">Thu hồi cả nhóm</button>
+                        <button type="button" class="srl-mm-admin-btn" data-bulk="restore-group">Khôi phục cả nhóm</button>
+                        <button type="button" class="srl-mm-admin-btn" data-bulk="revoke-all">Thu hồi tất cả</button>
+                        <button type="button" class="srl-mm-admin-btn" data-bulk="restore-all">Khôi phục tất cả</button>
+                        <span data-status style="font-size:12px; font-weight:700; color:#64748b;"></span>
+                    </div>
+                </div>
+                <div class="srl-mm-body">
+                    <nav class="srl-mm-nav" data-nav-box></nav>
+                    <section class="srl-mm-main">
+                        <div class="srl-mm-main-head">
+                            <div class="srl-mm-main-titles"><h4 data-title></h4><span data-count></span></div>
+                            <div class="srl-mm-main-tools">
+                                <div class="srl-mm-filter">
+                                    <button type="button" class="srl-mm-fbtn" data-f="all">Tất cả</button>
+                                    <button type="button" class="srl-mm-fbtn" data-f="owned">Đang có</button>
+                                    <button type="button" class="srl-mm-fbtn" data-f="none">Chưa nhận</button>
+                                    <button type="button" class="srl-mm-fbtn" data-f="revoked">Đã thu hồi</button>
+                                </div>
+                                <input type="search" class="srl-mm-search" data-search autocomplete="off" placeholder="Tìm huy hiệu...">
+                            </div>
+                        </div>
+                        <div class="srl-mm-scroll" data-scroll></div>
+                    </section>
+                </div>
+            </div>`;
+        document.body.appendChild(board);
+
+        const q = sel => board.querySelector(sel);
+        const status = q("[data-status]");
+        const scroll = q("[data-scroll]");
+
+        const card = it => {
+            const half = "flex:1 1 0; min-width:0; width:auto; padding-left:4px; padding-right:4px; white-space:nowrap;";
+            const left = it.revoked
+                ? `<button type="button" class="srl-equip-btn" data-act="restore" data-id="${it.id}" style="${half}"><i class="fas fa-undo"></i> Khôi phục</button>`
+                : it.owned
+                    ? `<button type="button" class="srl-equip-btn" data-act="revoke" data-id="${it.id}" style="${half} background:#dc2626; border-color:#dc2626; color:#fff;"><i class="fas fa-ban"></i> Thu hồi</button>`
+                    : `<div class="srl-mc-lock" style="${half}">Chưa nhận</div>`;
+            const right = it.owned
+                ? `<div class="srl-mc-lock" style="${half}">Đã có</div>`
+                : `<button type="button" class="srl-equip-btn" data-act="gift" data-id="${it.id}" style="${half} background:#16a34a; border-color:#16a34a; color:#fff;"><i class="fas fa-gift"></i> Tặng</button>`;
+            return `
+                <div class="srl-mc ${it.owned ? "" : "is-locked"}">
+                    <div class="srl-mc-preview">${it.pillHTML}</div>
+                    <div class="srl-mc-title">${it.title}</div>
+                    <div class="srl-mc-desc">${it.revoked ? "Đã bị thu hồi" : it.owned ? "Đang sở hữu" : ""}</div>
+                    <div style="display:flex; gap:6px;">${left}${right}</div>
+                </div>`;
         };
+
+        const render = () => {
+            items = inspectUser(uid, { ...data, email });
+            const groups = [...new Set(items.map(i => i.group))];
+            if (!groups.includes(group)) group = groups[0];
+            const nav = q("[data-nav-box]");
+            const navScroll = nav.scrollTop;
+            const navLeft = nav.scrollLeft;
+            nav.innerHTML = `<div class="srl-mm-nav-title">Nhóm</div>` + groups.map(g => {
+                const list = items.filter(i => i.group === g);
+                const owned = list.filter(i => i.owned).length;
+                return `
+                    <button type="button" class="srl-nav-item ${!query && g === group ? "active" : ""}" data-group="${g}">
+                        <span class="srl-nav-ico">${(SRL_GROUP_META[g] || {}).icon || "🏅"}</span>
+                        <span class="srl-nav-txt">
+                            <span class="srl-nav-name">${g.replace(/^Nhóm\s+/, "")}</span>
+                            <span class="srl-nav-bar"><i style="width:${Math.round(owned * 100 / list.length)}%"></i></span>
+                        </span>
+                        <span class="srl-nav-count">${owned}/${list.length}</span>
+                    </button>`;
+            }).join("");
+            nav.scrollTop = navScroll;
+            nav.scrollLeft = navLeft;
+
+            const tokens = normalize(query).split(/\s+/).filter(Boolean);
+            const shown = items.filter(i => {
+                const inScope = tokens.length
+                    ? tokens.every(t => normalize(`${i.title} ${i.group}`).includes(t))
+                    : i.group === group;
+                const ok = filter === "all"
+                    || (filter === "owned" && i.owned)
+                    || (filter === "none" && !i.owned && !i.revoked)
+                    || (filter === "revoked" && i.revoked);
+                return inScope && ok;
+            });
+            q("[data-title]").textContent = tokens.length ? "Kết quả tìm kiếm" : group;
+            q("[data-count]").textContent = tokens.length
+                ? `${shown.length} huy hiệu`
+                : `đang có ${items.filter(i => i.group === group && i.owned).length}/${items.filter(i => i.group === group).length}`;
+            scroll.innerHTML = shown.length
+                ? `<div class="srl-mm-grid">${shown.map(card).join("")}</div>`
+                : `<div class="srl-mm-empty">Không có huy hiệu nào phù hợp.</div>`;
+            board.querySelectorAll("[data-f]").forEach(el => el.classList.toggle("active", el.dataset.f === filter));
+        };
+
+        const save = async (ids, isRevoke) => {
+            if (busy) return;
+            busy = true;
+            status.textContent = "Đang lưu...";
+            try {
+                const latest = (await ref.get()).data();
+                const revokedBadges = { ...(latest.revokedBadges || {}) };
+                ids.forEach(id => {
+                    if (isRevoke) revokedBadges[id] = true;
+                    else delete revokedBadges[id];
+                });
+                await ref.update({ revokedBadges });
+                data = { ...latest, revokedBadges };
+                changed = true;
+                const top = scroll.scrollTop;
+                render();
+                scroll.scrollTop = top;
+                status.textContent = `Đã ${isRevoke ? "thu hồi" : "khôi phục"} ${ids.length} huy hiệu.`;
+                const names = ids.slice(0, 3).map(id => items.find(i => i.id === id)?.title || id).join(", ")
+                    + (ids.length > 3 ? ` và ${ids.length - 3} huy hiệu khác` : "");
+                try {
+                    await sendUserNotice(ref, {
+                        type: isRevoke ? "revoke" : "restore",
+                        title: isRevoke ? "🚫 Huy hiệu bị thu hồi" : "✅ Huy hiệu được hoàn trả",
+                        body: isRevoke ? `Ban Quản Trị đã thu hồi: ${names}.` : `Ban Quản Trị đã trả lại: ${names}.`
+                    });
+                } catch (err) {
+                    console.warn("[Revoke] Không gửi được thông báo:", err);
+                    status.textContent += " (Chưa gửi được thông báo, kiểm tra Firestore Rules.)";
+                }
+            } catch (err) {
+                console.error("[Revoke] Lỗi:", err);
+                status.textContent = `Không lưu được: ${err.message}`;
+            } finally {
+                busy = false;
+            }
+        };
+
+        const gift = async (item) => {
+            if (busy) return;
+            busy = true;
+            status.textContent = "Đang tặng...";
+            try {
+                const latest = (await ref.get()).data();
+                const revokedBadges = { ...(latest.revokedBadges || {}) };
+                delete revokedBadges[item.id];
+                await ref.update({ [`unlockedEvents.${item.id}`]: true, revokedBadges });
+                data = { ...latest, revokedBadges, unlockedEvents: { ...(latest.unlockedEvents || {}), [item.id]: true } };
+                changed = true;
+                const top = scroll.scrollTop;
+                render();
+                scroll.scrollTop = top;
+                status.textContent = `Đã tặng "${item.title}".`;
+                try {
+                    await sendUserNotice(ref, {
+                        type: "gift",
+                        title: "🎁 Bạn được tặng huy hiệu",
+                        body: `Ban Quản Trị đã tặng bạn: ${item.title}.`
+                    });
+                } catch (err) {
+                    console.warn("[Gift] Không gửi được thông báo:", err);
+                    status.textContent += " (Chưa gửi được thông báo, kiểm tra Firestore Rules.)";
+                }
+            } catch (err) {
+                console.error("[Gift] Lỗi:", err);
+                status.textContent = `Không tặng được: ${err.message}`;
+            } finally {
+                busy = false;
+            }
+        };
+
+        const close = async () => {
+            board.remove();
+            // Sửa huy hiệu của chính mình thì cập nhật lại bảng chính sau khi đóng
+            if (changed && isMe) {
+                await syncMembership(me);
+                openMembershipModal(window.SRL_MEMBERSHIP);
+            }
+        };
+
+        board.addEventListener("click", e => {
+            if (e.target === board || e.target.closest("[data-close]")) return close();
+            const nav = e.target.closest("[data-group]");
+            if (nav) {
+                group = nav.dataset.group;
+                query = "";
+                q("[data-search]").value = "";
+                render();
+                scroll.scrollTop = 0;
+                scrollToListTop(board);
+                return;
+            }
+            const f = e.target.closest("[data-f]");
+            if (f) { filter = f.dataset.f; render(); return; }
+            const one = e.target.closest("[data-act]");
+            if (one) {
+                const isRevoke = one.dataset.act === "revoke";
+                const item = items.find(i => i.id === one.dataset.id);
+                if (one.dataset.act === "gift") {
+                    if (confirm(`Tặng "${item.title}" cho ${name}?`)) gift(item);
+                    return;
+                }
+                if (confirm(`${isRevoke ? "Thu hồi" : "Khôi phục"} "${item.title}" của ${name}?`)) save([item.id], isRevoke);
+                return;
+            }
+            const bulk = e.target.closest("[data-bulk]");
+            if (bulk) {
+                const [kind, scope] = bulk.dataset.bulk.split("-");
+                const isRevoke = kind === "revoke";
+                const list = items.filter(i => (scope === "all" || i.group === group) && (isRevoke ? i.owned : i.revoked));
+                const where = scope === "all" ? "tất cả các nhóm" : group;
+                if (!list.length) { status.textContent = `Không có huy hiệu nào để ${isRevoke ? "thu hồi" : "khôi phục"} trong ${where}.`; return; }
+                if (confirm(`${isRevoke ? "Thu hồi" : "Khôi phục"} ${list.length} huy hiệu (${where}) của ${name}?`)) save(list.map(i => i.id), isRevoke);
+            }
+        });
+        q("[data-search]").addEventListener("input", e => {
+            query = e.target.value.trim();
+            render();
+            scroll.scrollTop = 0;
+        });
+        render();
     }
 
     function bindRevokePanel(wrap) {
         const input = wrap.querySelector("#srlRevokeUserInput");
         const viewBtn = wrap.querySelector("#srlViewUserBtn");
         const status = wrap.querySelector("#srlRevokeStatus");
-        const result = wrap.querySelector("#srlRevokeResult");
-        if (!input || !viewBtn || !status || !result) return;
-
-        const listHTML = (items, kind) => {
-            if (!items.length) return `<div style="font-size:11.5px; color:#64748b;">Không có.</div>`;
-            const groups = [...new Set(items.map(i => i.group))];
-            return groups.map(g => `
-                <div style="font-size:11px; font-weight:800; color:#64748b; margin:8px 0 3px;">${g}</div>
-                <div style="display:flex; flex-wrap:wrap; gap:4px 12px;">
-                    ${items.filter(i => i.group === g).map(i => `
-                        <label style="font-size:12px; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
-                            <input type="checkbox" data-kind="${kind}" value="${i.id}"> ${i.name}
-                        </label>`).join("")}
-                </div>`).join("");
-        };
-
-        const section = (title, items, kind, btnLabel, btnClass) => `
-            <div style="margin-top:10px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                    <strong style="font-size:12.5px;">${title} (${items.length})</strong>
-                    ${items.length ? `<label style="font-size:11.5px; cursor:pointer;"><input type="checkbox" data-all="${kind}"> Chọn tất cả</label>` : ""}
-                </div>
-                <div style="max-height:180px; overflow-y:auto;">${listHTML(items, kind)}</div>
-                ${items.length ? `<button type="button" class="${btnClass}" data-action="${kind}" style="margin-top:8px;">${btnLabel}</button>` : ""}
-            </div>`;
-
-        const show = async (keyword) => {
-            result.innerHTML = "";
-            status.textContent = "Đang tìm...";
-            const snap = await findUserDoc(keyword);
-            if (!snap || !snap.exists) {
-                status.textContent = "Không tìm thấy tài khoản này. Thử nhập email hoặc UID.";
-                return;
-            }
-            const data = snap.data();
-            const me = firebase.auth().currentUser;
-            const isMe = Boolean(me) && snap.id === me.uid;
-            const email = data.email || (isMe ? me.email : "");
-            const { owned, revoked } = inspectUser(snap.id, { ...data, email });
-            const name = data.fullName || data.displayName || (isMe ? me.displayName : "") || "(chưa có tên)";
-
-            status.textContent = "";
-            result.innerHTML = `
-                <div class="srl-mem-summary" style="margin-bottom:0;">
-                    <div><strong>${escapeHTML(name)}</strong>${isMe ? " (bạn)" : ""}</div>
-                    <div>MSSV: ${escapeHTML(data.mssv || data.studentId || "chưa có")} &nbsp;|&nbsp; Email: ${escapeHTML(email || "chưa có")}</div>
-                    <div style="font-size:10.5px; color:#64748b;">UID: ${escapeHTML(snap.id)}</div>
-                </div>
-                ${section("Đang có", owned, "revoke", '<i class="fas fa-ban"></i> Thu hồi mục đã chọn', "srl-admin-create-btn")}
-                ${section("Đã thu hồi", revoked, "restore", '<i class="fas fa-undo"></i> Khôi phục mục đã chọn', "srl-admin-icon-btn")}
-            `;
-
-            result.querySelectorAll("[data-all]").forEach(all => {
-                all.onchange = () => {
-                    result.querySelectorAll(`[data-kind="${all.dataset.all}"]`).forEach(cb => { cb.checked = all.checked; });
-                };
-            });
-            result.querySelectorAll("[data-action]").forEach(btn => {
-                btn.onclick = () => apply(btn, snap, name, data);
-            });
-        };
-
-        const apply = async (btn, snap, name, data) => {
-            const kind = btn.dataset.action;
-            const ids = Array.from(result.querySelectorAll(`[data-kind="${kind}"]:checked`)).map(cb => cb.value);
-            if (!ids.length) {
-                status.textContent = "Hãy chọn ít nhất một huy hiệu.";
-                return;
-            }
-            const action = kind === "revoke" ? "Thu hồi" : "Khôi phục";
-            if (!confirm(`${action} ${ids.length} huy hiệu của ${name}?`)) return;
-            btn.disabled = true;
-            try {
-                const revokedBadges = { ...(data.revokedBadges || {}) };
-                ids.forEach(id => {
-                    if (kind === "revoke") revokedBadges[id] = true;
-                    else delete revokedBadges[id];
-                });
-                await snap.ref.update({ revokedBadges });
-
-                const me = firebase.auth().currentUser;
-                if (me && snap.id === me.uid) {
-                    await syncMembership(me);
-                    openMembershipModal(window.SRL_MEMBERSHIP);
-                    alert(`Đã ${action.toLowerCase()} ${ids.length} huy hiệu.`);
-                } else {
-                    await show(snap.id);
-                    status.textContent = `Đã ${action.toLowerCase()} ${ids.length} huy hiệu. Người này sẽ thấy thay đổi khi tải lại web.`;
-                }
-            } catch (err) {
-                console.error("[Revoke] Lỗi:", err);
-                status.textContent = `Không thể ${action.toLowerCase()}: ${err.message}`;
-                btn.disabled = false;
-            }
-        };
+        if (!input || !viewBtn || !status) return;
 
         const search = async () => {
             viewBtn.disabled = true;
+            status.textContent = "Đang tìm...";
             try {
-                await show(input.value);
+                const snap = await findUserDoc(input.value);
+                if (!snap || !snap.exists) {
+                    status.textContent = "Không tìm thấy tài khoản này. Thử nhập email hoặc UID.";
+                    return;
+                }
+                status.textContent = "";
+                openRevokeBoard(snap);
             } catch (err) {
                 console.error("[Revoke] Lỗi tìm tài khoản:", err);
                 status.textContent = `Không thể xem tài khoản: ${err.message}`;
@@ -3362,12 +4060,40 @@
         input.addEventListener("keydown", e => {
             if (e.key === "Enter") { e.preventDefault(); search(); }
         });
-        input.addEventListener("input", () => { result.innerHTML = ""; status.textContent = ""; });
     }
 
     // 10. POPUP CHỌN GẮN 1 HUY HIỆU (CHIA ĐẦY ĐỦ THEO 8 NHÓM)
+    function scrollToListTop(root) {
+        const modal = root.querySelector(".srl-mm");
+        const body = root.querySelector(".srl-mm-body");
+        if (!modal || !body) return;
+        const limit = body.offsetTop - 56;
+        if (modal.scrollTop > limit) modal.scrollTop = limit;
+    }
+
+    // Trạng thái giao diện bảng chọn huy hiệu (giữ nguyên khi bảng được dựng lại sau khi Gắn / đổi mã / thu hồi)
+    const SRL_UI = { group: null, filter: "all", query: "", admin: null };
+
+    const SRL_GROUP_META = {
+        "Nhóm Thần Thú":            { icon: "🐲" },
+        "Nhóm Thần Thú Động":       { icon: "🔥" },
+        "Nhóm Đặc Biệt":            { icon: "💫" },
+        "Nhóm Quản Trị":            { icon: "🛡️" },
+        "Nhóm Danh Hiệu":           { icon: "👑" },
+        "Nhóm Độ Hiếm":             { icon: "💎" },
+        "Nhóm Thành Tựu":           { icon: "🏆" },
+        "Nhóm Mạng Xã Hội":         { icon: "🌐" },
+        "Nhóm Các Ngày Lễ":         { icon: "🎉" },
+        "Nhóm Tết Âm Lịch":         { icon: "🧧" },
+        "Nhóm Tết Âm Lịch Limited": { icon: "⏳" },
+        "Nhóm Cơ Bản":              { icon: "🪨" }
+    };
+
     function openMembershipModal(state) {
         const old = document.getElementById("srl-mem-modal-wrap");
+        const prevScroll = old ? (old.querySelector("#srlMmScroll")?.scrollTop || 0) : 0;
+        const prevModalScroll = old ? (old.querySelector(".srl-mm")?.scrollTop || 0) : 0;
+        const prevNavScroll = old ? (old.querySelector("#srlMmNav")?.scrollTop || 0) : 0;
         if (old) old.remove();
 
         const { stats, achievements, equipped } = state;
@@ -3380,166 +4106,233 @@
             "Nhóm Độ Hiếm",
             "Nhóm Thành Tựu",
             "Nhóm Mạng Xã Hội",
-            "Nhóm Các Ngày Lễ"
+            "Nhóm Các Ngày Lễ",
+            "Nhóm Tết Âm Lịch",
+            "Nhóm Tết Âm Lịch Limited"
         ];
 
-        const groupedSectionsHTML = groupOrder.map(groupName => {
-            const items = achievements.filter(a => a.group === groupName);
-            if (items.length === 0) return "";
-            const unlockedCount = items.filter(a => a.unlocked).length;
+        // Bỏ dấu + hạ chữ thường để ô tìm kiếm gõ "tet", "thanh phong"... vẫn ra
+        const normalizeVN = (str) => String(str || "")
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 
+        // --- Gom dữ liệu: mỗi nhóm = { name, items[] } (Nhóm Cơ Bản nằm cuối) ---
+        const groups = [];
+        groupOrder.forEach(name => {
+            const items = achievements.filter(a => a.group === name);
+            if (!items.length) return;
+            groups.push({
+                name,
+                items: items.map(a => ({
+                    id: a.id,
+                    title: a.title,
+                    desc: a.desc,
+                    unlocked: a.unlocked,
+                    pillHTML: `<span class="ach-pill ${a.cssClass}${a.fullImage ? " is-full-img" : ""}">${renderBadgeContent(a, a.badgeText)}</span>`
+                }))
+            });
+        });
+        groups.push({
+            name: TIER_GROUP,
+            items: TIERS.map(t => ({
+                id: t.id,
+                title: t.name,
+                desc: t.condText,
+                unlocked: hasTier(t, stats),
+                pillHTML: `<span class="srl-badge ${t.cssClass}"><i class="fas ${t.icon}"></i><span>${t.name}</span></span>`
+            }))
+        });
+        groups.forEach(g => { g.unlocked = g.items.filter(i => i.unlocked).length; });
+
+        // Nhóm đang xem: nhóm đã chọn lần trước → nhóm chứa huy hiệu đang gắn → nhóm đầu tiên
+        let activeIdx = groups.findIndex(g => g.name === SRL_UI.group);
+        if (activeIdx < 0) activeIdx = groups.findIndex(g => g.items.some(i => i.id === equipped.id));
+        if (activeIdx < 0) activeIdx = 0;
+        SRL_UI.group = groups[activeIdx].name;
+
+        const navHTML = groups.map((g, gi) => {
+            const label = g.name.replace(/^Nhóm\s+/, "");
+            const pct = g.items.length ? Math.round(g.unlocked * 100 / g.items.length) : 0;
             return `
-                <div class="srl-mem-sec-title">${groupName} (${unlockedCount}/${items.length})</div>
-                <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
-                    ${items.map(a => {
-                        const isEquipped = equipped.id === a.id;
-                        const fullImgClass = a.fullImage ? " is-full-img" : "";
-                        return `
-                            <div class="srl-mem-row ${isEquipped ? "is-equipped" : ""}" style="opacity:${a.unlocked ? 1 : 0.72};">
-                                <div>
-                                    <span class="ach-pill ${a.cssClass}${fullImgClass}">${renderBadgeContent(a, a.badgeText)}</span>
-                                    <div class="srl-mem-desc">${a.desc}</div>
-                                </div>
-                                ${a.unlocked
-                                    ? `<button class="srl-equip-btn ${isEquipped ? "active" : ""}" data-equip-id="${a.id}">
-                                           ${isEquipped ? "✓ Đang gắn" : "Gắn"}
-                                       </button>`
-                                    : `<span style="font-size:11px; font-weight:800; color:#64748b; white-space:nowrap;">Chưa mở</span>`
-                                }
-                            </div>
-                        `;
-                    }).join("")}
-                </div>
-            `;
+                <button type="button" class="srl-nav-item" data-nav="${gi}" title="${g.name}">
+                    <span class="srl-nav-ico">${(SRL_GROUP_META[g.name] || {}).icon || "🏅"}</span>
+                    <span class="srl-nav-txt">
+                        <span class="srl-nav-name">${label}</span>
+                        <span class="srl-nav-bar"><i style="width:${pct}%"></i></span>
+                    </span>
+                    <span class="srl-nav-count">${g.unlocked}/${g.items.length}</span>
+                </button>`;
         }).join("");
 
-        const unlockedTierCount = TIERS.filter(t => hasTier(t, stats)).length;
+        const panesHTML = groups.map((g, gi) => `
+            <div class="srl-mm-pane" data-pane="${gi}">
+                <div class="srl-mm-pane-title" hidden>${(SRL_GROUP_META[g.name] || {}).icon || ""} ${g.name} <span>(${g.unlocked}/${g.items.length})</span></div>
+                <div class="srl-mm-grid">
+                    ${g.items.map(it => {
+                        const isEquipped = equipped.id === it.id;
+                        const search = normalizeVN(`${it.title} ${it.desc} ${g.name}`);
+                        return `
+                            <div class="srl-mc ${isEquipped ? "is-equipped" : ""} ${it.unlocked ? "" : "is-locked"}" data-unlocked="${it.unlocked ? 1 : 0}" data-search="${escapeHTML(search)}">
+                                <div class="srl-mc-preview">${it.pillHTML}</div>
+                                <div class="srl-mc-title">${it.title}</div>
+                                <div class="srl-mc-desc">${it.desc}</div>
+                                ${it.unlocked
+                                    ? `<button type="button" class="srl-equip-btn ${isEquipped ? "active" : ""}" data-equip-id="${it.id}">${isEquipped ? "✓ Đang gắn" : "Gắn huy hiệu"}</button>`
+                                    : `<div class="srl-mc-lock">🔒 ${g.name === TIER_GROUP ? "Khóa" : "Chưa mở"}</div>`
+                                }
+                            </div>`;
+                    }).join("")}
+                </div>
+            </div>`).join("");
+
+        const eqFull = equipped.fullImage ? " is-full-img" : "";
+        const eqPillClass = equipped.type === "ach" ? `ach-pill ${equipped.cssClass}${eqFull}` : `srl-badge ${equipped.cssClass}`;
+        const equippedPillHTML = `<span class="${eqPillClass}">${renderBadgeContent(equipped, equipped.label)}</span>`;
 
         const wrap = document.createElement("div");
         wrap.id = "srl-mem-modal-wrap";
         wrap.className = "srl-mem-backdrop";
         wrap.innerHTML = `
-            <div class="srl-mem-modal">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                    <h3 style="font-size:17px; font-weight:800;">Chọn Huy Hiệu Hiển Thị</h3>
-                    <button id="srlMemCloseBtn" style="background:none; border:none; color:#64748b; font-size:22px; cursor:pointer; line-height:1;">&times;</button>
+            <div class="srl-mem-modal srl-mm">
+                <!-- ĐẦU BẢNG -->
+                <div class="srl-mm-head">
+                    <div>
+                        <h3>Huy Hiệu &amp; Thành Tựu</h3>
+                        <div class="srl-mm-sub">Chọn huy hiệu hiển thị trên hồ sơ của bạn</div>
+                    </div>
+                    <button type="button" id="srlMemCloseBtn" class="srl-mm-close" aria-label="Đóng">&times;</button>
                 </div>
 
-                <div class="srl-mem-summary">
-                    <div>• Tham gia hệ thống: <strong>${stats.acc} ngày</strong> &nbsp;|&nbsp; Tích lũy: <strong>${stats.act} ngày</strong></div>
-                    <div>• Chuỗi đăng nhập liên tiếp: <strong>${stats.streak} ngày</strong> &nbsp;|&nbsp; ĐRL cao nhất: <strong>${stats.max}đ</strong></div>
-                </div>
-
-                <div class="srl-redeem-bar">
-                    <input
-                        type="text"
-                        id="srlRedeemCodeInput"
-                        class="srl-redeem-input"
-                        maxlength="8"
-                        autocomplete="off"
-                        spellcheck="false"
-                        placeholder="Nhập mã code thưởng (8 ký tự chữ & số)..."
-                    />
-                    <button type="button" id="srlRedeemCodeBtn" class="srl-redeem-btn">
-                        Xác nhận
-                    </button>
+                <!-- THANH TRÊN: thống kê + huy hiệu đang gắn + nhập code + nút Admin -->
+                <div class="srl-mm-top">
+                    <div class="srl-mm-stats">
+                        <div class="srl-mm-chip"><span>Tham gia</span><strong>${stats.acc} ngày</strong></div>
+                        <div class="srl-mm-chip"><span>Tích lũy</span><strong>${stats.act} ngày</strong></div>
+                        <div class="srl-mm-chip"><span>Chuỗi liên tiếp</span><strong>${stats.streak} ngày</strong></div>
+                        <div class="srl-mm-chip"><span>ĐRL cao nhất</span><strong>${stats.max}đ</strong></div>
+                        <div class="srl-mm-equipped"><span>Đang gắn</span>${equippedPillHTML}</div>
+                    </div>
+                    <div class="srl-mm-tools">
+                        <div class="srl-redeem-bar srl-mm-redeem">
+                            <input
+                                type="text"
+                                id="srlRedeemCodeInput"
+                                class="srl-redeem-input"
+                                maxlength="8"
+                                autocomplete="off"
+                                spellcheck="false"
+                                placeholder="Nhập mã code thưởng (8 ký tự chữ &amp; số)..."
+                            />
+                            <button type="button" id="srlRedeemCodeBtn" class="srl-redeem-btn">Xác nhận</button>
+                        </div>
+                        ${stats.admin ? `
+                        <div class="srl-mm-admin-tabs">
+                            <button type="button" class="srl-mm-admin-btn" data-admin-tab="codes"><i class="fas fa-crown"></i> Mã code</button>
+                            <button type="button" class="srl-mm-admin-btn" data-admin-tab="revoke"><i class="fas fa-user-slash"></i> Thu hồi</button>
+                        </div>` : ""}
+                    </div>
                 </div>
 
                 ${stats.admin ? `
-                <div class="srl-admin-code-box">
-                    <div class="srl-admin-code-head" id="srlAdminCodeToggle">
-                        <span class="srl-admin-code-title">
-                            <i class="fas fa-crown"></i> Quản Lý Mã Code Thưởng (Admin)
-                        </span>
-                        <span id="srlAdminCodeChevron" style="font-size:11.5px; font-weight:800; color:#dc2626;">
-                            Thu gọn ▲
-                        </span>
-                    </div>
-                    <div class="srl-admin-code-body" id="srlAdminCodeBody">
-                        <div class="srl-admin-grid">
-                            <select id="srlAdminBadgeSelect" class="srl-admin-select" title="Chọn huy hiệu phần thưởng">
-                                <optgroup label="Mã gộp">
-                                    <option value="all" data-label="Tất cả huy hiệu">🎁 Nhận tất cả huy hiệu</option>
-                                    ${[...groupOrder, TIER_GROUP].map(g => `<option value="group:${g}" data-label="Trọn bộ ${g}">📦 Trọn bộ ${g}</option>`).join("")}
-                                </optgroup>
-                                ${groupOrder.map(gName => {
-                                    const gItems = achievements.filter(a => a.group === gName);
-                                    if (!gItems.length) return "";
-                                    return `<optgroup label="${gName}">
-                                        ${gItems.map(it => `<option value="${it.id}" data-label="${it.title}">${it.title}</option>`).join("")}
-                                    </optgroup>`;
-                                }).join("")}
-                                <optgroup label="Nhóm Cơ Bản">
-                                    ${TIERS.map(t => `<option value="${t.id}" data-label="${t.name}">Hạng ${t.name}</option>`).join("")}
-                                </optgroup>
-                            </select>
-                            <select id="srlAdminMaxUses" class="srl-admin-field" title="Số lượt sử dụng tối đa">
-                                <option value="1">1 lượt dùng</option>
-                                <option value="5">5 lượt dùng</option>
-                                <option value="10">10 lượt dùng</option>
-                                <option value="50">50 lượt dùng</option>
-                                <option value="0" selected>Không giới hạn</option>
-                            </select>
-                        </div>
-
-                        <div class="srl-admin-code-row">
-                            <input
-                                type="text"
-                                id="srlAdminNewCodeInput"
-                                class="srl-admin-code-input"
-                                maxlength="8"
-                                value="${generateRandomCode8()}"
-                                placeholder="8 ký tự A-Z0-9"
-                            />
-                            <button type="button" id="srlAdminRollCodeBtn" class="srl-admin-icon-btn" title="Tạo mã ngẫu nhiên mới">
-                                <i class="fas fa-dice"></i> Ngẫu nhiên
-                            </button>
-                            <button type="button" id="srlAdminCreateCodeBtn" class="srl-admin-create-btn">
-                                <i class="fas fa-plus"></i> Tạo mã
-                            </button>
-                        </div>
-
-                        <div class="srl-admin-code-list" id="srlAdminCodeList"></div>
-                    </div>
-                </div>
-                <div class="srl-admin-code-box">
-                    <div class="srl-admin-code-head">
-                        <span class="srl-admin-code-title"><i class="fas fa-user-slash"></i> Thu Hồi Huy Hiệu (Admin)</span>
-                    </div>
-                    <div class="srl-admin-code-body">
-                        <div class="srl-admin-code-row">
-                            <input type="text" id="srlRevokeUserInput" class="srl-admin-field" style="flex:1; min-width:0;" autocomplete="off" spellcheck="false"
-                                   placeholder="Email, MSSV hoặc UID (để trống = chính bạn)" />
-                            <button type="button" id="srlViewUserBtn" class="srl-admin-icon-btn"><i class="fas fa-search"></i> Xem</button>
-                        </div>
-                        <div id="srlRevokeStatus" style="font-size:11.5px; color:#64748b;"></div>
-                        <div id="srlRevokeResult"></div>
-                    </div>
-                </div>
-                ` : ""}
-
-                ${groupedSectionsHTML}
-
-                <div class="srl-mem-sec-title">Nhóm Cơ Bản (${unlockedTierCount}/${TIERS.length})</div>
-                <div style="display:flex; flex-direction:column; gap:8px;">
-                    ${TIERS.map(t => {
-                        const unlocked = hasTier(t, stats);
-                        const isEquipped = equipped.id === t.id;
-                        return `
-                            <div class="srl-mem-row ${isEquipped ? "is-equipped" : ""}" style="opacity:${unlocked ? 1 : 0.72};">
-                                <div>
-                                    <span class="srl-badge ${t.cssClass}"><i class="fas ${t.icon}"></i><span>${t.name}</span></span>
-                                    <div class="srl-mem-desc">${t.condText}</div>
-                                </div>
-                                ${unlocked
-                                    ? `<button class="srl-equip-btn ${isEquipped ? "active" : ""}" data-equip-id="${t.id}">
-                                           ${isEquipped ? "✓ Đang gắn" : "Gắn"}
-                                       </button>`
-                                    : `<span style="font-size:11px; font-weight:800; color:#64748b; white-space:nowrap;">Khóa</span>`
-                                }
+                <!-- NGĂN KÉO ADMIN -->
+                <div class="srl-mm-drawer" id="srlAdminDrawer" hidden>
+                    <div data-admin-panel="codes" hidden>
+                        <div class="srl-admin-code-box">
+                            <div class="srl-admin-code-head">
+                                <span class="srl-admin-code-title"><i class="fas fa-crown"></i> Quản Lý Mã Code Thưởng (Admin)</span>
                             </div>
-                        `;
-                    }).join("")}
+                            <div class="srl-admin-code-body" id="srlAdminCodeBody">
+                                <div class="srl-admin-grid">
+                                    <select id="srlAdminBadgeSelect" class="srl-admin-select" title="Chọn huy hiệu phần thưởng">
+                                        <optgroup label="Mã gộp">
+                                            <option value="all" data-label="Tất cả huy hiệu">🎁 Nhận tất cả huy hiệu</option>
+                                            ${[...groupOrder, TIER_GROUP].map(g => `<option value="group:${g}" data-label="Trọn bộ ${g}">📦 Trọn bộ ${g}</option>`).join("")}
+                                        </optgroup>
+                                        ${groupOrder.map(gName => {
+                                            const gItems = achievements.filter(a => a.group === gName);
+                                            if (!gItems.length) return "";
+                                            return `<optgroup label="${gName}">
+                                                ${gItems.map(it => `<option value="${it.id}" data-label="${it.title}">${it.title}</option>`).join("")}
+                                            </optgroup>`;
+                                        }).join("")}
+                                        <optgroup label="Nhóm Cơ Bản">
+                                            ${TIERS.map(t => `<option value="${t.id}" data-label="${t.name}">Hạng ${t.name}</option>`).join("")}
+                                        </optgroup>
+                                    </select>
+                                    <select id="srlAdminMaxUses" class="srl-admin-field" title="Số lượt sử dụng tối đa">
+                                        <option value="1">1 lượt dùng</option>
+                                        <option value="5">5 lượt dùng</option>
+                                        <option value="10">10 lượt dùng</option>
+                                        <option value="50">50 lượt dùng</option>
+                                        <option value="0" selected>Không giới hạn</option>
+                                    </select>
+                                </div>
+
+                                <div class="srl-admin-code-row">
+                                    <input
+                                        type="text"
+                                        id="srlAdminNewCodeInput"
+                                        class="srl-admin-code-input"
+                                        maxlength="8"
+                                        value="${generateRandomCode8()}"
+                                        placeholder="8 ký tự A-Z0-9"
+                                    />
+                                    <button type="button" id="srlAdminRollCodeBtn" class="srl-admin-icon-btn" title="Tạo mã ngẫu nhiên mới">
+                                        <i class="fas fa-dice"></i> Ngẫu nhiên
+                                    </button>
+                                    <button type="button" id="srlAdminCreateCodeBtn" class="srl-admin-create-btn">
+                                        <i class="fas fa-plus"></i> Tạo mã
+                                    </button>
+                                </div>
+
+                                <div class="srl-admin-code-list" id="srlAdminCodeList"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-admin-panel="revoke" hidden>
+                        <div class="srl-admin-code-box">
+                            <div class="srl-admin-code-head">
+                                <span class="srl-admin-code-title"><i class="fas fa-user-slash"></i> Thu Hồi Huy Hiệu (Admin)</span>
+                            </div>
+                            <div class="srl-admin-code-body">
+                                <div class="srl-admin-code-row">
+                                    <input type="text" id="srlRevokeUserInput" class="srl-admin-field" style="flex:1; min-width:0;" autocomplete="off" spellcheck="false"
+                                           placeholder="Email, MSSV hoặc UID (để trống = chính bạn)" />
+                                    <button type="button" id="srlViewUserBtn" class="srl-admin-icon-btn"><i class="fas fa-search"></i> Xem</button>
+                                </div>
+                                <div id="srlRevokeStatus" style="font-size:11.5px; color:#64748b;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>` : ""}
+
+                <!-- THÂN BẢNG: TRÁI = NHÓM, PHẢI = HUY HIỆU -->
+                <div class="srl-mm-body">
+                    <nav class="srl-mm-nav" id="srlMmNav">
+                        <div class="srl-mm-nav-title">Nhóm</div>
+                        ${navHTML}
+                    </nav>
+                    <section class="srl-mm-main">
+                        <div class="srl-mm-main-head">
+                            <div class="srl-mm-main-titles">
+                                <h4 id="srlMmTitle"></h4>
+                                <span id="srlMmCount"></span>
+                            </div>
+                            <div class="srl-mm-main-tools">
+                                <div class="srl-mm-filter">
+                                    <button type="button" class="srl-mm-fbtn" data-filter="all">Tất cả</button>
+                                    <button type="button" class="srl-mm-fbtn" data-filter="open">Đã mở</button>
+                                    <button type="button" class="srl-mm-fbtn" data-filter="locked">Chưa mở</button>
+                                </div>
+                                <input type="search" id="srlMmSearch" class="srl-mm-search" autocomplete="off" spellcheck="false"
+                                       placeholder="Tìm huy hiệu..." value="${escapeHTML(SRL_UI.query)}" />
+                            </div>
+                        </div>
+                        <div class="srl-mm-scroll" id="srlMmScroll">
+                            ${panesHTML}
+                            <div class="srl-mm-empty" id="srlMmEmpty" hidden>Không có huy hiệu nào phù hợp.</div>
+                        </div>
+                    </section>
                 </div>
             </div>
         `;
@@ -3684,8 +4477,106 @@
             bindRevokePanel(wrap);
         }
 
-        wrap.querySelector("#srlMemCloseBtn").onclick = () => wrap.remove();
-        wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
+        // ===== NHÓM (TRÁI) ↔ HUY HIỆU (PHẢI): chuyển nhóm, lọc, tìm kiếm =====
+        const navBtns = wrap.querySelectorAll("[data-nav]");
+        const paneEls = wrap.querySelectorAll(".srl-mm-pane");
+        const filterBtns = wrap.querySelectorAll("[data-filter]");
+        const searchEl = wrap.querySelector("#srlMmSearch");
+        const titleEl = wrap.querySelector("#srlMmTitle");
+        const countEl = wrap.querySelector("#srlMmCount");
+        const emptyEl = wrap.querySelector("#srlMmEmpty");
+        const scrollEl = wrap.querySelector("#srlMmScroll");
+        const navEl = wrap.querySelector("#srlMmNav");
+
+        const applyView = () => {
+            const q = normalizeVN(SRL_UI.query.trim());
+            const tokens = q.split(/\s+/).filter(Boolean);   // gõ "tet 2024" → khớp mọi huy hiệu chứa cả "tet" lẫn "2024"
+            const searching = tokens.length > 0;
+            let total = 0;
+            paneEls.forEach(pane => {
+                const gi = Number(pane.dataset.pane);
+                const inScope = searching || gi === activeIdx;
+                let shown = 0;
+                pane.querySelectorAll(".srl-mc").forEach(card => {
+                    const unlocked = card.dataset.unlocked === "1";
+                    const okFilter = SRL_UI.filter === "all" || (SRL_UI.filter === "open" ? unlocked : !unlocked);
+                    const okQuery = !searching || tokens.every(tk => card.dataset.search.includes(tk));
+                    const visible = inScope && okFilter && okQuery;
+                    card.hidden = !visible;
+                    if (visible) shown++;
+                });
+                pane.hidden = !inScope || shown === 0;
+                const paneTitle = pane.querySelector(".srl-mm-pane-title");
+                if (paneTitle) paneTitle.hidden = !searching;
+                total += shown;
+            });
+            emptyEl.hidden = total !== 0;
+            const g = groups[activeIdx];
+            titleEl.textContent = searching ? "Kết quả tìm kiếm" : g.name;
+            countEl.textContent = searching ? `${total} huy hiệu` : `${g.unlocked}/${g.items.length} đã mở`;
+            navBtns.forEach(b => b.classList.toggle("active", !searching && Number(b.dataset.nav) === activeIdx));
+            filterBtns.forEach(b => b.classList.toggle("active", b.dataset.filter === SRL_UI.filter));
+        };
+
+        navBtns.forEach(b => {
+            b.onclick = () => {
+                activeIdx = Number(b.dataset.nav);
+                SRL_UI.group = groups[activeIdx].name;
+                SRL_UI.query = "";
+                searchEl.value = "";
+                applyView();
+                scrollEl.scrollTop = 0;
+                scrollToListTop(wrap);
+                if (b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" });
+            };
+        });
+        filterBtns.forEach(b => {
+            b.onclick = () => { SRL_UI.filter = b.dataset.filter; applyView(); };
+        });
+        searchEl.addEventListener("input", () => {
+            SRL_UI.query = searchEl.value;
+            applyView();
+            scrollEl.scrollTop = 0;
+        });
+
+        applyView();
+        scrollEl.scrollTop = prevScroll;
+        wrap.querySelector(".srl-mm").scrollTop = prevModalScroll;
+        navEl.scrollTop = prevNavScroll;
+        if (!old) {
+            // Lần mở đầu: cuộn thanh Nhóm tới mục đang chọn
+            const activeNav = wrap.querySelector(".srl-nav-item.active");
+            if (activeNav && activeNav.scrollIntoView) activeNav.scrollIntoView({ block: "nearest", inline: "center" });
+        }
+
+        // ===== NGĂN KÉO ADMIN (Mã code / Thu hồi) =====
+        const drawer = wrap.querySelector("#srlAdminDrawer");
+        if (drawer) {
+            const tabBtns = wrap.querySelectorAll("[data-admin-tab]");
+            const applyAdmin = () => {
+                tabBtns.forEach(b => b.classList.toggle("active", b.dataset.adminTab === SRL_UI.admin));
+                drawer.hidden = !SRL_UI.admin;
+                drawer.querySelectorAll("[data-admin-panel]").forEach(panel => {
+                    panel.hidden = panel.dataset.adminPanel !== SRL_UI.admin;
+                });
+            };
+            tabBtns.forEach(b => {
+                b.onclick = () => {
+                    SRL_UI.admin = SRL_UI.admin === b.dataset.adminTab ? null : b.dataset.adminTab;
+                    applyAdmin();
+                };
+            });
+            applyAdmin();
+        }
+
+        const closeModal = () => {
+            SRL_UI.query = "";
+            SRL_UI.filter = "all";
+            SRL_UI.admin = null;
+            wrap.remove();
+        };
+        wrap.querySelector("#srlMemCloseBtn").onclick = closeModal;
+        wrap.onclick = (e) => { if (e.target === wrap) closeModal(); };
     }
 
     // 11. HÀM MỞ KHÓA THÀNH TỰU THỦ CÔNG / CẤP QUYỀN
@@ -3753,6 +4644,19 @@
             if (matchedEvent && !window.SRL_MEMBERSHIP.stats?.unlockedEvents?.[matchedEvent.id]) {
                 syncMembership(user);
             }
+
+            const vnToday = getVNDateStr();
+            const pendingTet = TET_BADGES.find(t => t.date === vnToday && !window.SRL_MEMBERSHIP.stats?.unlockedEvents?.[t.id]);
+            if (pendingTet) {
+                syncMembership(user);
+            }
+
+            // Sang ngày mới trong tuần Tết LIMITED (mùng 1 -> mùng 7) mà chưa ghi nhận ngày đăng nhập thì đồng bộ ngay
+            const trackedTetDays = window.SRL_MEMBERSHIP.stats?.tetDays || [];
+            const inTetWeek = TET_LIMITED_BADGES.some(t => getTetWindow(t).includes(vnToday));
+            if (inTetWeek && !trackedTetDays.includes(vnToday)) {
+                syncMembership(user);
+            }
         }, 60000);
     }
 
@@ -3774,11 +4678,42 @@
         });
     }
 
+    // 14. THEO DÕI HỒ SƠ THỜI GIAN THỰC: bị thu hồi / được cấp huy hiệu thì cập nhật ngay, không cần thoát web
+    let stopWatching = null;
+
+    function badgeSignature(data) {
+        const keys = obj => Object.keys(obj || {}).filter(k => obj[k]).sort();
+        return JSON.stringify([keys(data.revokedBadges), keys(data.unlockedEvents), (data.usedRewardCodes || []).length]);
+    }
+
+    function watchUserBadges(user) {
+        if (stopWatching) { stopWatching(); stopWatching = null; }
+        if (!user || typeof firebase === "undefined" || !firebase.firestore) return;
+
+        let last = null;
+        stopWatching = firebase.firestore().collection("users").doc(user.uid).onSnapshot(async (snap) => {
+            // Bỏ qua thay đổi do chính máy này đang ghi
+            if (!snap.exists || snap.metadata?.hasPendingWrites) return;
+            const signature = badgeSignature(snap.data());
+            const isFirst = last === null;
+            const changed = signature !== last;
+            last = signature;
+            if (isFirst || !changed) return;
+
+            await syncMembership(user);
+            // Vẽ lại bảng huy hiệu nếu đang mở (không chen lên bảng Thu hồi của Admin)
+            if (document.getElementById("srl-mem-modal-wrap") && !document.getElementById("srl-revoke-board")) {
+                openMembershipModal(window.SRL_MEMBERSHIP);
+            }
+        }, err => console.warn("[Membership] Không theo dõi được hồ sơ:", err));
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
         setupAutoTrackers();
         if (typeof firebase !== "undefined" && firebase.auth) {
             firebase.auth().onAuthStateChanged((user) => {
-                if (user) syncMembership(user);
+                if (user) syncMembership(user).then(() => watchUserBadges(user));
+                else watchUserBadges(null);
             });
         }
     });
