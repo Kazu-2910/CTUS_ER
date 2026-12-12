@@ -1,13 +1,19 @@
 /**
  * =========================================================================
  * MODULE PHÂN HẠNG & THÀNH TỰU (MEMBERSHIP & ACHIEVEMENTS) - SỔ RÈN LUYỆN
- * Phiên bản v9:
- *  - Sửa lỗi không hiện popup chúc mừng khi mở khóa huy hiệu mới
- *  - Hàng đợi chúc mừng (Celebration Queue): Nhận nhiều huy hiệu cùng lúc sẽ
- *    hiển thị lần lượt từng popup một sau mỗi lần bấm "Tuyệt vời!"
+ * Phiên bản v9 (Full 7-Group System):
+ *  - Tích hợp trọn bộ 7 nhóm huy hiệu theo bảng thiết kế mới:
+ *    1. Nhóm Cơ Bản (23 cấp bậc: Member -> Bedrock)
+ *    2. Nhóm Quản Trị (9 huy hiệu: Owner, Admin, Staff, Developer, Moderator, Supporter, Helper, Builder, Artist)
+ *    3. Nhóm Danh Hiệu (9 huy hiệu: SV 5 Tốt, Guest, Player, Soldier, Warrior, Knight, Lord, Queen, King)
+ *    4. Nhóm Độ Hiếm (8 mốc sưu tầm: Common -> Ultimate & Limited)
+ *    5. Nhóm Thành Tựu (16 thành tựu: Night Owl, Early Bird, Streak 7->500, Perfectionist, Rising Star, Max Score, Volunteer, All-Rounder, Comeback)
+ *    6. Nhóm Mạng Xã Hội (6 huy hiệu: Facebook, YouTube, TikTok, Discord, Nitro, Twitch)
+ *    7. Nhóm Các Ngày Lễ (18 sự kiện lễ hội trong năm)
+ *    8. Nhóm Đặc Biệt (2 logo collab full-image: Honkai: Star Rail & Honkai: Nexus Anima)
+ *  - Đã cập nhật bảng màu riêng biệt, không trùng lặp cho toàn bộ 91 huy hiệu
+ *  - Hàng đợi chúc mừng (Celebration Queue) hiển thị lần lượt từng popup
  *  - Hiển thị đồng bộ 1 huy hiệu đang trang bị ở cả Sidebar & Welcome Card
- *  - Cho phép người dùng tự do chọn gắn bất kỳ 1 huy hiệu nào đã mở khóa
- *  - Admin sở hữu trọn bộ 12 cấp bậc + 15 huy hiệu đặc biệt & sự kiện
  * =========================================================================
  */
 (function () {
@@ -16,83 +22,147 @@
         "trib2510141@student.ctu.edu.vn"
     ];
     const ADMIN_UIDS = [
-        // "Dán_UID_Firebase_Của_Bạn_Vào_Đây"
+        "cKVek3768ialqYy9ojlaVExuk7m1"
     ];
 
-    // 1. CẤU HÌNH 12 CẤP BẬC CHÍNH
+    // 1. NHÓM CƠ BẢN (23 CẤP BẬC CHÍNH)
     const TIERS = [
         {
             id: "member", name: "Member", cssClass: "tier-member", icon: "fa-user",
-            condText: "Mới lập tài khoản",
+            condText: "Mới lập tài khoản trên hệ thống",
             check: () => true
         },
         {
+            id: "stone", name: "Stone", cssClass: "tier-stone", icon: "fa-cube",
+            condText: "Tham gia đủ 3 ngày + tích lũy 2 ngày",
+            check: (s) => s.acc >= 3 && s.act >= 2
+        },
+        {
             id: "standard", name: "Standard", cssClass: "tier-standard", icon: "fa-id-badge",
-            condText: "Tham gia đủ 7 ngày + đăng nhập tích lũy 3 ngày",
+            condText: "Tham gia đủ 7 ngày + tích lũy 3 ngày",
             check: (s) => s.acc >= 7 && s.act >= 3
         },
         {
+            id: "coal", name: "Coal", cssClass: "tier-coal", icon: "fa-burn",
+            condText: "Tham gia đủ 10 ngày + tích lũy 5 ngày",
+            check: (s) => s.acc >= 10 && s.act >= 5
+        },
+        {
             id: "active", name: "Active", cssClass: "tier-active srl-shimmer", icon: "fa-bolt",
-            condText: "Tham gia đủ 15 ngày + đăng nhập tích lũy 7 ngày",
+            condText: "Tham gia đủ 15 ngày + tích lũy 7 ngày",
             check: (s) => s.acc >= 15 && s.act >= 7
         },
         {
-            id: "silver", name: "Silver", cssClass: "tier-silver srl-shimmer", icon: "fa-shield-alt",
-            condText: "Tham gia đủ 30 ngày + đăng nhập tích lũy 15 ngày",
-            check: (s) => s.acc >= 30 && s.act >= 15
+            id: "iron", name: "Iron", cssClass: "tier-iron srl-shimmer", icon: "fa-shield-alt",
+            condText: "Tham gia đủ 20 ngày + tích lũy 12 ngày + ĐRL ≥ 50",
+            check: (s) => s.acc >= 20 && s.act >= 12 && s.max >= 50
         },
         {
-            id: "gold", name: "Gold", cssClass: "tier-gold srl-shimmer", icon: "fa-medal",
-            condText: "Tham gia đủ 45 ngày + tích lũy 30 ngày + ĐRL từ 50 trở lên",
+            id: "silver", name: "Silver", cssClass: "tier-silver srl-shimmer", icon: "fa-shield-alt",
+            condText: "Tham gia đủ 30 ngày + tích lũy 15 ngày + ĐRL ≥ 50",
+            check: (s) => s.acc >= 30 && s.act >= 15 && s.max >= 50
+        },
+        {
+            id: "titanium", name: "Titanium", cssClass: "tier-titanium srl-shimmer", icon: "fa-atom",
+            condText: "Tham gia đủ 38 ngày + tích lũy 22 ngày + ĐRL ≥ 50",
+            check: (s) => s.acc >= 38 && s.act >= 22 && s.max >= 50
+        },
+        {
+            id: "copper", name: "Copper", cssClass: "tier-copper srl-shimmer", icon: "fa-coins",
+            condText: "Tham gia đủ 45 ngày + tích lũy 30 ngày + ĐRL ≥ 50",
             check: (s) => s.acc >= 45 && s.act >= 30 && s.max >= 50
         },
         {
-            id: "elite", name: "Elite", cssClass: "tier-elite srl-shimmer", icon: "fa-star",
-            condText: "Tham gia đủ 60 ngày + tích lũy 45 ngày + ĐRL từ 70 trở lên",
+            id: "gold", name: "Gold", cssClass: "tier-gold srl-shimmer", icon: "fa-medal",
+            condText: "Tham gia đủ 60 ngày + tích lũy 45 ngày + ĐRL ≥ 70",
             check: (s) => s.acc >= 60 && s.act >= 45 && s.max >= 70
         },
         {
-            id: "legend", name: "Legend", cssClass: "tier-legend", icon: "fa-fire",
-            condText: "Tham gia đủ 100 ngày + tích lũy 90 ngày + ĐRL từ 90 trở lên",
-            check: (s) => s.acc >= 100 && s.act >= 90 && (s.max >= 90 || s.c90 >= 1 || s.c100 >= 1)
+            id: "elite", name: "Elite", cssClass: "tier-elite srl-shimmer", icon: "fa-star",
+            condText: "Tham gia đủ 80 ngày + tích lũy 65 ngày + ĐRL ≥ 80",
+            check: (s) => s.acc >= 80 && s.act >= 65 && s.max >= 80
         },
         {
-            id: "diamond", name: "Diamond", cssClass: "tier-diamond srl-shimmer", icon: "fa-gem",
+            id: "emerald", name: "Emerald", cssClass: "tier-emerald srl-shimmer", icon: "fa-gem",
+            condText: "Tham gia đủ 100 ngày + tích lũy 90 ngày + ĐRL ≥ 90",
+            check: (s) => s.acc >= 100 && s.act >= 90 && (s.max >= 90 || s.c90 >= 1)
+        },
+        {
+            id: "legend", name: "Legend", cssClass: "tier-legend", icon: "fa-fire",
             condText: "Tham gia đủ 150 ngày + tích lũy 110 ngày + ĐRL đạt 100",
             check: (s) => s.acc >= 150 && s.act >= 110 && (s.max >= 100 || s.c100 >= 1)
         },
         {
-            id: "vip", name: "VIP", cssClass: "tier-vip", icon: "fa-crown",
-            condText: "Tham gia đủ 180 ngày + có 2 lần đạt 90 điểm rèn luyện",
-            check: (s) => s.acc >= 180 && (s.c90 + s.c100) >= 2
+            id: "diamond", name: "Diamond", cssClass: "tier-diamond srl-shimmer", icon: "fa-gem",
+            condText: "Tham gia đủ 180 ngày + có 2 lần đạt 90 ĐRL",
+            check: (s) => s.acc >= 180 && s.c90 >= 2
         },
         {
-            id: "vvip", name: "VVIP", cssClass: "tier-vvip", icon: "fa-sun",
-            condText: "Tham gia đủ 250 ngày + có 2 lần đạt 100 điểm rèn luyện",
+            id: "vip", name: "VIP", cssClass: "tier-vip", icon: "fa-crown",
+            condText: "Tham gia đủ 215 ngày + có 2 lần đạt 95 ĐRL",
+            check: (s) => s.acc >= 215 && s.c95 >= 2
+        },
+        {
+            id: "vip_plus", name: "VIP+", cssClass: "tier-vip-plus srl-shimmer", icon: "fa-crown",
+            condText: "Giữ vững danh hiệu VIP thêm 1 học kỳ đạt từ 95 ĐRL trở lên",
+            check: (s) => s.acc >= 245 && s.c95 >= 3
+        },
+        {
+            id: "netherite", name: "Netherite", cssClass: "tier-netherite", icon: "fa-dice-d20",
+            condText: "Tham gia đủ 250 ngày + có 2 lần đạt 100 ĐRL",
             check: (s) => s.acc >= 250 && s.c100 >= 2
         },
         {
-            id: "master", name: "Master", cssClass: "tier-master", icon: "fa-dragon",
-            condText: "Tham gia đủ 365 ngày + có 5 lần đạt 100 điểm rèn luyện",
+            id: "vvip", name: "VVIP", cssClass: "tier-vvip", icon: "fa-sun",
+            condText: "Tham gia đủ 300 ngày + có 3 lần đạt 100 ĐRL",
+            check: (s) => s.acc >= 300 && s.c100 >= 3
+        },
+        {
+            id: "obsidian", name: "Obsidian", cssClass: "tier-obsidian", icon: "fa-monument",
+            condText: "Tham gia đủ 365 ngày + có 5 lần đạt 100 ĐRL",
             check: (s) => s.acc >= 365 && s.c100 >= 5
         },
         {
-            id: "admin", name: "Admin", cssClass: "tier-admin", icon: "fa-crown",
-            condText: "Quản trị viên (Đặc quyền sở hữu toàn bộ hệ thống)",
-            check: (s) => s.admin === true
+            id: "mvp", name: "MVP", cssClass: "tier-mvp", icon: "fa-trophy",
+            condText: "Giữ vững danh hiệu VVIP thêm 2 học kỳ đạt từ 100 ĐRL trở lên",
+            check: (s) => s.acc >= 400 && s.c100 >= 5
+        },
+        {
+            id: "mvp_plus", name: "MVP+", cssClass: "tier-mvp-plus srl-shimmer", icon: "fa-trophy",
+            condText: "Giữ vững danh hiệu MVP thêm 5 học kỳ đạt từ 100 ĐRL trở lên",
+            check: (s) => s.acc >= 450 && s.c100 >= 7
+        },
+        {
+            id: "master", name: "Master", cssClass: "tier-master", icon: "fa-dragon",
+            condText: "Tham gia đủ 500 ngày + có 8 lần đạt 100 ĐRL",
+            check: (s) => s.acc >= 500 && s.c100 >= 8
+        },
+        {
+            id: "bedrock", name: "Bedrock", cssClass: "tier-bedrock", icon: "fa-cubes",
+            condText: "Sở hữu tất cả các huy hiệu trên hệ thống",
+            check: (s) => Boolean(s.hasAllBadges)
         }
     ];
 
-    // 2. CẤU HÌNH 12 SỰ KIỆN LỄ HỘI THEO NGÀY/THÁNG (Tự mở khóa từ 00:00 ngày sự kiện)
+    // 2. NHÓM CÁC NGÀY LỄ (18 SỰ KIỆN TRONG NĂM)
     const EVENT_BADGES = [
         {
             id: "lunar_new_year",
             month: 1, day: 1,
-            title: "Lunar New Year",
+            title: "Tết Nguyên Đán",
             badgeText: "Tết Nguyên Đán",
             emoji: "🌸",
             cssClass: "ach-lunar",
             desc: "Đăng nhập vào ngày Tết Nguyên Đán (từ 00:00 ngày 01/01)."
+        },
+        {
+            id: "student_day",
+            month: 1, day: 9,
+            title: "Ngày truyền thống HSSV VN",
+            badgeText: "Student Day",
+            emoji: "🎓",
+            cssClass: "ach-student-day",
+            desc: "Đăng nhập chào mừng Ngày truyền thống HSSV Việt Nam (từ 00:00 ngày 09/01)."
         },
         {
             id: "color_festival",
@@ -111,6 +181,24 @@
             emoji: "💖",
             cssClass: "ach-valentine",
             desc: "Đăng nhập vào ngày Lễ Tình Nhân (từ 00:00 ngày 14/02)."
+        },
+        {
+            id: "womens_day",
+            month: 3, day: 8,
+            title: "Women's Day 8/3",
+            badgeText: "Women's Day",
+            emoji: "🌷",
+            cssClass: "ach-womens-day",
+            desc: "Đăng nhập chào mừng Ngày Quốc tế Phụ nữ (từ 00:00 ngày 08/03)."
+        },
+        {
+            id: "youth_union",
+            month: 3, day: 26,
+            title: "Ngày thành lập Đoàn 26/3",
+            badgeText: "Youth Union",
+            emoji: "💙",
+            cssClass: "ach-youth-union",
+            desc: "Đăng nhập kỷ niệm Ngày thành lập Đoàn TNCS Hồ Chí Minh (từ 00:00 ngày 26/03)."
         },
         {
             id: "easter_day",
@@ -133,9 +221,9 @@
         {
             id: "reunification_day",
             month: 4, day: 30,
-            title: "Reunification Day 30/4",
+            title: "Giải phóng miền Nam 30/4",
             badgeText: "Reunification",
-            emoji: "🔴",
+            emoji: "⭐",
             cssClass: "ach-reunification",
             desc: "Đăng nhập kỷ niệm Ngày Giải phóng miền Nam 30/4 (từ 00:00 ngày 30/04)."
         },
@@ -160,17 +248,26 @@
         {
             id: "national_day",
             month: 9, day: 2,
-            title: "VN National Day 2/9",
-            badgeText: "National Day",
+            title: "Quốc khánh Việt Nam 2/9",
+            badgeText: "VN National Day",
             emoji: "🇻🇳",
             cssClass: "ach-national",
             desc: "Đăng nhập chào mừng Quốc khánh Việt Nam 2/9 (từ 00:00 ngày 02/09)."
         },
         {
+            id: "back_to_school",
+            month: 9, day: 5,
+            title: "Khai giảng năm học mới",
+            badgeText: "Back To School",
+            emoji: "🎒",
+            cssClass: "ach-back-to-school",
+            desc: "Đăng nhập hưởng ứng ngày Khai giảng năm học mới (từ 00:00 ngày 05/09)."
+        },
+        {
             id: "trick_or_treat",
             month: 10, day: 1,
             title: "Trick or Treat",
-            badgeText: "Trick/Treat",
+            badgeText: "Trick or Treat",
             emoji: "🍬",
             cssClass: "ach-trick",
             desc: "Đăng nhập mùa lễ hội kẹo ngọt (từ 00:00 ngày 01/10)."
@@ -185,6 +282,15 @@
             desc: "Đăng nhập vào đêm hội hóa trang Halloween (từ 00:00 ngày 31/10)."
         },
         {
+            id: "teachers_day",
+            month: 11, day: 20,
+            title: "Ngày Nhà giáo Việt Nam 20/11",
+            badgeText: "Teacher's Day",
+            emoji: "💐",
+            cssClass: "ach-teachers-day",
+            desc: "Đăng nhập tri ân Ngày Nhà giáo Việt Nam (từ 00:00 ngày 20/11)."
+        },
+        {
             id: "christmas",
             month: 12, day: 24,
             title: "Christmas",
@@ -195,61 +301,656 @@
         }
     ];
 
-    // 3. TỔNG HỢP THÀNH TỰU ĐẶC BIỆT (Admin tự động mở khóa toàn bộ 15/15)
+    // 2B. DANH SÁCH MÃ CODE THƯỞNG (8 KÝ TỰ IN HOA CHỮ & SỐ, KHÔNG KÝ TỰ ĐẶC BIỆT)
+    // Mỗi mã gồm: code (8 ký tự A-Z0-9), badgeId (ID huy hiệu hoặc cấp bậc), singleUse (true = chỉ dùng 1 lần/tài khoản)
+    const REWARD_CODES = [
+        // Nhóm Đặc Biệt
+        { code: "HSR2026X", badgeId: "honkai_star_rail", label: "Honkai: Star Rail" },
+        { code: "HNA88K9P", badgeId: "honkai_nexus_anima", label: "Honkai: Nexus Anima" },
+        // Nhóm Quản Trị
+        { code: "OWN9X2K7", badgeId: "role_owner", label: "OWNER" },
+        { code: "ADM7P4Q2", badgeId: "role_admin", label: "ADMIN" },
+        { code: "STF5M8R3", badgeId: "role_staff", label: "STAFF" },
+        { code: "DEV4K9W6", badgeId: "role_developer", label: "DEVELOPER" },
+        { code: "MOD3N7J8", badgeId: "role_moderator", label: "MODERATOR" },
+        { code: "SUP6H2V5", badgeId: "role_supporter", label: "SUPPORTER" },
+        { code: "HLP8B4T9", badgeId: "role_helper", label: "HELPER" },
+        { code: "BLD2C6Y4", badgeId: "role_builder", label: "BUILDER" },
+        { code: "ART9D3Z7", badgeId: "role_artist", label: "ARTIST" },
+        // Nhóm Danh Hiệu
+        { code: "SV5T2026", badgeId: "sv5t", label: "SV 5 TỐT" },
+        { code: "KNG7W9X2", badgeId: "title_knight", label: "KNIGHT" },
+        { code: "LRD4P8M3", badgeId: "title_lord", label: "LORD" },
+        { code: "QEN6R5K9", badgeId: "title_queen", label: "QUEEN" },
+        { code: "KNG9Z4Q8", badgeId: "title_king", label: "KING" },
+        // Nhóm Mạng Xã Hội
+        { code: "FBK2M7P4", badgeId: "social_facebook", label: "FACEBOOK" },
+        { code: "YTB5X9N2", badgeId: "social_youtube", label: "YOUTUBE" },
+        { code: "TTK8V3R6", badgeId: "social_tiktok", label: "TIKTOK" },
+        { code: "DSC4J7W9", badgeId: "social_discord", label: "DISCORD" },
+        { code: "NTR9K2H5", badgeId: "social_nitro", label: "NITRO" },
+        { code: "TWC6B8Q3", badgeId: "social_twitch", label: "TWITCH" }
+    ];
+
+    function generateRandomCode8() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "";
+        for (let i = 0; i < 8; i++) {
+            out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+    }
+
+    // 3. TỔNG HỢP TẤT CẢ CÁC NHÓM HUY HIỆU (ĐẶC BIỆT, QUẢN TRỊ, DANH HIỆU, THÀNH TỰU, MẠNG XÃ HỘI, NGÀY LỄ, ĐỘ HIẾM)
     function evaluateAchievements(s) {
         const isAdmin = Boolean(s.admin);
-        const isStreak30 = isAdmin || s.streak >= 30;
-        const isStreak7 = isAdmin || s.streak >= 7;
-        const unlockedEvents = s.unlockedEvents || {};
+        const manual = s.unlockedEvents || {};
+        const streak = Number(s.streak || 0);
 
-        const baseAchievements = [
+        // --- A. NHÓM ĐẶC BIỆT (2 huy hiệu logo full-image) ---
+        const specialGroup = [
+            {
+                id: "honkai_star_rail",
+                group: "Nhóm Đặc Biệt",
+                title: "Honkai: Star Rail",
+                badgeText: "Honkai Star Rail",
+                img: "Honkai_Star_Rail_Logo.svg.webp",
+                fullImage: true,
+                cssClass: "ach-star-rail",
+                desc: "Nhận từ sự kiện giới hạn Honkai: Star Rail.",
+                unlocked: isAdmin || Boolean(manual.honkai_star_rail)
+            },
+            {
+                id: "honkai_nexus_anima",
+                group: "Nhóm Đặc Biệt",
+                title: "Honkai: Nexus Anima",
+                badgeText: "Honkai Nexus Anima",
+                img: "Honkai_Nexus_Anima_logo.png",
+                fullImage: true,
+                cssClass: "ach-nexus-anima",
+                desc: "Nhận từ sự kiện giới hạn Honkai: Nexus Anima.",
+                unlocked: isAdmin || Boolean(manual.honkai_nexus_anima)
+            }
+        ];
+
+        // --- B. NHÓM QUẢN TRỊ (9 huy hiệu) ---
+        const staffGroup = [
+            {
+                id: "role_owner",
+                group: "Nhóm Quản Trị",
+                title: "OWNER",
+                badgeText: "OWNER",
+                icon: "fa-chess-king",
+                cssClass: "role-owner",
+                desc: "Cấp cao nhất dành cho Chủ nhiệm CLB / Bí thư Chi Đoàn / Chi hội trưởng.",
+                unlocked: isAdmin || Boolean(manual.role_owner)
+            },
+            {
+                id: "role_admin",
+                group: "Nhóm Quản Trị",
+                title: "ADMIN",
+                badgeText: "ADMIN",
+                icon: "fa-crown",
+                cssClass: "role-admin",
+                desc: "Quản trị viên có đặc quyền sở hữu toàn bộ hệ thống.",
+                unlocked: isAdmin || Boolean(manual.role_admin)
+            },
+            {
+                id: "role_staff",
+                group: "Nhóm Quản Trị",
+                title: "STAFF",
+                badgeText: "STAFF",
+                icon: "fa-id-card-alt",
+                cssClass: "role-staff",
+                desc: "Thành viên Ban tổ chức / Cộng tác viên trực tiếp vận hành chấm điểm.",
+                unlocked: isAdmin || Boolean(manual.role_staff)
+            },
+            {
+                id: "role_developer",
+                group: "Nhóm Quản Trị",
+                title: "DEVELOPER",
+                badgeText: "DEVELOPER",
+                icon: "fa-code",
+                cssClass: "role-developer",
+                desc: "Đội ngũ kỹ thuật phát triển, bảo trì mã nguồn web.",
+                unlocked: isAdmin || Boolean(manual.role_developer)
+            },
+            {
+                id: "role_moderator",
+                group: "Nhóm Quản Trị",
+                title: "MODERATOR",
+                badgeText: "MODERATOR",
+                icon: "fa-user-shield",
+                cssClass: "role-moderator",
+                desc: "Ban cán sự lớp quản lý theo dõi sổ rèn luyện.",
+                unlocked: isAdmin || Boolean(manual.role_moderator)
+            },
+            {
+                id: "role_supporter",
+                group: "Nhóm Quản Trị",
+                title: "SUPPORTER",
+                badgeText: "SUPPORTER",
+                icon: "fa-headset",
+                cssClass: "role-supporter",
+                desc: "Đội ngũ hỗ trợ giải đáp thắc mắc về ĐRL cho sinh viên.",
+                unlocked: isAdmin || Boolean(manual.role_supporter)
+            },
+            {
+                id: "role_helper",
+                group: "Nhóm Quản Trị",
+                title: "HELPER",
+                badgeText: "HELPER",
+                icon: "fa-hands-helping",
+                cssClass: "role-helper",
+                desc: "Tình nguyện viên hướng dẫn tân sinh viên sử dụng sổ rèn luyện.",
+                unlocked: isAdmin || Boolean(manual.role_helper)
+            },
+            {
+                id: "role_builder",
+                group: "Nhóm Quản Trị",
+                title: "BUILDER",
+                badgeText: "BUILDER",
+                icon: "fa-hammer",
+                cssClass: "role-builder",
+                desc: "Người đóng góp ý tưởng tính năng, bộ tiêu chí hoặc dữ liệu hoạt động mới.",
+                unlocked: isAdmin || Boolean(manual.role_builder)
+            },
+            {
+                id: "role_artist",
+                group: "Nhóm Quản Trị",
+                title: "ARTIST",
+                badgeText: "ARTIST",
+                icon: "fa-palette",
+                cssClass: "role-artist",
+                desc: "Thành viên thiết kế banner, huy hiệu, ấn phẩm truyền thông cho hệ thống.",
+                unlocked: isAdmin || Boolean(manual.role_artist)
+            }
+        ];
+
+        // --- C. NHÓM DANH HIỆU (9 huy hiệu) ---
+        const titleGroup = [
+            {
+                id: "sv5t",
+                group: "Nhóm Danh Hiệu",
+                title: "SV 5 TỐT",
+                badgeText: "SV 5 TỐT",
+                icon: "fa-star",
+                cssClass: "title-sv5t",
+                desc: "Đạt danh hiệu Sinh viên 5 Tốt cấp ĐHCT.",
+                unlocked: isAdmin || Boolean(s.sv5t) || Boolean(manual.sv5t)
+            },
+            {
+                id: "title_guest",
+                group: "Nhóm Danh Hiệu",
+                title: "GUEST",
+                badgeText: "GUEST",
+                icon: "fa-user-clock",
+                cssClass: "title-guest",
+                desc: "Tài khoản khách hoặc sinh viên đang chờ xác minh MSSV.",
+                unlocked: isAdmin || Boolean(s.isGuest) || Boolean(manual.title_guest)
+            },
+            {
+                id: "title_player",
+                group: "Nhóm Danh Hiệu",
+                title: "PLAYER",
+                badgeText: "PLAYER",
+                icon: "fa-user-check",
+                cssClass: "title-player",
+                desc: "Sinh viên đã kích hoạt hồ sơ cá nhân trên hệ thống.",
+                unlocked: isAdmin || Boolean(s.profileActivated) || Boolean(manual.title_player)
+            },
+            {
+                id: "title_soldier",
+                group: "Nhóm Danh Hiệu",
+                title: "SOLDIER",
+                badgeText: "SOLDIER",
+                icon: "fa-shield-virus",
+                cssClass: "title-soldier",
+                desc: "Hoàn thành tối thiểu 3 hoạt động phong trào trong kỳ.",
+                unlocked: isAdmin || s.activitiesCount >= 3 || Boolean(manual.title_soldier)
+            },
+            {
+                id: "title_warrior",
+                group: "Nhóm Danh Hiệu",
+                title: "WARRIOR",
+                badgeText: "WARRIOR",
+                icon: "fa-khanda",
+                cssClass: "title-warrior",
+                desc: "Hoàn thành tối thiểu 8 hoạt động phong trào trong kỳ.",
+                unlocked: isAdmin || s.activitiesCount >= 8 || Boolean(manual.title_warrior)
+            },
+            {
+                id: "title_knight",
+                group: "Nhóm Danh Hiệu",
+                title: "KNIGHT",
+                badgeText: "KNIGHT",
+                icon: "fa-chess-knight",
+                cssClass: "title-knight",
+                desc: "Tham gia đầy đủ các chiến dịch tình nguyện lớn (Mùa hè xanh, Xuân tình nguyện).",
+                unlocked: isAdmin || Boolean(manual.title_knight)
+            },
+            {
+                id: "title_lord",
+                group: "Nhóm Danh Hiệu",
+                title: "LORD",
+                badgeText: "LORD",
+                icon: "fa-landmark",
+                cssClass: "title-lord",
+                desc: "Đạt danh hiệu Sinh viên Tốt cấp khoa / viện / trường.",
+                unlocked: isAdmin || Boolean(manual.title_lord)
+            },
+            {
+                id: "title_queen",
+                group: "Nhóm Danh Hiệu",
+                title: "QUEEN",
+                badgeText: "QUEEN",
+                icon: "fa-chess-queen",
+                cssClass: "title-queen",
+                desc: "Danh hiệu đặc biệt do Admin trao tặng.",
+                unlocked: isAdmin || Boolean(manual.title_queen)
+            },
+            {
+                id: "title_king",
+                group: "Nhóm Danh Hiệu",
+                title: "KING",
+                badgeText: "KING",
+                icon: "fa-crown",
+                cssClass: "title-king",
+                desc: "Danh hiệu đặc biệt do Admin trao tặng.",
+                unlocked: isAdmin || Boolean(manual.title_king)
+            }
+        ];
+
+        // --- D. NHÓM THÀNH TỰU (16 huy hiệu) ---
+        const achievementGroup = [
             {
                 id: "night_owl",
-                title: "Cú đêm chăm chỉ",
-                badgeText: "Cú Đêm",
-                cssClass: "ach-night-owl",
+                group: "Nhóm Thành Tựu",
+                title: "NIGHT OWL",
+                badgeText: "NIGHT OWL",
                 icon: "fa-moon",
+                cssClass: "ach-night-owl",
                 desc: "Đăng nhập và cập nhật sổ rèn luyện sau 23h đêm.",
                 unlocked: isAdmin || Boolean(s.nightOwl)
             },
             {
-                id: isStreak30 ? "streak_30" : "streak_7",
-                title: isStreak30 ? "Kẻ săn chuỗi (Streak 30)" : "Kẻ săn chuỗi (Streak 7)",
-                badgeText: isStreak30 ? "Streak 30 🔥" : "Streak 7",
-                cssClass: isStreak30 ? "ach-streak-30" : "ach-streak-7",
-                icon: "fa-fire-alt",
-                desc: `Mở web liên tiếp ${isStreak30 ? 30 : 7} ngày không đứt quãng (Hiện tại: ${s.streak} ngày).`,
-                unlocked: isStreak7
+                id: "early_bird",
+                group: "Nhóm Thành Tựu",
+                title: "EARLY BIRD",
+                badgeText: "EARLY BIRD",
+                icon: "fa-sun",
+                cssClass: "ach-early-bird",
+                desc: "Đăng nhập và cập nhật sổ rèn luyện khung 05:00 – 07:00 sáng.",
+                unlocked: isAdmin || Boolean(s.earlyBird) || Boolean(manual.early_bird)
             },
             {
-                id: "sv5t",
-                title: "Sinh viên 5 Tốt",
-                badgeText: "SV 5 Tốt",
-                cssClass: "ach-sv5t",
-                icon: "fa-star",
-                desc: "Hoàn thành đủ 100% checklist tiêu chí Sinh viên 5 Tốt trong app.",
-                unlocked: isAdmin || Boolean(s.sv5t)
+                id: "streak_7",
+                group: "Nhóm Thành Tựu",
+                title: "STREAK 7",
+                badgeText: "STREAK 7",
+                icon: "fa-fire",
+                cssClass: "ach-streak-7",
+                desc: `Mở web liên tiếp 7 ngày không đứt quãng (Hiện tại: ${streak} ngày).`,
+                unlocked: isAdmin || streak >= 7
+            },
+            {
+                id: "streak_30",
+                group: "Nhóm Thành Tựu",
+                title: "STREAK 30",
+                badgeText: "STREAK 30",
+                icon: "fa-fire-alt",
+                cssClass: "ach-streak-30",
+                desc: `Mở web liên tiếp 30 ngày không đứt quãng (Hiện tại: ${streak} ngày).`,
+                unlocked: isAdmin || streak >= 30
+            },
+            {
+                id: "streak_50",
+                group: "Nhóm Thành Tựu",
+                title: "STREAK 50",
+                badgeText: "STREAK 50",
+                icon: "fa-fire-alt",
+                cssClass: "ach-streak-50",
+                desc: `Duy trì chuỗi đăng nhập liên tiếp 50 ngày (Hiện tại: ${streak} ngày).`,
+                unlocked: isAdmin || streak >= 50
+            },
+            {
+                id: "streak_100",
+                group: "Nhóm Thành Tựu",
+                title: "STREAK 100",
+                badgeText: "STREAK 100",
+                icon: "fa-meteor",
+                cssClass: "ach-streak-100",
+                desc: `Duy trì chuỗi đăng nhập liên tiếp 100 ngày (Hiện tại: ${streak} ngày).`,
+                unlocked: isAdmin || streak >= 100
+            },
+            {
+                id: "streak_150",
+                group: "Nhóm Thành Tựu",
+                title: "STREAK 150",
+                badgeText: "STREAK 150",
+                icon: "fa-meteor",
+                cssClass: "ach-streak-150",
+                desc: `Duy trì chuỗi đăng nhập liên tiếp 150 ngày (Hiện tại: ${streak} ngày).`,
+                unlocked: isAdmin || streak >= 150
+            },
+            {
+                id: "streak_200",
+                group: "Nhóm Thành Tựu",
+                title: "STREAK 200",
+                badgeText: "STREAK 200",
+                icon: "fa-bolt",
+                cssClass: "ach-streak-200",
+                desc: `Duy trì chuỗi đăng nhập liên tiếp 200 ngày (Hiện tại: ${streak} ngày).`,
+                unlocked: isAdmin || streak >= 200
+            },
+            {
+                id: "streak_300",
+                group: "Nhóm Thành Tựu",
+                title: "STREAK 300",
+                badgeText: "STREAK 300",
+                icon: "fa-sun",
+                cssClass: "ach-streak-300",
+                desc: `Duy trì chuỗi đăng nhập liên tiếp 300 ngày (Hiện tại: ${streak} ngày).`,
+                unlocked: isAdmin || streak >= 300
+            },
+            {
+                id: "streak_500",
+                group: "Nhóm Thành Tựu",
+                title: "STREAK 500",
+                badgeText: "STREAK 500",
+                icon: "fa-crown",
+                cssClass: "ach-streak-500",
+                desc: `Duy trì chuỗi đăng nhập liên tiếp 500 ngày (Hiện tại: ${streak} ngày).`,
+                unlocked: isAdmin || streak >= 500
+            },
+            {
+                id: "perfectionist",
+                group: "Nhóm Thành Tựu",
+                title: "PERFECTIONIST",
+                badgeText: "PERFECTIONIST",
+                icon: "fa-check-double",
+                cssClass: "ach-perfectionist",
+                desc: "Đạt 100% minh chứng hợp lệ trong một học kỳ.",
+                unlocked: isAdmin || Boolean(manual.perfectionist)
+            },
+            {
+                id: "rising_star",
+                group: "Nhóm Thành Tựu",
+                title: "RISING STAR",
+                badgeText: "RISING STAR",
+                icon: "fa-chart-line",
+                cssClass: "ach-rising-star",
+                desc: "Điểm rèn luyện học kỳ tăng ít nhất 15 điểm so với kỳ liền trước.",
+                unlocked: isAdmin || Boolean(s.risingStar) || Boolean(manual.rising_star)
+            },
+            {
+                id: "max_score",
+                group: "Nhóm Thành Tựu",
+                title: "MAX SCORE",
+                badgeText: "MAX SCORE",
+                icon: "fa-award",
+                cssClass: "ach-max-score",
+                desc: "Lần đầu tiên đạt điểm rèn luyện tuyệt đối 100/100 trong một học kỳ.",
+                unlocked: isAdmin || s.c100 >= 1 || Boolean(manual.max_score)
+            },
+            {
+                id: "volunteer",
+                group: "Nhóm Thành Tựu",
+                title: "VOLUNTEER",
+                badgeText: "VOLUNTEER",
+                icon: "fa-hand-holding-heart",
+                cssClass: "ach-volunteer",
+                desc: "Tích lũy từ 5 hoạt động tình nguyện / công tác xã hội trở lên.",
+                unlocked: isAdmin || s.volunteerCount >= 5 || Boolean(manual.volunteer)
+            },
+            {
+                id: "all_rounder",
+                group: "Nhóm Thành Tựu",
+                title: "ALL-ROUNDER",
+                badgeText: "ALL-ROUNDER",
+                icon: "fa-shapes",
+                cssClass: "ach-all-rounder",
+                desc: "Có điểm tối đa ở tất cả các mục đánh giá trong bảng ĐRL.",
+                unlocked: isAdmin || Boolean(manual.all_rounder)
+            },
+            {
+                id: "comeback",
+                group: "Nhóm Thành Tựu",
+                title: "COMEBACK",
+                badgeText: "COMEBACK",
+                icon: "fa-redo-alt",
+                cssClass: "ach-comeback",
+                desc: "Quay lại đăng nhập và cập nhật sổ sau hơn 30 ngày gián đoạn.",
+                unlocked: isAdmin || Boolean(s.comeback) || Boolean(manual.comeback)
             }
         ];
 
-        const eventAchievements = EVENT_BADGES.map(ev => ({
-            id: ev.id,
-            title: ev.title,
-            badgeText: ev.badgeText,
-            emoji: ev.emoji,
-            cssClass: ev.cssClass,
-            desc: ev.desc,
-            unlocked: isAdmin || Boolean(unlockedEvents[ev.id])
-        }));
+        // --- E. NHÓM MẠNG XÃ HỘI (6 huy hiệu) ---
+        const socialGroup = [
+            {
+                id: "social_facebook",
+                group: "Nhóm Mạng Xã Hội",
+                title: "FACEBOOK",
+                badgeText: "FACEBOOK",
+                icon: "fab fa-facebook-f",
+                rawIcon: true,
+                cssClass: "social-facebook",
+                desc: "Huy hiệu kết nối cộng đồng Facebook (do Admin cấp).",
+                unlocked: isAdmin || Boolean(manual.social_facebook)
+            },
+            {
+                id: "social_youtube",
+                group: "Nhóm Mạng Xã Hội",
+                title: "YOUTUBE",
+                badgeText: "YOUTUBE",
+                icon: "fab fa-youtube",
+                rawIcon: true,
+                cssClass: "social-youtube",
+                desc: "Huy hiệu nhà sáng tạo nội dung YouTube (do Admin cấp).",
+                unlocked: isAdmin || Boolean(manual.social_youtube)
+            },
+            {
+                id: "social_tiktok",
+                group: "Nhóm Mạng Xã Hội",
+                title: "TIKTOK",
+                badgeText: "TIKTOK",
+                icon: "fab fa-tiktok",
+                rawIcon: true,
+                cssClass: "social-tiktok",
+                desc: "Huy hiệu xu hướng TikTok (do Admin cấp).",
+                unlocked: isAdmin || Boolean(manual.social_tiktok)
+            },
+            {
+                id: "social_discord",
+                group: "Nhóm Mạng Xã Hội",
+                title: "DISCORD",
+                badgeText: "DISCORD",
+                icon: "fab fa-discord",
+                rawIcon: true,
+                cssClass: "social-discord",
+                desc: "Huy hiệu thành viên máy chủ Discord (do Admin cấp).",
+                unlocked: isAdmin || Boolean(manual.social_discord)
+            },
+            {
+                id: "social_nitro",
+                group: "Nhóm Mạng Xã Hội",
+                title: "NITRO",
+                badgeText: "NITRO",
+                icon: "fa-rocket",
+                cssClass: "social-nitro",
+                desc: "Huy hiệu người ủng hộ Nitro Boost (do Admin cấp).",
+                unlocked: isAdmin || Boolean(manual.social_nitro)
+            },
+            {
+                id: "social_twitch",
+                group: "Nhóm Mạng Xã Hội",
+                title: "TWITCH",
+                badgeText: "TWITCH",
+                icon: "fab fa-twitch",
+                rawIcon: true,
+                cssClass: "social-twitch",
+                desc: "Huy hiệu đối tác phát sóng Twitch (do Admin cấp).",
+                unlocked: isAdmin || Boolean(manual.social_twitch)
+            }
+        ];
 
-        return [...baseAchievements, ...eventAchievements];
+        // --- F. NHÓM CÁC NGÀY LỄ (17 ngày cố định + Exam Survivor mùa thi tháng 3-4) ---
+        const holidayGroup = [
+            ...EVENT_BADGES.map(ev => ({
+                id: ev.id,
+                group: "Nhóm Các Ngày Lễ",
+                title: ev.title,
+                badgeText: ev.badgeText,
+                emoji: ev.emoji,
+                cssClass: ev.cssClass,
+                desc: ev.desc,
+                unlocked: isAdmin || Boolean(manual[ev.id])
+            })),
+            {
+                id: "exam_survivor",
+                group: "Nhóm Các Ngày Lễ",
+                title: "EXAM SURVIVOR",
+                badgeText: "EXAM SURVIVOR",
+                emoji: "📚",
+                cssClass: "ach-exam-survivor",
+                desc: "Đăng nhập cập nhật sổ giữa cao điểm mùa thi cuối kỳ từ tháng 3–4.",
+                unlocked: isAdmin || Boolean(manual.exam_survivor)
+            }
+        ];
+
+        // Tính tổng số huy hiệu đã mở khóa để xét Nhóm Độ Hiếm
+        const preCountList = [
+            ...specialGroup,
+            ...staffGroup,
+            ...titleGroup,
+            ...achievementGroup,
+            ...socialGroup,
+            ...holidayGroup
+        ];
+        const unlockedAchsCount = preCountList.filter(item => item.unlocked).length;
+        const unlockedNonBedrockTiers = TIERS.filter(t => t.id !== "bedrock" && (isAdmin || t.check(s))).length;
+        const specialOwnedCount = specialGroup.filter(item => item.unlocked).length;
+
+        // Tính lũy tiến cả huy hiệu Độ Hiếm + Bedrock để tổng đạt đúng 91/91
+        const rarityThresholds = [5, 10, 15, 25, 35, 55, 85];
+        let totalOwnedBadges = unlockedAchsCount + unlockedNonBedrockTiers;
+        let prevTotal = -1;
+        while (totalOwnedBadges !== prevTotal) {
+            prevTotal = totalOwnedBadges;
+            const rarityUnlocked = rarityThresholds.filter(th => isAdmin || totalOwnedBadges >= th).length
+                + ((isAdmin || specialOwnedCount >= 5 || Boolean(manual.rarity_limited)) ? 1 : 0);
+            const allNonBedrockOwned = (unlockedAchsCount === preCountList.length) && (rarityUnlocked === 8);
+            const bedrockUnlocked = (isAdmin || allNonBedrockOwned) ? 1 : 0;
+            totalOwnedBadges = unlockedAchsCount + unlockedNonBedrockTiers + rarityUnlocked + bedrockUnlocked;
+        }
+
+        // --- G. NHÓM ĐỘ HIẾM (8 huy hiệu) ---
+        const rarityGroup = [
+            {
+                id: "rarity_common",
+                group: "Nhóm Độ Hiếm",
+                title: "COMMON",
+                badgeText: "COMMON",
+                icon: "fa-circle",
+                cssClass: "rarity-common",
+                desc: `Sở hữu 5 huy hiệu (Hiện tại: ${totalOwnedBadges}/91 huy hiệu).`,
+                unlocked: isAdmin || totalOwnedBadges >= 5
+            },
+            {
+                id: "rarity_uncommon",
+                group: "Nhóm Độ Hiếm",
+                title: "UNCOMMON",
+                badgeText: "UNCOMMON",
+                icon: "fa-leaf",
+                cssClass: "rarity-uncommon",
+                desc: `Sở hữu 10 huy hiệu (Hiện tại: ${totalOwnedBadges}/91 huy hiệu).`,
+                unlocked: isAdmin || totalOwnedBadges >= 10
+            },
+            {
+                id: "rarity_rare",
+                group: "Nhóm Độ Hiếm",
+                title: "RARE",
+                badgeText: "RARE",
+                icon: "fa-gem",
+                cssClass: "rarity-rare",
+                desc: `Sở hữu 15 huy hiệu (Hiện tại: ${totalOwnedBadges}/91 huy hiệu).`,
+                unlocked: isAdmin || totalOwnedBadges >= 15
+            },
+            {
+                id: "rarity_superrare",
+                group: "Nhóm Độ Hiếm",
+                title: "SUPERRARE",
+                badgeText: "SUPERRARE",
+                icon: "fa-certificate",
+                cssClass: "rarity-superrare",
+                desc: `Sở hữu 25 huy hiệu (Hiện tại: ${totalOwnedBadges}/91 huy hiệu).`,
+                unlocked: isAdmin || totalOwnedBadges >= 25
+            },
+            {
+                id: "rarity_epic",
+                group: "Nhóm Độ Hiếm",
+                title: "EPIC",
+                badgeText: "EPIC",
+                icon: "fa-fire",
+                cssClass: "rarity-epic",
+                desc: `Sở hữu 35 huy hiệu (Hiện tại: ${totalOwnedBadges}/91 huy hiệu).`,
+                unlocked: isAdmin || totalOwnedBadges >= 35
+            },
+            {
+                id: "rarity_legendary",
+                group: "Nhóm Độ Hiếm",
+                title: "LEGENDARY",
+                badgeText: "LEGENDARY",
+                icon: "fa-crown",
+                cssClass: "rarity-legendary",
+                desc: `Sở hữu 55 huy hiệu (Hiện tại: ${totalOwnedBadges}/91 huy hiệu).`,
+                unlocked: isAdmin || totalOwnedBadges >= 55
+            },
+            {
+                id: "rarity_ultimate",
+                group: "Nhóm Độ Hiếm",
+                title: "ULTIMATE",
+                badgeText: "ULTIMATE",
+                icon: "fa-dragon",
+                cssClass: "rarity-ultimate",
+                desc: `Sở hữu 85 huy hiệu (Hiện tại: ${totalOwnedBadges}/91 huy hiệu).`,
+                unlocked: isAdmin || totalOwnedBadges >= 85
+            },
+            {
+                id: "rarity_limited",
+                group: "Nhóm Độ Hiếm",
+                title: "LIMITED",
+                badgeText: "LIMITED",
+                icon: "fa-star",
+                cssClass: "rarity-limited srl-shimmer",
+                desc: `Sở hữu 5 huy hiệu nhóm đặc biệt (Hiện tại: ${specialOwnedCount}/5).`,
+                unlocked: isAdmin || specialOwnedCount >= 5 || Boolean(manual.rarity_limited)
+            }
+        ];
+
+        return [
+            ...specialGroup,
+            ...staffGroup,
+            ...titleGroup,
+            ...rarityGroup,
+            ...achievementGroup,
+            ...socialGroup,
+            ...holidayGroup
+        ];
     }
 
-    function renderBadgeIcon(item) {
-        if (item.emoji) {
-            return `<span class="srl-emoji">${item.emoji}</span>`;
+    function renderBadgeContent(item, textLabel) {
+        if (item.img && item.fullImage) {
+            return `<img class="srl-full-logo-img" src="${item.img}" alt="${textLabel}">`;
         }
-        return `<i class="fas ${item.icon}"></i>`;
+        if (item.img) {
+            return `<img class="srl-badge-img" src="${item.img}" alt="${textLabel}"><span>${textLabel}</span>`;
+        }
+        if (item.emoji) {
+            return `<span class="srl-emoji">${item.emoji}</span><span>${textLabel}</span>`;
+        }
+        const iconClass = item.rawIcon ? item.icon : `fas ${item.icon}`;
+        return `<i class="${iconClass}"></i><span>${textLabel}</span>`;
     }
 
     // 4. TÌM HUY HIỆU ĐANG ĐƯỢC GẮN (TỐI ĐA 1 CÁI DUY NHẤT)
@@ -275,7 +976,10 @@
                     label: achMatch.badgeText,
                     cssClass: achMatch.cssClass,
                     icon: achMatch.icon,
+                    rawIcon: achMatch.rawIcon,
                     emoji: achMatch.emoji,
+                    img: achMatch.img,
+                    fullImage: achMatch.fullImage,
                     tooltip: `${achMatch.title}: ${achMatch.desc} (Nhấn để đổi huy hiệu)`
                 };
             }
@@ -290,7 +994,7 @@
         };
     }
 
-    // 5. TỰ ĐỘNG NHÚNG CSS
+    // 5. TỰ ĐỘNG NHÚNG CSS (ĐẦY ĐỦ 91 MÃ MÀU RIÊNG BIỆT)
     function injectStyles() {
         if (document.getElementById("srl-membership-css")) return;
         const style = document.createElement("style");
@@ -304,7 +1008,7 @@
                 vertical-align: middle;
             }
 
-            /* Thống nhất kích thước dài rộng đều nhau (144px x 28px) */
+            /* Thống nhất kích thước dài rộng đều nhau (152px x 28px) */
             .srl-badge,
             .ach-pill {
                 position: relative;
@@ -312,7 +1016,7 @@
                 align-items: center;
                 justify-content: center;
                 gap: 6px;
-                width: 144px;
+                width: 152px;
                 height: 28px;
                 padding: 0 10px;
                 border-radius: 999px;
@@ -325,7 +1029,7 @@
                 user-select: none;
                 cursor: pointer;
                 box-sizing: border-box;
-                transition: transform 0.2s ease;
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
             }
             .srl-badge:hover,
             .ach-pill:hover {
@@ -336,18 +1040,65 @@
                 line-height: 1;
                 flex-shrink: 0;
             }
+            .srl-badge-img {
+                height: 16px;
+                width: auto;
+                max-width: 44px;
+                object-fit: contain;
+                flex-shrink: 0;
+                display: block;
+            }
 
-            /* Phiên bản thu gọn đồng đều khi nằm dưới MSSV trong Sidebar */
+            /* Chế độ Full-Image Badge cho Nhóm Đặc Biệt (đồng kích thước 152px x 28px như các nhóm khác) */
+            .ach-pill.is-full-img {
+                width: 152px;
+                height: 28px;
+                padding: 2px 10px;
+            }
+            .srl-full-logo-img {
+                height: 21px;
+                width: auto;
+                max-width: 128px;
+                object-fit: contain;
+                display: block;
+                filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+            }
+
+            /* Phiên bản thu gọn trong Sidebar */
             .sidebar-profile .srl-badge,
             .sidebar-profile .ach-pill {
-                width: 118px;
+                width: 124px;
                 height: 23px;
                 padding: 0 7px;
                 font-size: 9px;
                 gap: 4px;
             }
+            .sidebar-profile .ach-pill.is-full-img {
+                width: 124px;
+                height: 23px;
+                padding: 2px 7px;
+            }
+            .sidebar-profile .srl-full-logo-img {
+                height: 17px;
+                max-width: 106px;
+            }
             .sidebar-profile .srl-emoji {
                 font-size: 10.5px;
+            }
+            .sidebar-profile .srl-badge-img {
+                height: 13px;
+                max-width: 36px;
+            }
+
+            /* Popup Chúc Mừng giữ đúng kích thước đồng bộ */
+            .srl-celeb-badge-showcase .ach-pill.is-full-img {
+                width: 152px;
+                height: 28px;
+                padding: 2px 10px;
+            }
+            .srl-celeb-badge-showcase .srl-full-logo-img {
+                height: 21px;
+                max-width: 128px;
             }
 
             .srl-shimmer::after {
@@ -360,53 +1111,61 @@
                 animation: srlSweep 3.2s infinite ease-in-out;
             }
             @keyframes srlSweep { 0%, 45% { left: -120%; } 100% { left: 180%; } }
-
-            /* 12 Cấp bậc */
-            .tier-member { background: rgba(148,163,184,0.16); color: #475569; border: 1px solid rgba(148,163,184,0.55); }
-            body.dark-mode .tier-member { color: #94a3b8; }
-
-            .tier-standard { background: rgba(56,189,248,0.16); color: #0284c7; border: 1px solid rgba(56,189,248,0.5); }
-            body.dark-mode .tier-standard { color: #38bdf8; }
-
-            .tier-active { background: rgba(16,185,129,0.18); color: #059669; border: 1px solid rgba(16,185,129,0.55); box-shadow: 0 0 10px rgba(16,185,129,0.22); }
-            body.dark-mode .tier-active { color: #10b981; }
-
-            .tier-silver { background: linear-gradient(135deg, #cbd5e1, #f1f5f9); color: #334155; border: 1px solid #94a3b8; }
-            body.dark-mode .tier-silver { background: linear-gradient(135deg, rgba(148,163,184,0.28), rgba(226,232,240,0.35)); color: #e2e8f0; border-color: rgba(226,232,240,0.65); }
-
-            .tier-gold { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #b45309; border: 1px solid #f59e0b; box-shadow: 0 0 12px rgba(245,158,11,0.25); }
-            body.dark-mode .tier-gold { background: linear-gradient(135deg, rgba(245,158,11,0.25), rgba(253,224,71,0.28)); color: #fbbf24; border-color: rgba(251,191,36,0.65); }
-
-            .tier-elite { background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; border: 1px solid #38bdf8; box-shadow: 0 0 14px rgba(37,99,235,0.4); }
-            .tier-legend { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; border: 1px solid #c084fc; animation: srlPurple 2.6s infinite ease-in-out; }
-            @keyframes srlPurple { 0%, 100% { box-shadow: 0 0 8px rgba(168,85,247,0.35); } 50% { box-shadow: 0 0 18px rgba(192,132,252,0.75); } }
-
-            .tier-diamond { background: linear-gradient(135deg, #06b6d4 0%, #bae6fd 50%, #3b82f6 100%); color: #082f49; border: 1px solid #e0f2fe; box-shadow: 0 0 16px rgba(6,182,212,0.55); }
-            .tier-vip { background: linear-gradient(135deg, #e11d48 0%, #fb7185 55%, #f59e0b 100%); color: #fff; border: 1.5px solid #fde68a; box-shadow: 0 0 16px rgba(225,29,72,0.5); }
-
-            .tier-vvip {
-                background: linear-gradient(90deg, #38bdf8, #818cf8, #ec4899, #f59e0b, #38bdf8);
-                background-size: 250% auto;
-                color: #fff; border: 1.5px solid rgba(255,255,255,0.75);
-                box-shadow: 0 0 18px rgba(236,72,153,0.5);
-                animation: srlHolo 3s linear infinite;
-            }
             @keyframes srlHolo { to { background-position: 250% center; } }
 
-            .tier-master {
-                background: #0f172a; border: 1.5px solid #f97316;
-                box-shadow: 0 0 16px rgba(249,115,22,0.65);
-            }
-            .tier-master span, .tier-master i {
-                background: linear-gradient(90deg, #fde047, #f97316, #fde047);
-                background-size: 200% auto;
-                -webkit-background-clip: text; background-clip: text;
-                -webkit-text-fill-color: transparent;
-                animation: srlHolo 2.5s linear infinite;
-            }
+            /* =========================================================
+               1. NHÓM CƠ BẢN (23 CẤP BẬC)
+               ========================================================= */
+            .tier-member { background: #ECEFF1; color: #37474F; border: 1px solid #CFD8DC; }
+            .tier-stone { background: linear-gradient(135deg, #78909C, #B0BEC5); color: #FFFFFF; border: 1px solid #CFD8DC; }
+            .tier-standard { background: #E1F5FE; color: #0277BD; border: 1px solid #81D4FA; }
+            .tier-coal { background: linear-gradient(135deg, #263238, #455A64); color: #ECEFF1; border: 1px solid #607D8B; }
+            .tier-active { background: #E0F2F1; color: #00695C; border: 1px solid #80CBC4; box-shadow: 0 0 10px rgba(0, 105, 92, 0.18); }
+            .tier-iron { background: linear-gradient(135deg, #CFD8DC, #ECEFF1); color: #263238; border: 1px solid #B0BEC5; }
+            .tier-silver { background: linear-gradient(135deg, #E8EAF6, #CFD8DC); color: #263238; border: 1px solid #9FA8DA; }
+            .tier-titanium { background: linear-gradient(135deg, #0288D1, #00E5FF); color: #FFFFFF; border: 1px solid #84FFFF; box-shadow: 0 0 12px rgba(0, 229, 255, 0.35); }
+            .tier-copper { background: linear-gradient(135deg, #BF360C, #E67E22); color: #FFFFFF; border: 1px solid #FFAB91; }
+            .tier-gold { background: linear-gradient(135deg, #FFF8E1, #FFE082); color: #8D6E00; border: 1px solid #FFD54F; box-shadow: 0 0 12px rgba(255, 193, 7, 0.35); }
+            .tier-elite { background: linear-gradient(135deg, #1565C0, #0288D1); color: #FFFFFF; border: 1px solid #4FC3F7; box-shadow: 0 0 12px rgba(21, 101, 192, 0.4); }
+            .tier-emerald { background: linear-gradient(135deg, #2E7D32, #66BB6A); color: #FFFFFF; border: 1px solid #A5D6A7; box-shadow: 0 0 12px rgba(46, 125, 50, 0.4); }
+            .tier-legend { background: linear-gradient(135deg, #7B1FA2, #9C27B0); color: #FFFFFF; border: 1px solid #CE93D8; box-shadow: 0 0 14px rgba(156, 39, 176, 0.45); }
+            .tier-diamond { background: linear-gradient(135deg, #26C6DA, #42A5F5); color: #0D1B2A; border: 1px solid #B2EBF2; box-shadow: 0 0 14px rgba(38, 198, 218, 0.5); }
+            .tier-vip { background: linear-gradient(135deg, #FF3D54, #FF9100); color: #FFFFFF; border: 1px solid #FFD180; box-shadow: 0 0 14px rgba(255, 61, 84, 0.45); }
+            /* VIP+ đã tách màu khỏi Titanium sang Đỏ Vàng Rực */
+            .tier-vip-plus { background: linear-gradient(135deg, #FF1744, #FF9100, #FFD740); color: #1A1A1A; border: 1.5px solid #FFF59D; box-shadow: 0 0 16px rgba(255, 145, 0, 0.55); }
+            .tier-netherite { background: linear-gradient(135deg, #1A237E, #3949AB); color: #FFFFFF; border: 1px solid #7986CB; box-shadow: 0 0 14px rgba(57, 73, 171, 0.5); }
+            .tier-vvip { background: linear-gradient(135deg, #9575CD, #FF7043); color: #FFFFFF; border: 1.5px solid #FFCCBC; box-shadow: 0 0 16px rgba(255, 112, 67, 0.5); }
+            .tier-obsidian { background: linear-gradient(135deg, #4A148C, #8E24AA); color: #FFFFFF; border: 1px solid #BA68C8; box-shadow: 0 0 14px rgba(142, 36, 170, 0.5); }
+            .tier-mvp { background: linear-gradient(135deg, #E91E63, #651FFF); color: #FFFFFF; border: 1.5px solid #F48FB1; box-shadow: 0 0 16px rgba(233, 30, 99, 0.5); }
+            /* MVP+ đã tách màu khỏi Obsidian sang Tím Đậm Chuyển Hồng Ánh Kim */
+            .tier-mvp-plus { background: linear-gradient(135deg, #1E1B4B, #6D28D9, #EC4899); color: #FFFFFF; border: 1.5px solid #F9A8D4; box-shadow: 0 0 18px rgba(236, 72, 153, 0.55); }
+            .tier-master { background: linear-gradient(135deg, #121212, #261812); color: #FFB300; border: 1.5px solid #FFB300; box-shadow: 0 0 16px rgba(255, 179, 0, 0.55); }
+            .tier-bedrock { background: linear-gradient(135deg, #121212, #37474F); color: #FFFFFF; border: 1.5px solid #90A4AE; box-shadow: 0 0 16px rgba(55, 71, 79, 0.65); }
 
-            /* Huy hiệu ADMIN: Đỏ đậm huyết dụ (Crimson Ruby) + Viền đen ánh đỏ vàng + Vương miện */
-            .tier-admin {
+            /* =========================================================
+               2. NHÓM QUẢN TRỊ (9 HUY HIỆU - HIỆU ỨNG QUÉT ÁNH KIM & HÀO QUANG)
+               ========================================================= */
+            .role-owner, .role-admin, .role-staff, .role-developer,
+            .role-moderator, .role-supporter, .role-helper, .role-builder, .role-artist {
+                animation: srlStaffAura 2.8s ease-in-out infinite;
+            }
+            .role-owner::after, .role-admin::after, .role-staff::after, .role-developer::after,
+            .role-moderator::after, .role-supporter::after, .role-helper::after, .role-builder::after, .role-artist::after {
+                content: "";
+                position: absolute;
+                top: 0; left: -120%;
+                width: 55%; height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+                transform: skewX(-22deg);
+                animation: srlSweep 2.8s infinite ease-in-out;
+                pointer-events: none;
+            }
+            @keyframes srlStaffAura {
+                0%, 100% { filter: brightness(1); }
+                50% { filter: brightness(1.16); }
+            }
+            .role-owner { background: linear-gradient(135deg, #E53935, #9B0000); color: #FFFFFF; border: 1.5px solid #FFCDD2; box-shadow: 0 0 14px rgba(229, 57, 53, 0.65); }
+            .role-admin {
                 background: linear-gradient(135deg, #450a0a 0%, #991b1b 35%, #dc2626 55%, #7f1d1d 80%, #2a0404 100%);
                 background-size: 200% auto;
                 color: #fff;
@@ -417,12 +1176,12 @@
                     inset 0 0 8px rgba(0, 0, 0, 0.65);
                 animation: srlAdminPulse 2.4s infinite ease-in-out, srlHolo 4s linear infinite;
             }
-            .tier-admin i {
+            .role-admin i {
                 color: #fde047;
                 filter: drop-shadow(0 0 5px rgba(253, 224, 71, 0.95));
                 animation: srlAdminCrown 2.4s infinite ease-in-out;
             }
-            .tier-admin span {
+            .role-admin span {
                 background: linear-gradient(90deg, #ffffff 0%, #fef08a 50%, #ffffff 100%);
                 background-size: 200% auto;
                 -webkit-background-clip: text;
@@ -430,6 +1189,7 @@
                 -webkit-text-fill-color: transparent;
                 font-weight: 900;
                 letter-spacing: 1px;
+                text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
                 animation: srlHolo 2.5s linear infinite;
             }
             @keyframes srlAdminPulse {
@@ -446,37 +1206,348 @@
                 0%, 100% { transform: scale(1); }
                 50% { transform: scale(1.15); }
             }
+            .role-staff { background: linear-gradient(135deg, #EF6C00, #FFA726); color: #FFFFFF; border: 1px solid #FFE0B2; }
+            .role-developer { background: linear-gradient(135deg, #E65100, #FF9800); color: #FFFFFF; border: 1px solid #FFCC80; }
+            .role-moderator { background: linear-gradient(135deg, #1A237E, #283593); color: #FFFFFF; border: 1px solid #9FA8DA; }
+            .role-supporter { background: linear-gradient(135deg, #F57F17, #FBC02D); color: #1F1F1F; border: 1px solid #FFF59D; }
+            .role-helper { background: linear-gradient(135deg, #FFB300, #FFE082); color: #263238; border: 1px solid #FFF8E1; }
+            .role-builder { background: linear-gradient(135deg, #FDD835, #FFF59D); color: #263238; border: 1px solid #FFFDE7; }
+            /* ARTIST đã tách màu khỏi Helper sang Cam Hồng Sáng Tạo */
+            .role-artist { background: linear-gradient(135deg, #FF6F00, #EC407A); color: #FFFFFF; border: 1px solid #F8BBD0; }
 
-            /* 3 Thành tựu hoạt động */
-            .ach-night-owl { background: linear-gradient(135deg, #1e1b4b, #312e81); color: #fde047; border: 1px solid rgba(253,224,71,0.65); }
-            .ach-streak-7 { background: rgba(249,115,22,0.18); color: #ea580c; border: 1px solid rgba(251,146,60,0.65); }
-            body.dark-mode .ach-streak-7 { color: #fb923c; }
-            .ach-streak-30 { background: linear-gradient(135deg, #ea580c, #dc2626); color: #fef08a; border: 1px solid #fde047; }
-            .ach-sv5t { background: linear-gradient(135deg, #0284c7, #0d9488); color: #fff; border: 1px solid #fde047; }
-            .ach-sv5t i { color: #fde047; }
+            /* =========================================================
+               3. NHÓM DANH HIỆU (9 HUY HIỆU)
+               ========================================================= */
+            .title-sv5t { background: linear-gradient(135deg, #0072B5, #00A878); color: #FFFFFF; border: 1px solid #A7F3D0; }
+            .title-guest { background: linear-gradient(135deg, #424242, #757575); color: #FFFFFF; border: 1px solid #BDBDBD; }
+            .title-player { background: linear-gradient(135deg, #616161, #9E9E9E); color: #FFFFFF; border: 1px solid #E0E0E0; }
+            /* SOLDIER đã tách màu khỏi Player sang Xám Rêu Quân Đội */
+            .title-soldier { background: linear-gradient(135deg, #4E5D4E, #78909C); color: #FFFFFF; border: 1px solid #B0BEC5; }
+            .title-warrior { background: linear-gradient(135deg, #1976D2, #42A5F5); color: #FFFFFF; border: 1px solid #90CAF9; }
+            /* KNIGHT đã tách màu khỏi Iron sang Ánh Thép Giáp Trụ 3 Điểm Sáng */
+            .title-knight { background: linear-gradient(135deg, #90A4AE, #ECEFF1, #90A4AE); color: #102027; border: 1px solid #CFD8DC; }
+            .title-lord { background: linear-gradient(135deg, #6A1B9A, #9C27B0); color: #FFFFFF; border: 1px solid #E1BEE7; }
+            .title-queen { background: linear-gradient(135deg, #D81B60, #F06292); color: #FFFFFF; border: 1px solid #F8BBD0; box-shadow: 0 0 12px rgba(216, 27, 96, 0.45); }
+            .title-king { background: linear-gradient(135deg, #C62828, #EF5350); color: #FFFFFF; border: 1.5px solid #FFD54F; box-shadow: 0 0 14px rgba(198, 40, 40, 0.5); }
 
-            /* 12 Huy hiệu Sự kiện Lễ hội */
-            .ach-christmas { background: linear-gradient(135deg, #15803d, #b91c1c); color: #fff; border: 1px solid #fde047; box-shadow: 0 0 10px rgba(22,163,74,0.35); }
-            .ach-lunar { background: linear-gradient(135deg, #dc2626, #f59e0b); color: #fef08a; border: 1px solid #fde047; box-shadow: 0 0 10px rgba(239,68,68,0.4); }
-            .ach-halloween { background: linear-gradient(135deg, #18181b, #ea580c); color: #fed7aa; border: 1px solid #f97316; box-shadow: 0 0 10px rgba(234,88,12,0.45); }
-            .ach-trick { background: linear-gradient(135deg, #6b21a8, #d97706); color: #fef3c7; border: 1px solid #fbbf24; }
-            .ach-color { background: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4, #10b981); color: #fff; border: 1px solid rgba(255,255,255,0.75); }
-            .ach-midautumn { background: linear-gradient(135deg, #1e1b4b, #b45309); color: #fde68a; border: 1px solid #f59e0b; box-shadow: 0 0 10px rgba(245,158,11,0.35); }
-            .ach-easter { background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff; border: 1px solid #f9a8d4; }
-            .ach-lantern { background: linear-gradient(135deg, #991b1b, #ea580c); color: #fef08a; border: 1px solid #fb923c; box-shadow: 0 0 10px rgba(234,88,12,0.35); }
-            .ach-earth { background: linear-gradient(135deg, #0369a1, #059669); color: #ecfdf5; border: 1px solid #34d399; }
-            .ach-valentine { background: linear-gradient(135deg, #be185d, #f43f5e); color: #fff; border: 1px solid #fda4af; box-shadow: 0 0 10px rgba(244,63,94,0.4); }
-            .ach-reunification { background: linear-gradient(135deg, #b91c1c 0%, #dc2626 55%, #f59e0b 100%); color: #fef08a; border: 1px solid #fde047; box-shadow: 0 0 10px rgba(220,38,38,0.45); }
-            .ach-national { background: linear-gradient(135deg, #991b1b 0%, #dc2626 50%, #eab308 100%); color: #ffffff; border: 1.5px solid #fde047; box-shadow: 0 0 12px rgba(234,179,8,0.45); }
+            /* =========================================================
+               4. NHÓM ĐỘ HIẾM (8 HUY HIỆU)
+               ========================================================= */
+            .rarity-common { background: linear-gradient(135deg, #757575, #BDBDBD); color: #FFFFFF; border: 1px solid #E0E0E0; }
+            .rarity-uncommon { background: linear-gradient(135deg, #689F38, #9CCC65); color: #FFFFFF; border: 1px solid #DCEDC8; }
+            .rarity-rare { background: linear-gradient(135deg, #00838F, #26C6DA); color: #FFFFFF; border: 1px solid #B2EBF2; }
+            .rarity-superrare { background: linear-gradient(135deg, #1565C0, #2979FF); color: #FFFFFF; border: 1px solid #82B1FF; box-shadow: 0 0 12px rgba(41, 121, 255, 0.45); }
+            .rarity-epic { background: linear-gradient(135deg, #C2185B, #EC407A); color: #FFFFFF; border: 1px solid #F8BBD0; box-shadow: 0 0 12px rgba(236, 64, 122, 0.45); }
+            .rarity-legendary { background: linear-gradient(135deg, #EF6C00, #FFB300); color: #FFFFFF; border: 1px solid #FFE082; box-shadow: 0 0 14px rgba(255, 179, 0, 0.5); }
+            .rarity-ultimate { background: linear-gradient(135deg, #B71C1C, #E53935); color: #FFFFFF; border: 1.5px solid #FFCDD2; box-shadow: 0 0 16px rgba(229, 57, 53, 0.55); }
+            /* LIMITED (Bổ sung mới: Ngọc lục bảo ánh vàng kim) */
+            .rarity-limited { background: linear-gradient(135deg, #004D40, #00BFA5, #FFD54F); color: #FFFFFF; border: 1.5px solid #FFE082; box-shadow: 0 0 16px rgba(0, 191, 165, 0.55); }
 
-            /* Modal Chi tiết - Ẩn thanh cuộn scrollbar nhưng vẫn cuộn chuột bình thường */
+            /* =========================================================
+               5. NHÓM THÀNH TỰU (16 HUY HIỆU)
+               ========================================================= */
+            .ach-night-owl { background: linear-gradient(135deg, #141446, #1E1B5E); color: #FFE082; border: 1px solid rgba(255, 224, 130, 0.6); }
+            .ach-early-bird { background: linear-gradient(135deg, #FFB74D, #4FC3F7); color: #0D1B2A; border: 1px solid #E1F5FE; }
+            .ach-streak-7 { background: linear-gradient(135deg, #FF9800, #FFC107); color: #FFFFFF; border: 1px solid #FFE082; }
+            .ach-streak-30 { background: linear-gradient(135deg, #FF7A00, #E62E00); color: #FFFFFF; border: 1px solid #FFAB91; }
+            /* STREAK 50, 150, 200, 300, 500 (Bổ sung mới) */
+            .ach-streak-50 { background: linear-gradient(135deg, #D81B60, #FF5252); color: #FFFFFF; border: 1px solid #FF8A80; box-shadow: 0 0 12px rgba(216, 27, 96, 0.45); }
+            .ach-streak-100 { background: linear-gradient(135deg, #B71C1C, #311B92); color: #FFFFFF; border: 1px solid #B388FF; box-shadow: 0 0 14px rgba(183, 28, 28, 0.5); }
+            .ach-streak-150 { background: linear-gradient(135deg, #6A1B9A, #E040FB); color: #FFFFFF; border: 1px solid #EA80FC; box-shadow: 0 0 14px rgba(224, 64, 251, 0.5); }
+            .ach-streak-200 { background: linear-gradient(135deg, #00838F, #00E5FF); color: #0D1B2A; border: 1px solid #84FFFF; box-shadow: 0 0 14px rgba(0, 229, 255, 0.5); }
+            .ach-streak-300 { background: linear-gradient(135deg, #FF6F00, #FFD740, #FFF8E1); color: #261812; border: 1.5px solid #FFE57F; box-shadow: 0 0 16px rgba(255, 215, 64, 0.55); }
+            .ach-streak-500 { background: linear-gradient(135deg, #0F172A, #7C3AED, #F59E0B); color: #FFFFFF; border: 1.5px solid #FDE047; box-shadow: 0 0 18px rgba(124, 58, 237, 0.65); }
+            .ach-perfectionist { background: linear-gradient(135deg, #00897B, #43A047); color: #FFFFFF; border: 1px solid #A5D6A7; }
+            .ach-rising-star { background: linear-gradient(135deg, #5E35B1, #EC407A); color: #FFFFFF; border: 1px solid #F48FB1; }
+            .ach-max-score { background: linear-gradient(135deg, #FFD600, #D50000); color: #FFFFFF; border: 1px solid #FFE57F; box-shadow: 0 0 14px rgba(213, 0, 0, 0.45); }
+            .ach-volunteer { background: linear-gradient(135deg, #7CB342, #2E7D32); color: #FFFFFF; border: 1px solid #C5E1A5; }
+            .ach-all-rounder { background: linear-gradient(135deg, #FF8A80, #82B1FF, #B9F6CA); color: #1A237E; border: 1px solid #FFFFFF; }
+            .ach-comeback { background: linear-gradient(135deg, #8E24AA, #F06292); color: #FFFFFF; border: 1px solid #F8BBD0; }
+
+            /* =========================================================
+               6. NHÓM MẠNG XÃ HỘI (6 HUY HIỆU)
+               ========================================================= */
+            .social-facebook { background: linear-gradient(135deg, #1877F2, #0D47A1); color: #FFFFFF; border: 1px solid #90CAF9; }
+            .social-youtube { background: linear-gradient(135deg, #FF0000, #C62828); color: #FFFFFF; border: 1px solid #FFCDD2; }
+            .social-tiktok { background: linear-gradient(135deg, #111111, #263238); color: #FFFFFF; border: 1px solid #00F2FE; }
+            .social-discord { background: linear-gradient(135deg, #5865F2, #404EED); color: #FFFFFF; border: 1px solid #C5CAE9; }
+            .social-nitro { background: linear-gradient(135deg, #FF73FA, #B84592); color: #FFFFFF; border: 1px solid #F8BBD0; }
+            .social-twitch { background: linear-gradient(135deg, #9146FF, #6441A5); color: #FFFFFF; border: 1px solid #D1C4E9; }
+
+            /* =========================================================
+               7. NHÓM CÁC NGÀY LỄ (18 HUY HIỆU - HIỆU ỨNG LẤP LÁNH LỄ HỘI)
+               ========================================================= */
+            .ach-lunar, .ach-student-day, .ach-color, .ach-valentine, .ach-womens-day,
+            .ach-youth-union, .ach-easter, .ach-earth, .ach-reunification, .ach-exam-survivor,
+            .ach-lantern, .ach-midautumn, .ach-national, .ach-back-to-school, .ach-trick,
+            .ach-halloween, .ach-teachers-day, .ach-christmas {
+                box-shadow: 0 0 12px rgba(255, 215, 100, 0.42);
+                animation: srlHolidaySparkle 3.2s ease-in-out infinite;
+            }
+            .ach-lunar::after, .ach-student-day::after, .ach-color::after, .ach-valentine::after, .ach-womens-day::after,
+            .ach-youth-union::after, .ach-easter::after, .ach-earth::after, .ach-reunification::after, .ach-exam-survivor::after,
+            .ach-lantern::after, .ach-midautumn::after, .ach-national::after, .ach-back-to-school::after, .ach-trick::after,
+            .ach-halloween::after, .ach-teachers-day::after, .ach-christmas::after {
+                content: "";
+                position: absolute;
+                top: 0; left: -120%;
+                width: 60%; height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 250, 210, 0.55), transparent);
+                transform: skewX(-22deg);
+                animation: srlSweep 3.4s infinite ease-in-out;
+                pointer-events: none;
+            }
+            .ach-lunar .srl-emoji, .ach-student-day .srl-emoji, .ach-color .srl-emoji, .ach-valentine .srl-emoji,
+            .ach-womens-day .srl-emoji, .ach-youth-union .srl-emoji, .ach-easter .srl-emoji, .ach-earth .srl-emoji,
+            .ach-reunification .srl-emoji, .ach-exam-survivor .srl-emoji, .ach-lantern .srl-emoji, .ach-midautumn .srl-emoji,
+            .ach-national .srl-emoji, .ach-back-to-school .srl-emoji, .ach-trick .srl-emoji, .ach-halloween .srl-emoji,
+            .ach-teachers-day .srl-emoji, .ach-christmas .srl-emoji {
+                display: inline-block;
+                animation: srlEmojiFloat 2.4s ease-in-out infinite;
+            }
+            @keyframes srlHolidaySparkle {
+                0%, 100% { filter: brightness(1) saturate(1); }
+                50% { filter: brightness(1.15) saturate(1.2); }
+            }
+            @keyframes srlEmojiFloat {
+                0%, 100% { transform: translateY(0) scale(1); }
+                50% { transform: translateY(-1.5px) scale(1.15); }
+            }
+            .ach-lunar { background: linear-gradient(135deg, #E52D27, #F5AF19); color: #FFFFFF; border: 1px solid #FFE082; }
+            .ach-student-day { background: linear-gradient(135deg, #0052D4, #65C7F7); color: #FFFFFF; border: 1px solid #B3E5FC; }
+            .ach-color { background: linear-gradient(135deg, #D53369, #00B4DB, #11998E); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.75); }
+            .ach-valentine { background: linear-gradient(135deg, #C31432, #F64F59); color: #FFFFFF; border: 1px solid #FFCDD2; }
+            .ach-womens-day { background: linear-gradient(135deg, #EC407A, #AB47BC); color: #FFFFFF; border: 1px solid #F8BBD0; }
+            .ach-youth-union { background: linear-gradient(135deg, #0D47A1, #00897B); color: #FFFFFF; border: 1px solid #80CBC4; }
+            .ach-easter { background: linear-gradient(135deg, #D442B4, #8E44AD); color: #FFFFFF; border: 1px solid #F3E5F5; }
+            .ach-earth { background: linear-gradient(135deg, #008080, #16A085); color: #FFFFFF; border: 1px solid #A7F3D0; }
+            .ach-reunification { background: linear-gradient(135deg, #D32F2F, #F57C00); color: #FFFFFF; border: 1px solid #FFE0B2; }
+            .ach-exam-survivor { background: linear-gradient(135deg, #37474F, #00B0FF); color: #FFFFFF; border: 1px solid #80D8FF; }
+            .ach-lantern { background: linear-gradient(135deg, #C0392B, #E67E22); color: #FFFFFF; border: 1px solid #FAD7A0; }
+            .ach-midautumn { background: linear-gradient(135deg, #2C1E38, #B76E14); color: #FFFFFF; border: 1px solid #FDE68A; }
+            .ach-national { background: linear-gradient(135deg, #C62828, #F9A825); color: #FFFFFF; border: 1px solid #FFF59D; }
+            .ach-back-to-school { background: linear-gradient(135deg, #2E7D32, #C0CA33); color: #FFFFFF; border: 1px solid #E6EE9C; }
+            .ach-trick { background: linear-gradient(135deg, #6A1B9A, #D84315); color: #FFFFFF; border: 1px solid #FFCCBC; }
+            .ach-halloween { background: linear-gradient(135deg, #2B1B17, #D35400); color: #FFFFFF; border: 1px solid #F39C12; }
+            .ach-teachers-day { background: linear-gradient(135deg, #1565C0, #FFB300); color: #FFFFFF; border: 1px solid #FFE082; }
+            .ach-christmas { background: linear-gradient(135deg, #1B6B3A, #A91D22); color: #FFFFFF; border: 1px solid #FDE047; }
+
+            /* =========================================================
+               8. NHÓM ĐẶC BIỆT (2 LOGO HONKAI FULL-IMAGE)
+               ========================================================= */
+            .ach-star-rail::after, .ach-nexus-anima::after {
+                content: "";
+                position: absolute;
+                top: 0; left: -120%;
+                width: 60%; height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+                transform: skewX(-22deg);
+                animation: srlSweep 3s infinite ease-in-out;
+                pointer-events: none;
+            }
+            .ach-star-rail {
+                background: linear-gradient(135deg, #090D16, #172554, #312E81);
+                color: #FFFFFF;
+                border: 1.5px solid #7DD3FC;
+                box-shadow: 0 0 14px rgba(56, 189, 248, 0.5), inset 0 0 8px rgba(0, 0, 0, 0.55);
+            }
+            .ach-nexus-anima {
+                background: linear-gradient(135deg, #064E3B, #0F766E, #1E3A8A);
+                color: #FFFFFF;
+                border: 1.5px solid #5EEAD4;
+                box-shadow: 0 0 14px rgba(45, 212, 191, 0.5), inset 0 0 8px rgba(15, 23, 42, 0.45);
+            }
+
+            /* =========================================================
+               KHUNG QUẢN LÝ MÃ CODE DÀNH RIÊNG CHO ADMIN
+               ========================================================= */
+            .srl-admin-code-box {
+                margin-bottom: 16px;
+                padding: 13px 14px;
+                border-radius: 14px;
+                background: linear-gradient(135deg, rgba(153, 27, 27, 0.08), rgba(220, 38, 38, 0.04));
+                border: 1.5px solid rgba(220, 38, 38, 0.35);
+            }
+            .srl-admin-code-head {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                cursor: pointer;
+                user-select: none;
+            }
+            .srl-admin-code-title {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                font-size: 12.5px;
+                font-weight: 900;
+                color: #b91c1c;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+            }
+            .srl-admin-code-body {
+                margin-top: 11px;
+                display: flex;
+                flex-direction: column;
+                gap: 9px;
+            }
+            .srl-admin-grid {
+                display: grid;
+                grid-template-columns: 1fr 110px;
+                gap: 8px;
+            }
+            .srl-admin-select, .srl-admin-field {
+                height: 36px;
+                padding: 0 10px;
+                border-radius: 10px;
+                border: 1.5px solid #cbd5e1;
+                background: #ffffff;
+                color: #0f172a;
+                font-size: 12px;
+                font-weight: 700;
+                outline: none;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .srl-admin-code-row {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .srl-admin-code-input {
+                flex: 1;
+                height: 36px;
+                padding: 0 11px;
+                border-radius: 10px;
+                border: 1.5px solid #cbd5e1;
+                background: #ffffff;
+                color: #0f172a;
+                font-size: 13px;
+                font-weight: 900;
+                letter-spacing: 1.8px;
+                text-transform: uppercase;
+                outline: none;
+            }
+            .srl-admin-icon-btn {
+                height: 36px;
+                padding: 0 11px;
+                border-radius: 10px;
+                border: 1.5px solid #cbd5e1;
+                background: #f8fafc;
+                color: #334155;
+                font-size: 12px;
+                font-weight: 800;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: all 0.15s;
+            }
+            .srl-admin-icon-btn:hover {
+                border-color: #2563eb;
+                color: #2563eb;
+                background: #eff6ff;
+            }
+            .srl-admin-create-btn {
+                height: 36px;
+                padding: 0 14px;
+                border: none;
+                border-radius: 10px;
+                background: linear-gradient(135deg, #dc2626, #991b1b);
+                color: #ffffff;
+                font-size: 12px;
+                font-weight: 800;
+                cursor: pointer;
+                white-space: nowrap;
+                box-shadow: 0 4px 10px rgba(220, 38, 38, 0.28);
+            }
+            .srl-admin-create-btn:hover {
+                filter: brightness(1.08);
+            }
+            .srl-admin-code-list {
+                max-height: 195px;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                margin-top: 4px;
+                padding-right: 2px;
+            }
+            .srl-admin-code-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                padding: 7px 10px;
+                border-radius: 10px;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                font-size: 11.5px;
+            }
+            .srl-code-tag {
+                font-family: monospace;
+                font-size: 12.5px;
+                font-weight: 900;
+                letter-spacing: 1px;
+                padding: 2px 7px;
+                border-radius: 6px;
+                background: #fee2e2;
+                color: #991b1b;
+            }
+            .srl-mini-act {
+                padding: 4px 8px;
+                border-radius: 7px;
+                border: 1px solid #cbd5e1;
+                background: #f8fafc;
+                color: #334155;
+                font-size: 10.5px;
+                font-weight: 800;
+                cursor: pointer;
+            }
+            .srl-mini-act:hover {
+                border-color: #2563eb;
+                color: #2563eb;
+            }
+            .srl-mini-act.danger:hover {
+                border-color: #ef4444;
+                color: #ef4444;
+                background: #fef2f2;
+            }
+            body.dark-mode .srl-admin-code-box {
+                background: linear-gradient(135deg, rgba(153, 27, 27, 0.22), rgba(30, 41, 59, 0.7));
+                border-color: rgba(248, 113, 113, 0.4);
+            }
+            body.dark-mode .srl-admin-code-title { color: #fca5a5; }
+            body.dark-mode .srl-admin-select,
+            body.dark-mode .srl-admin-field,
+            body.dark-mode .srl-admin-code-input {
+                background: rgba(15, 23, 42, 0.85);
+                border-color: rgba(255, 255, 255, 0.18);
+                color: #f8fafc;
+            }
+            body.dark-mode .srl-admin-icon-btn,
+            body.dark-mode .srl-mini-act {
+                background: rgba(255, 255, 255, 0.08);
+                border-color: rgba(255, 255, 255, 0.18);
+                color: #e2e8f0;
+            }
+            body.dark-mode .srl-admin-code-item {
+                background: rgba(15, 23, 42, 0.65);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+            body.dark-mode .srl-code-tag {
+                background: rgba(220, 38, 38, 0.28);
+                color: #fecaca;
+            }
+
+            /* =========================================================
+               MODAL CHI TIẾT PHÂN NHÓM RÕ RÀNG
+               ========================================================= */
             .srl-mem-backdrop {
                 position: fixed; inset: 0; z-index: 2147483640;
                 background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(6px);
                 display: flex; align-items: center; justify-content: center; padding: 16px;
             }
             .srl-mem-modal {
-                width: 100%; max-width: 490px; max-height: 85vh;
+                width: 100%; max-width: 520px; max-height: 85vh;
                 overflow-y: auto;
                 scrollbar-width: none;
                 -ms-overflow-style: none;
@@ -490,11 +1561,87 @@
             .srl-mem-summary {
                 padding: 12px 14px; border-radius: 14px;
                 background: #f1f5f9; color: #334155;
-                margin-bottom: 16px; font-size: 12.5px; line-height: 1.7;
+                margin-bottom: 12px; font-size: 12.5px; line-height: 1.7;
+            }
+            /* Thanh nhập mã quà tặng (Khung nhập + Nút Xác nhận) */
+            .srl-redeem-bar {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 14px;
+            }
+            .srl-redeem-input {
+                flex: 1;
+                height: 38px;
+                padding: 0 13px;
+                border-radius: 11px;
+                border: 1.5px solid #cbd5e1;
+                background: #ffffff;
+                color: #0f172a;
+                font-size: 13px;
+                font-weight: 800;
+                letter-spacing: 1.8px;
+                text-transform: uppercase;
+                outline: none;
+                transition: border-color 0.2s, box-shadow 0.2s;
+            }
+            .srl-redeem-input::placeholder {
+                text-transform: none;
+                letter-spacing: 0.2px;
+                font-weight: 600;
+                color: #94a3b8;
+            }
+            .srl-redeem-input:focus {
+                border-color: #2563eb;
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+            }
+            .srl-redeem-input.is-error {
+                border-color: #ef4444;
+                animation: srlShake 0.36s ease;
+            }
+            .srl-redeem-btn {
+                height: 38px;
+                padding: 0 16px;
+                border: none;
+                border-radius: 11px;
+                background: linear-gradient(135deg, #2563eb, #1d4ed8);
+                color: #ffffff;
+                font-size: 12.5px;
+                font-weight: 800;
+                letter-spacing: 0.3px;
+                cursor: pointer;
+                white-space: nowrap;
+                box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+                transition: transform 0.15s, filter 0.15s;
+            }
+            .srl-redeem-btn:hover {
+                filter: brightness(1.08);
+                transform: translateY(-1px);
+            }
+            .srl-redeem-btn:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                transform: none;
+            }
+            body.dark-mode .srl-redeem-input {
+                background: rgba(15, 23, 42, 0.75);
+                border-color: rgba(255, 255, 255, 0.18);
+                color: #f8fafc;
+            }
+            body.dark-mode .srl-redeem-input:focus {
+                border-color: #38bdf8;
+                box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+            }
+            @keyframes srlShake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                50% { transform: translateX(5px); }
+                75% { transform: translateX(-4px); }
             }
             .srl-mem-sec-title {
                 font-size: 12px; font-weight: 800; text-transform: uppercase;
-                color: #64748b; margin-bottom: 8px;
+                color: #64748b; margin: 16px 0 8px;
+                letter-spacing: 0.4px;
             }
             .srl-mem-row {
                 display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -509,7 +1656,6 @@
                 font-size: 12px; color: #475569; margin-top: 5px;
             }
 
-            /* Nút Gắn huy hiệu trong Modal */
             .srl-equip-btn {
                 padding: 5px 11px;
                 border-radius: 999px;
@@ -602,7 +1748,7 @@
             .srl-celeb-badge-showcase {
                 position: relative; z-index: 2;
                 margin: 18px auto 16px;
-                transform: scale(1.4);
+                transform: scale(1.35);
                 display: inline-block;
                 animation: srlBadgeBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
             }
@@ -630,6 +1776,21 @@
                 transition: transform 0.15s;
             }
             .srl-celeb-btn:hover { transform: scale(1.03); }
+            .srl-celeb-claim-all-btn {
+                position: relative; z-index: 2;
+                margin-top: 10px;
+                width: 100%; padding: 10px;
+                border: 1px solid rgba(251, 191, 36, 0.45);
+                border-radius: 14px;
+                background: rgba(251, 191, 36, 0.12);
+                color: #fde047; font-weight: 800; font-size: 13px;
+                cursor: pointer; letter-spacing: 0.3px;
+                transition: background 0.15s, transform 0.15s;
+            }
+            .srl-celeb-claim-all-btn:hover {
+                background: rgba(251, 191, 36, 0.22);
+                transform: scale(1.02);
+            }
 
             .srl-confetti-piece {
                 position: fixed;
@@ -647,14 +1808,93 @@
             }
             @keyframes srlBadgeBounce {
                 0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
-                70% { transform: scale(1.52) rotate(4deg); opacity: 1; }
-                100% { transform: scale(1.4) rotate(0deg); opacity: 1; }
+                70% { transform: scale(1.48) rotate(4deg); opacity: 1; }
+                100% { transform: scale(1.35) rotate(0deg); opacity: 1; }
             }
             @keyframes srlSpinRays { to { transform: rotate(360deg); } }
             @keyframes srlConfettiFall {
                 0% { transform: translateY(0) rotate(0deg); opacity: 1; }
                 85% { opacity: 1; }
                 100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+            }
+            /* =========================================================
+/* =========================================================
+               TỐI ƯU MODAL CHỌN HUY HIỆU & ADMIN CODE TRÊN ĐIỆN THOẠI
+               ========================================================= */
+            @media (max-width: 600px) {
+                .srl-mem-backdrop {
+                    padding: 10px !important;
+                }
+                .srl-mem-modal {
+                    padding: 16px 14px !important;
+                    max-height: 88vh !important;
+                    border-radius: 18px !important;
+                }
+
+                /* 1. Thanh nhập code thưởng của người dùng */
+                .srl-redeem-bar {
+                    gap: 6px !important;
+                }
+                .srl-redeem-input {
+                    min-width: 0 !important;
+                    padding: 0 10px !important;
+                    font-size: 12px !important;
+                    letter-spacing: 1px !important;
+                }
+                .srl-redeem-btn {
+                    padding: 0 12px !important;
+                    font-size: 12px !important;
+                    flex-shrink: 0 !important;
+                }
+
+                /* 2. Khung Quản lý mã code thưởng (Admin) */
+                .srl-admin-code-box {
+                    padding: 11px 11px !important;
+                }
+                .srl-admin-code-head {
+                    gap: 8px !important;
+                }
+                .srl-admin-code-title {
+                    font-size: 11.5px !important;
+                }
+                #srlAdminCodeChevron {
+                    white-space: nowrap !important;
+                    flex-shrink: 0 !important;
+                }
+
+                /* Hai ô Select xếp 2 tầng 100% chiều ngang để hiện đủ chữ "Không giới hạn" */
+                .srl-admin-grid {
+                    grid-template-columns: 1fr !important;
+                    gap: 8px !important;
+                }
+
+                /* Hàng nhập mã + nút Ngẫu nhiên + nút Tạo mã gói gọn vừa khung đỏ */
+                .srl-admin-code-row {
+                    flex-wrap: wrap !important;
+                    gap: 7px !important;
+                }
+                .srl-admin-code-input {
+                    flex: 1 1 100% !important;
+                    width: 100% !important;
+                    min-width: 0 !important;
+                    text-align: center !important;
+                }
+                .srl-admin-icon-btn,
+                .srl-admin-create-btn {
+                    flex: 1 1 calc(50% - 4px) !important;
+                    min-width: 0 !important;
+                    padding: 0 8px !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    gap: 5px !important;
+                }
+
+                /* Danh sách mã code đã tạo gọn gàng trên mobile */
+                .srl-admin-code-item {
+                    flex-wrap: wrap !important;
+                    gap: 6px !important;
+                }
             }
         `;
         document.head.appendChild(style);
@@ -707,11 +1947,12 @@
 
         launchConfetti();
 
+        const fullImgClass = item.fullImage ? " is-full-img" : "";
         const badgeHTML = isAchievement
-            ? `<span class="ach-pill ${item.cssClass}">${renderBadgeIcon(item)}<span>${item.badgeText}</span></span>`
+            ? `<span class="ach-pill ${item.cssClass}${fullImgClass}">${renderBadgeContent(item, item.badgeText)}</span>`
             : `<span class="srl-badge ${item.cssClass}"><i class="fas ${item.icon}"></i><span>${item.name}</span></span>`;
 
-        const subTitle = isAchievement ? "MỞ KHÓA THÀNH TỰU MỚI!" : "CHÚC MỪNG THĂNG HẠNG!";
+        const subTitle = isAchievement ? "MỞ KHÓA HUY HIỆU MỚI!" : "CHÚC MỪNG THĂNG HẠNG!";
         const mainTitle = isAchievement ? item.title : `Hạng ${item.name}`;
         const descText = isAchievement ? item.desc : item.condText;
         const btnText = remainingCount > 0 ? `Tuyệt vời! (Còn ${remainingCount} phần thưởng)` : "Tuyệt vời!";
@@ -736,6 +1977,7 @@
                 </p>
                 ${remainingCount > 0 ? `<div class="srl-celeb-counter">+${remainingCount} huy hiệu mới đang chờ</div>` : ""}
                 <button class="srl-celeb-btn" id="srlCelebCloseBtn">${btnText}</button>
+                ${remainingCount > 0 ? `<button class="srl-celeb-claim-all-btn" id="srlCelebClaimAllBtn">Nhận tất cả (${remainingCount + 1} huy hiệu)</button>` : ""}
             </div>
         `;
         document.body.appendChild(overlay);
@@ -753,7 +1995,27 @@
             }, 220);
         };
 
+        const claimAllAndClose = () => {
+            if (closed) return;
+            closed = true;
+            overlay.remove();
+            if (typeof onAcknowledge === "function") {
+                onAcknowledge();
+            }
+            while (celebrationQueue.length > 0) {
+                const nextEntry = celebrationQueue.shift();
+                if (nextEntry && typeof nextEntry.onAcknowledge === "function") {
+                    nextEntry.onAcknowledge();
+                }
+            }
+            isCelebrating = false;
+        };
+
         overlay.querySelector("#srlCelebCloseBtn").onclick = closeAndNext;
+        const claimAllBtn = overlay.querySelector("#srlCelebClaimAllBtn");
+        if (claimAllBtn) {
+            claimAllBtn.onclick = claimAllAndClose;
+        }
         overlay.onclick = (e) => { if (e.target === overlay) closeAndNext(); };
     }
 
@@ -762,6 +2024,198 @@
             type: isAchievement ? "ach" : "tier",
             item
         });
+    }
+
+    function showRedeemResultPopup({ success, title, message, item = null, isAchievement = true }) {
+        injectStyles();
+        const old = document.getElementById("srl-celeb-overlay");
+        if (old) old.remove();
+
+        if (success) {
+            launchConfetti();
+        }
+
+        const fullImgClass = item && item.fullImage ? " is-full-img" : "";
+        const badgeHTML = item
+            ? (isAchievement
+                ? `<span class="ach-pill ${item.cssClass}${fullImgClass}">${renderBadgeContent(item, item.badgeText)}</span>`
+                : `<span class="srl-badge ${item.cssClass}"><i class="fas ${item.icon}"></i><span>${item.name}</span></span>`)
+            : `<div style="width:58px; height:58px; margin:0 auto; border-radius:50%; background:rgba(239,68,68,0.18); border:1.5px solid #ef4444; display:flex; align-items:center; justify-content:center; color:#f87171; font-size:26px;">
+                   <i class="fas fa-times-circle"></i>
+               </div>`;
+
+        const borderColor = success ? "rgba(251, 191, 36, 0.55)" : "rgba(239, 68, 68, 0.65)";
+        const glowShadow = success
+            ? "0 0 50px rgba(245, 158, 11, 0.35), 0 25px 50px rgba(0,0,0,0.65)"
+            : "0 0 45px rgba(239, 68, 68, 0.35), 0 25px 50px rgba(0,0,0,0.65)";
+        const headerTag = success ? "✨ ĐỔI THƯỞNG THÀNH CÔNG ✨" : "⚠️ ĐỔI THƯỞNG THẤT BẠI ⚠️";
+        const headerColor = success ? "#fbbf24" : "#f87171";
+        const btnBg = success
+            ? "linear-gradient(135deg, #f59e0b, #ea580c)"
+            : "linear-gradient(135deg, #ef4444, #b91c1c)";
+        const btnShadow = success
+            ? "0 8px 20px rgba(245, 158, 11, 0.4)"
+            : "0 8px 20px rgba(239, 68, 68, 0.4)";
+
+        const overlay = document.createElement("div");
+        overlay.id = "srl-celeb-overlay";
+        overlay.className = "srl-celeb-overlay";
+        overlay.innerHTML = `
+            <div class="srl-celeb-card" style="border-color:${borderColor}; box-shadow:${glowShadow};">
+                ${success ? '<div class="srl-celeb-rays"></div>' : ""}
+                <div style="position:relative; z-index:2; font-size:11.5px; font-weight:900; letter-spacing:1.3px; color:${headerColor};">
+                    ${headerTag}
+                </div>
+                <div class="srl-celeb-badge-showcase" style="${item ? "" : "transform:none;"}">
+                    ${badgeHTML}
+                </div>
+                <h3 style="position:relative; z-index:2; font-size:19px; font-weight:900; margin-top:6px;">
+                    ${title}
+                </h3>
+                <p style="position:relative; z-index:2; font-size:13px; color:#cbd5e1; margin-top:8px; line-height:1.55;">
+                    ${message}
+                </p>
+                <button class="srl-celeb-btn" id="srlRedeemOkBtn" style="background:${btnBg}; box-shadow:${btnShadow};">
+                    ${success ? "Tuyệt vời!" : "Đã hiểu"}
+                </button>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+
+        const closeOverlay = () => overlay.remove();
+        overlay.querySelector("#srlRedeemOkBtn").onclick = closeOverlay;
+        overlay.onclick = (e) => { if (e.target === overlay) closeOverlay(); };
+    }
+
+    async function redeemRewardCode(rawInput) {
+        const cleanCode = String(rawInput || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+        if (!/^[A-Z0-9]{8}$/.test(cleanCode)) {
+            showRedeemResultPopup({
+                success: false,
+                title: "Mã quà tặng không chính xác!",
+                message: "Mã đổi thưởng phải gồm đúng 8 ký tự chữ in hoa và số (không chứa ký tự đặc biệt). Vui lòng kiểm tra lại hoặc liên hệ Ban Quản Trị để được hỗ trợ."
+            });
+            return { ok: false };
+        }
+
+        // Kiểm tra trên Firestore trước (ưu tiên trạng thái Admin khóa/xóa hoặc mã động mới tạo)
+        let matched = null;
+        let firestoreCodeDoc = null;
+        let blockedByFirestore = false;
+
+        if (typeof firebase !== "undefined" && firebase.firestore) {
+            try {
+                const docSnap = await firebase.firestore().collection("rewardCodes").doc(cleanCode).get();
+                if (docSnap.exists) {
+                    const d = docSnap.data();
+                    if (d.deleted === true || d.active === false) {
+                        blockedByFirestore = true;
+                    } else if (!d.maxUses || Number(d.usedCount || 0) < Number(d.maxUses)) {
+                        matched = { code: cleanCode, badgeId: d.badgeId, label: d.label || d.badgeId };
+                        firestoreCodeDoc = docSnap.ref;
+                    } else {
+                        blockedByFirestore = true;
+                    }
+                }
+            } catch (err) {
+                console.warn("[Membership] Không thể kiểm tra mã trên Firestore:", err);
+            }
+        }
+
+        if (!matched && !blockedByFirestore) {
+            matched = REWARD_CODES.find(c => c.code === cleanCode) || null;
+        }
+
+        if (!matched) {
+            showRedeemResultPopup({
+                success: false,
+                title: "Mã quà tặng không chính xác!",
+                message: "Mã bạn vừa nhập không tồn tại hoặc đã hết hạn sử dụng. Vui lòng liên hệ Ban Quản Trị / Bộ phận Hỗ trợ Sổ Rèn Luyện để được cấp mã hợp lệ."
+            });
+            return { ok: false };
+        }
+
+        // Kiểm tra xem tài khoản đã dùng mã này trước đó chưa
+        const state = window.SRL_MEMBERSHIP;
+        const usedCodes = Array.isArray(state?.stats?.usedRewardCodes) ? state.stats.usedRewardCodes : [];
+        if (usedCodes.includes(cleanCode)) {
+            showRedeemResultPopup({
+                success: false,
+                title: "Mã quà tặng đã được sử dụng!",
+                message: `Tài khoản của bạn đã kích hoạt mã <strong>${cleanCode}</strong> trước đó rồi. Mỗi mã chỉ được đổi thưởng 1 lần.`
+            });
+            return { ok: false };
+        }
+
+        // Tìm thông tin huy hiệu tương ứng để hiển thị popup chúc mừng
+        const dummyAchs = state ? state.achievements : evaluateAchievements({ admin: true, streak: 500 });
+        const targetAch = dummyAchs.find(a => a.id === matched.badgeId);
+        const targetTier = TIERS.find(t => t.id === matched.badgeId);
+        const rewardItem = targetAch || targetTier;
+
+        if (!rewardItem) {
+            showRedeemResultPopup({
+                success: false,
+                title: "Mã quà tặng không chính xác!",
+                message: "Phần thưởng gắn với mã này chưa được kích hoạt. Vui lòng liên hệ Ban Quản Trị để được hỗ trợ."
+            });
+            return { ok: false };
+        }
+
+        // Lưu trạng thái mở khóa & đánh dấu mã đã dùng lên Firestore
+        if (typeof firebase !== "undefined" && firebase.auth && firebase.firestore) {
+            const user = firebase.auth().currentUser;
+            if (user) {
+                const db = firebase.firestore();
+                const userRef = db.collection("users").doc(user.uid);
+                const nextUsed = Array.from(new Set([...usedCodes, cleanCode]));
+
+                // Đánh dấu đã xem trước trong localStorage để tránh hiện trùng 2 popup chúc mừng
+                const storageKey = `srl_seen_mem_${user.uid}`;
+                try {
+                    const seen = JSON.parse(localStorage.getItem(storageKey)) || { tierId: "member", tierIds: ["member"], achIds: [] };
+                    if (targetAch && !seen.achIds.includes(targetAch.id)) seen.achIds.push(targetAch.id);
+                    if (targetTier && !seen.tierIds.includes(targetTier.id)) seen.tierIds.push(targetTier.id);
+                    localStorage.setItem(storageKey, JSON.stringify(seen));
+                } catch (_) {}
+
+                const updates = {
+                    usedRewardCodes: nextUsed
+                };
+                if (matched.badgeId === "sv5t") updates.sv5tCompleted = true;
+                else if (matched.badgeId === "nightOwl") updates.nightOwl = true;
+                else if (matched.badgeId === "earlyBird") updates.earlyBird = true;
+                else {
+                    updates[`unlockedEvents.${matched.badgeId}`] = true;
+                }
+
+                await userRef.set(updates, { merge: true });
+                if (firestoreCodeDoc && firebase.firestore.FieldValue) {
+                    try {
+                        await firestoreCodeDoc.update({
+                            usedCount: firebase.firestore.FieldValue.increment(1)
+                        });
+                    } catch (_) {}
+                }
+                await syncMembership(user);
+            }
+        }
+
+        const rewardName = targetAch ? targetAch.title : `Hạng ${targetTier.name}`;
+        showRedeemResultPopup({
+            success: true,
+            title: "Chúc mừng bạn đã đổi thưởng thành công!",
+            message: `Bạn đã mở khóa huy hiệu <strong>${rewardName}</strong> từ mã quà tặng <strong>${cleanCode}</strong>. Bạn có thể nhấn <strong>"Gắn"</strong> ngay bên dưới để hiển thị lên hồ sơ.`,
+            item: rewardItem,
+            isAchievement: Boolean(targetAch)
+        });
+
+        if (document.getElementById("srl-mem-modal-wrap") && window.SRL_MEMBERSHIP) {
+            openMembershipModal(window.SRL_MEMBERSHIP);
+        }
+
+        return { ok: true };
     }
 
     function checkAndTriggerCelebration(uid, stats, currentTier, achievements) {
@@ -775,8 +2229,22 @@
         const unlockedTiers = TIERS.filter(t => isAdmin || t.check(stats));
         const unlockedAchs = achievements.filter(a => a.unlocked);
 
-        // Luôn bỏ qua 'member' mặc định, mọi huy hiệu khác chưa có trong seen đều hiện thông báo
+        if (!seen && isAdmin) {
+            localStorage.setItem(storageKey, JSON.stringify({
+                tierId: currentTier.id,
+                tierIds: unlockedTiers.map(t => t.id),
+                achIds: unlockedAchs.map(a => a.id)
+            }));
+            return;
+        }
+
         let seenTierIds = seen && Array.isArray(seen.tierIds) ? [...seen.tierIds] : ["member"];
+        if (seen && seenTierIds.length <= 1 && seen.tierId) {
+            const oldIdx = TIERS.findIndex(t => t.id === seen.tierId);
+            if (oldIdx >= 0) {
+                seenTierIds = TIERS.slice(0, oldIdx + 1).map(t => t.id);
+            }
+        }
         const seenAchIds = seen && Array.isArray(seen.achIds) ? [...seen.achIds] : [];
 
         if (!seen) {
@@ -787,7 +2255,6 @@
             }));
         }
 
-        // 1. Đưa các CẤP BẬC chưa thông báo vào hàng đợi
         unlockedTiers.forEach(tier => {
             if (!seenTierIds.includes(tier.id)) {
                 enqueueCelebration({
@@ -805,7 +2272,6 @@
             }
         });
 
-        // 2. Đưa các THÀNH TỰU & SỰ KIỆN chưa thông báo vào hàng đợi
         unlockedAchs.forEach(ach => {
             if (!seenAchIds.includes(ach.id)) {
                 enqueueCelebration({
@@ -824,7 +2290,7 @@
         });
     }
 
-    // 7. HÀM XỬ LÝ NGÀY, STREAK & KIỂM TRA SỰ KIỆN LỄ HỘI (0H NGÀY SỰ KIỆN)
+    // 7. HÀM XỬ LÝ NGÀY, STREAK & KIỂM TRA SỰ KIỆN LỄ HỘI / MÙA THI
     function getDateStr(offsetDays = 0) {
         const d = new Date();
         d.setDate(d.getDate() + offsetDays);
@@ -840,19 +2306,27 @@
     function extractScoreStats(userData) {
         let maxScore = 0;
         let count90 = 0;
+        let count95 = 0;
         let count100 = 0;
+        let risingStar = false;
 
         const history = Array.isArray(userData.drlHistory) ? userData.drlHistory
                       : (userData.semesters && typeof userData.semesters === "object" ? Object.values(userData.semesters) : []);
 
+        let prevScore = null;
         history.forEach(item => {
             const score = Number(item?.totalScore ?? item?.score ?? 0);
             if (score > maxScore) maxScore = score;
             if (score >= 90) count90++;
+            if (score >= 95) count95++;
             if (score >= 100) count100++;
+            if (prevScore !== null && (score - prevScore) >= 15) {
+                risingStar = true;
+            }
+            if (score > 0) prevScore = score;
         });
 
-        return { maxScore, count90, count100 };
+        return { maxScore, count90, count95, count100, risingStar };
     }
 
     function checkTodayEventBadges(existingEvents = {}) {
@@ -866,11 +2340,23 @@
                 updated[ev.id] = true;
             }
         });
+
+        // Cao điểm mùa thi cuối kỳ từ tháng 3-4
+        if (curMonth === 3 || curMonth === 4) {
+            updated.exam_survivor = true;
+        }
         return updated;
     }
 
     // 8. CHỌN GẮN 1 HUY HIỆU DUY NHẤT LÊN HỒ SƠ
     async function equipBadge(badgeId) {
+        if (typeof firebase !== "undefined" && firebase.auth) {
+            const user = firebase.auth().currentUser;
+            if (user && badgeId) {
+                localStorage.setItem(`srl_equipped_${user.uid}`, badgeId);
+            }
+        }
+
         if (window.SRL_MEMBERSHIP) {
             const { stats, currentTier, achievements } = window.SRL_MEMBERSHIP;
             const equipped = resolveEquippedBadge(badgeId, currentTier, stats, achievements);
@@ -915,6 +2401,12 @@
             let activeDays = Number(data.activeDays || 0);
             let streak = Number(data.streak || 0);
             const lastActiveDate = data.lastActiveDate || "";
+            let isComeback = Boolean(data.comeback);
+
+            if (lastActiveDate && lastActiveDate !== today) {
+                const diffDays = Math.floor((new Date(today) - new Date(lastActiveDate)) / 86400000);
+                if (diffDays > 30) isComeback = true;
+            }
 
             if (lastActiveDate !== today) {
                 activeDays += 1;
@@ -923,6 +2415,7 @@
 
             const isAdmin = ADMIN_UIDS.includes(user.uid) || (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
             const isNightOwl = Boolean(data.nightOwl) || (currentHour >= 23 || currentHour < 4);
+            const isEarlyBird = Boolean(data.earlyBird) || (currentHour >= 5 && currentHour < 7);
             const isSv5t = Boolean(data.sv5tCompleted);
             const unlockedEvents = checkTodayEventBadges(data.unlockedEvents || {});
 
@@ -933,20 +2426,37 @@
                 streak: streak,
                 max: scoreStats.maxScore,
                 c90: scoreStats.count90,
+                c95: scoreStats.count95,
                 c100: scoreStats.count100,
+                risingStar: scoreStats.risingStar,
                 nightOwl: isNightOwl,
+                earlyBird: isEarlyBird,
+                comeback: isComeback,
                 sv5t: isSv5t,
+                profileActivated: Boolean(data.mssv || data.studentId || data.fullName),
+                activitiesCount: Number(data.activitiesCount || 0),
+                volunteerCount: Number(data.volunteerCount || 0),
                 admin: isAdmin,
-                unlockedEvents
+                unlockedEvents,
+                usedRewardCodes: Array.isArray(data.usedRewardCodes) ? data.usedRewardCodes : []
             };
+
+            const achievements = evaluateAchievements(stats);
+            stats.hasAllBadges = isAdmin || achievements.every(a => a.unlocked);
 
             let currentTier = TIERS[0];
             for (const t of TIERS) {
                 if (t.check(stats)) currentTier = t;
             }
 
-            const achievements = evaluateAchievements(stats);
-            const equipped = resolveEquippedBadge(data.equippedBadge, currentTier, stats, achievements);
+            // Ưu tiên lấy huy hiệu từ Firestore -> localStorage -> mặc định ADMIN
+            const localEquippedId = localStorage.getItem(`srl_equipped_${user.uid}`);
+            const savedBadgeId = data.equippedBadge || localEquippedId || (isAdmin ? "role_admin" : "");
+            const equipped = resolveEquippedBadge(savedBadgeId, currentTier, stats, achievements);
+
+            if (equipped.id) {
+                localStorage.setItem(`srl_equipped_${user.uid}`, equipped.id);
+            }
 
             await userRef.set({
                 createdAt,
@@ -954,6 +2464,8 @@
                 streak,
                 lastActiveDate: today,
                 nightOwl: isNightOwl,
+                earlyBird: isEarlyBird,
+                comeback: isComeback,
                 unlockedEvents,
                 tier: currentTier.id,
                 equippedBadge: equipped.id
@@ -970,16 +2482,17 @@
 
     function renderHeaderBadges(state) {
         const { equipped } = state;
-        const pillClass = equipped.type === "ach" ? `ach-pill ${equipped.cssClass}` : `srl-badge ${equipped.cssClass}`;
+        const fullImgClass = equipped.fullImage ? " is-full-img" : "";
+        const pillClass = equipped.type === "ach"
+            ? `ach-pill ${equipped.cssClass}${fullImgClass}`
+            : `srl-badge ${equipped.cssClass}`;
         const badgeHTML = `
             <span class="${pillClass}" title="${equipped.tooltip}">
-                ${renderBadgeIcon(equipped)}
-                <span>${equipped.label}</span>
+                ${renderBadgeContent(equipped, equipped.label)}
             </span>
         `;
 
-        // Render đồng bộ cho cả Sidebar (#user-tier-badge) và Thẻ chào mừng (#welcome-tier-badge)
-        ["user-tier-badge", "welcome-tier-badge"].forEach(targetId => {
+        ["user-tier-badge", "welcome-tier-badge", "profile-tier-badge"].forEach(targetId => {
             const box = document.getElementById(targetId);
             if (!box) return;
             box.innerHTML = badgeHTML;
@@ -990,35 +2503,182 @@
         });
     }
 
-    // 10. POPUP CHỌN GẮN 1 HUY HIỆU (12 CẤP BẬC + 15 THÀNH TỰU ĐẶC BIỆT)
+    // 9B. QUẢN LÝ MÃ CODE THƯỞNG DÀNH RIÊNG CHO ADMIN
+    async function loadAdminRewardCodesList(containerEl) {
+        if (!containerEl) return;
+        containerEl.innerHTML = `<div style="font-size:11.5px; color:#64748b; text-align:center; padding:8px;">Đang tải danh sách mã...</div>`;
+
+        const firestoreMap = new Map();
+        const dynamicItems = [];
+
+        if (typeof firebase !== "undefined" && firebase.firestore) {
+            try {
+                const snap = await firebase.firestore().collection("rewardCodes").limit(100).get();
+                snap.forEach(doc => {
+                    const data = { code: doc.id, ...doc.data() };
+                    firestoreMap.set(doc.id, data);
+                    if (!REWARD_CODES.some(rc => rc.code === doc.id) && data.deleted !== true) {
+                        dynamicItems.push({ ...data, isDynamic: true });
+                    }
+                });
+            } catch (err) {
+                console.warn("[AdminCodes] Không thể tải rewardCodes:", err);
+            }
+        }
+
+        const defaultItems = REWARD_CODES
+            .map(c => {
+                const override = firestoreMap.get(c.code);
+                if (override && override.deleted === true) return null;
+                return {
+                    code: c.code,
+                    badgeId: override?.badgeId || c.badgeId,
+                    label: override?.label || c.label,
+                    maxUses: Number(override?.maxUses || 0),
+                    usedCount: Number(override?.usedCount || 0),
+                    active: override ? override.active !== false : true,
+                    isDynamic: false
+                };
+            })
+            .filter(Boolean);
+
+        const allRows = [...dynamicItems, ...defaultItems];
+
+        if (allRows.length === 0) {
+            containerEl.innerHTML = `<div style="font-size:11.5px; color:#64748b; text-align:center; padding:8px;">Chưa có mã code nào.</div>`;
+            return;
+        }
+
+        containerEl.innerHTML = allRows.map(item => {
+            const isActive = item.active !== false;
+            const maxUses = Number(item.maxUses || 0);
+            const usedCount = Number(item.usedCount || 0);
+            const usageText = maxUses > 0 ? `${usedCount}/${maxUses} lượt` : `${usedCount}/∞ lượt`;
+            const sourceTag = item.isDynamic
+                ? `<span style="font-size:10px; padding:1px 6px; border-radius:999px; background:#dbeafe; color:#1d4ed8; font-weight:800;">Tạo mới</span>`
+                : `<span style="font-size:10px; padding:1px 6px; border-radius:999px; background:#f1f5f9; color:#475569; font-weight:800;">Mặc định</span>`;
+
+            return `
+                <div class="srl-admin-code-item" style="opacity:${isActive ? 1 : 0.58};">
+                    <div style="min-width:0; flex:1;">
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <span class="srl-code-tag">${item.code}</span>
+                            <strong style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.label || item.badgeId}</strong>
+                            ${sourceTag}
+                        </div>
+                        <div style="font-size:10.5px; color:#64748b; margin-top:3px;">
+                            Trạng thái: <strong>${isActive ? "Đang hoạt động" : "Tạm khóa"}</strong> • Đã dùng: <strong>${usageText}</strong>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                        <button type="button" class="srl-mini-act" data-copy-code="${item.code}" title="Sao chép mã">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button type="button" class="srl-mini-act" data-toggle-code="${item.code}" data-badge-id="${item.badgeId}" data-label="${item.label || item.badgeId}" data-next-active="${!isActive}" title="${isActive ? "Tạm khóa mã" : "Mở lại mã"}">
+                            <i class="fas ${isActive ? "fa-pause" : "fa-play"}"></i>
+                        </button>
+                        <button type="button" class="srl-mini-act danger" data-delete-code="${item.code}" data-is-dynamic="${item.isDynamic}" title="Xóa mã">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        containerEl.querySelectorAll("[data-copy-code]").forEach(btn => {
+            btn.onclick = async () => {
+                const c = btn.getAttribute("data-copy-code");
+                try {
+                    await navigator.clipboard.writeText(c);
+                    const oldHtml = btn.innerHTML;
+                    btn.innerHTML = `<i class="fas fa-check" style="color:#16a34a;"></i>`;
+                    setTimeout(() => { btn.innerHTML = oldHtml; }, 1200);
+                } catch (_) {
+                    prompt("Sao chép mã code:", c);
+                }
+            };
+        });
+
+        containerEl.querySelectorAll("[data-toggle-code]").forEach(btn => {
+            btn.onclick = async () => {
+                const c = btn.getAttribute("data-toggle-code");
+                const badgeId = btn.getAttribute("data-badge-id");
+                const label = btn.getAttribute("data-label");
+                const nextActive = btn.getAttribute("data-next-active") === "true";
+                if (typeof firebase !== "undefined" && firebase.firestore) {
+                    try {
+                        await firebase.firestore().collection("rewardCodes").doc(c).set({
+                            badgeId,
+                            label,
+                            active: nextActive,
+                            deleted: false
+                        }, { merge: true });
+                        await loadAdminRewardCodesList(containerEl);
+                    } catch (err) {
+                        console.error("[AdminCodes] Lỗi cập nhật trạng thái mã:", err);
+                        alert("Không thể cập nhật trạng thái mã. Vui lòng kiểm tra quyền ghi Firestore cho collection rewardCodes.");
+                    }
+                }
+            };
+        });
+
+        containerEl.querySelectorAll("[data-delete-code]").forEach(btn => {
+            btn.onclick = async () => {
+                const c = btn.getAttribute("data-delete-code");
+                const isDynamic = btn.getAttribute("data-is-dynamic") === "true";
+                if (!confirm(`Xóa vĩnh viễn mã code ${c}?`)) return;
+                if (typeof firebase !== "undefined" && firebase.firestore) {
+                    try {
+                        const docRef = firebase.firestore().collection("rewardCodes").doc(c);
+                        if (isDynamic) {
+                            await docRef.delete();
+                        } else {
+                            await docRef.set({
+                                deleted: true,
+                                active: false
+                            }, { merge: true });
+                        }
+                        await loadAdminRewardCodesList(containerEl);
+                    } catch (err) {
+                        console.error("[AdminCodes] Lỗi xóa mã:", err);
+                        alert("Không thể xóa mã code. Vui lòng kiểm tra quyền ghi Firestore cho collection rewardCodes.");
+                    }
+                }
+            };
+        });
+    }
+
+    // 10. POPUP CHỌN GẮN 1 HUY HIỆU (CHIA ĐẦY ĐỦ THEO 8 NHÓM)
     function openMembershipModal(state) {
         const old = document.getElementById("srl-mem-modal-wrap");
         if (old) old.remove();
 
         const { stats, achievements, equipped } = state;
-        const wrap = document.createElement("div");
-        wrap.id = "srl-mem-modal-wrap";
-        wrap.className = "srl-mem-backdrop";
-        wrap.innerHTML = `
-            <div class="srl-mem-modal">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                    <h3 style="font-size:17px; font-weight:800;">Chọn Huy Hiệu Hiển Thị (Tối đa 1)</h3>
-                    <button id="srlMemCloseBtn" style="background:none; border:none; color:#64748b; font-size:22px; cursor:pointer; line-height:1;">&times;</button>
-                </div>
+        const groupOrder = [
+            "Nhóm Đặc Biệt",
+            "Nhóm Quản Trị",
+            "Nhóm Danh Hiệu",
+            "Nhóm Độ Hiếm",
+            "Nhóm Thành Tựu",
+            "Nhóm Mạng Xã Hội",
+            "Nhóm Các Ngày Lễ"
+        ];
 
-                <div class="srl-mem-summary">
-                    <div>• Tham gia hệ thống: <strong>${stats.acc} ngày</strong> &nbsp;|&nbsp; Tích lũy: <strong>${stats.act} ngày</strong></div>
-                    <div>• Chuỗi đăng nhập liên tiếp: <strong>${stats.streak} ngày</strong> &nbsp;|&nbsp; ĐRL cao nhất: <strong>${stats.max}đ</strong></div>
-                </div>
+        const groupedSectionsHTML = groupOrder.map(groupName => {
+            const items = achievements.filter(a => a.group === groupName);
+            if (items.length === 0) return "";
+            const unlockedCount = items.filter(a => a.unlocked).length;
 
-                <div class="srl-mem-sec-title">Thành tựu đặc biệt & Sự kiện (${achievements.filter(a => a.unlocked).length}/${achievements.length})</div>
+            return `
+                <div class="srl-mem-sec-title">${groupName} (${unlockedCount}/${items.length})</div>
                 <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
-                    ${achievements.map(a => {
+                    ${items.map(a => {
                         const isEquipped = equipped.id === a.id;
+                        const fullImgClass = a.fullImage ? " is-full-img" : "";
                         return `
                             <div class="srl-mem-row ${isEquipped ? "is-equipped" : ""}" style="opacity:${a.unlocked ? 1 : 0.72};">
                                 <div>
-                                    <span class="ach-pill ${a.cssClass}">${renderBadgeIcon(a)}<span>${a.badgeText}</span></span>
+                                    <span class="ach-pill ${a.cssClass}${fullImgClass}">${renderBadgeContent(a, a.badgeText)}</span>
                                     <div class="srl-mem-desc">${a.desc}</div>
                                 </div>
                                 ${a.unlocked
@@ -1031,8 +2691,99 @@
                         `;
                     }).join("")}
                 </div>
+            `;
+        }).join("");
 
-                <div class="srl-mem-sec-title">Lộ trình 12 cấp bậc</div>
+        const unlockedTierCount = TIERS.filter(t => Boolean(stats.admin) || t.check(stats)).length;
+
+        const wrap = document.createElement("div");
+        wrap.id = "srl-mem-modal-wrap";
+        wrap.className = "srl-mem-backdrop";
+        wrap.innerHTML = `
+            <div class="srl-mem-modal">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <h3 style="font-size:17px; font-weight:800;">Chọn Huy Hiệu Hiển Thị</h3>
+                    <button id="srlMemCloseBtn" style="background:none; border:none; color:#64748b; font-size:22px; cursor:pointer; line-height:1;">&times;</button>
+                </div>
+
+                <div class="srl-mem-summary">
+                    <div>• Tham gia hệ thống: <strong>${stats.acc} ngày</strong> &nbsp;|&nbsp; Tích lũy: <strong>${stats.act} ngày</strong></div>
+                    <div>• Chuỗi đăng nhập liên tiếp: <strong>${stats.streak} ngày</strong> &nbsp;|&nbsp; ĐRL cao nhất: <strong>${stats.max}đ</strong></div>
+                </div>
+
+                <div class="srl-redeem-bar">
+                    <input
+                        type="text"
+                        id="srlRedeemCodeInput"
+                        class="srl-redeem-input"
+                        maxlength="8"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="Nhập mã code thưởng (8 ký tự chữ & số)..."
+                    />
+                    <button type="button" id="srlRedeemCodeBtn" class="srl-redeem-btn">
+                        Xác nhận
+                    </button>
+                </div>
+
+                ${stats.admin ? `
+                <div class="srl-admin-code-box">
+                    <div class="srl-admin-code-head" id="srlAdminCodeToggle">
+                        <span class="srl-admin-code-title">
+                            <i class="fas fa-crown"></i> Quản Lý Mã Code Thưởng (Admin)
+                        </span>
+                        <span id="srlAdminCodeChevron" style="font-size:11.5px; font-weight:800; color:#dc2626;">
+                            Thu gọn ▲
+                        </span>
+                    </div>
+                    <div class="srl-admin-code-body" id="srlAdminCodeBody">
+                        <div class="srl-admin-grid">
+                            <select id="srlAdminBadgeSelect" class="srl-admin-select" title="Chọn huy hiệu phần thưởng">
+                                ${groupOrder.map(gName => {
+                                    const gItems = achievements.filter(a => a.group === gName);
+                                    if (!gItems.length) return "";
+                                    return `<optgroup label="${gName}">
+                                        ${gItems.map(it => `<option value="${it.id}" data-label="${it.title}">${it.title}</option>`).join("")}
+                                    </optgroup>`;
+                                }).join("")}
+                                <optgroup label="Nhóm Cơ Bản">
+                                    ${TIERS.map(t => `<option value="${t.id}" data-label="${t.name}">Hạng ${t.name}</option>`).join("")}
+                                </optgroup>
+                            </select>
+                            <select id="srlAdminMaxUses" class="srl-admin-field" title="Số lượt sử dụng tối đa">
+                                <option value="1">1 lượt dùng</option>
+                                <option value="5">5 lượt dùng</option>
+                                <option value="10">10 lượt dùng</option>
+                                <option value="50">50 lượt dùng</option>
+                                <option value="0" selected>Không giới hạn</option>
+                            </select>
+                        </div>
+
+                        <div class="srl-admin-code-row">
+                            <input
+                                type="text"
+                                id="srlAdminNewCodeInput"
+                                class="srl-admin-code-input"
+                                maxlength="8"
+                                value="${generateRandomCode8()}"
+                                placeholder="8 ký tự A-Z0-9"
+                            />
+                            <button type="button" id="srlAdminRollCodeBtn" class="srl-admin-icon-btn" title="Tạo mã ngẫu nhiên mới">
+                                <i class="fas fa-dice"></i> Ngẫu nhiên
+                            </button>
+                            <button type="button" id="srlAdminCreateCodeBtn" class="srl-admin-create-btn">
+                                <i class="fas fa-plus"></i> Tạo mã
+                            </button>
+                        </div>
+
+                        <div class="srl-admin-code-list" id="srlAdminCodeList"></div>
+                    </div>
+                </div>
+                ` : ""}
+
+                ${groupedSectionsHTML}
+
+                <div class="srl-mem-sec-title">Nhóm Cơ Bản (${unlockedTierCount}/${TIERS.length})</div>
                 <div style="display:flex; flex-direction:column; gap:8px;">
                     ${TIERS.map(t => {
                         const unlocked = Boolean(stats.admin) || t.check(stats);
@@ -1066,11 +2817,131 @@
             };
         });
 
+        const codeInput = wrap.querySelector("#srlRedeemCodeInput");
+        const codeBtn = wrap.querySelector("#srlRedeemCodeBtn");
+        if (codeInput && codeBtn) {
+            codeInput.addEventListener("input", () => {
+                codeInput.classList.remove("is-error");
+                codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+            });
+            const handleRedeem = async () => {
+                if (codeBtn.disabled) return;
+                codeBtn.disabled = true;
+                const oldText = codeBtn.textContent;
+                codeBtn.textContent = "Đang kiểm tra...";
+                try {
+                    const res = await redeemRewardCode(codeInput.value);
+                    if (res && res.ok) {
+                        codeInput.value = "";
+                    } else {
+                        codeInput.classList.remove("is-error");
+                        void codeInput.offsetWidth;
+                        codeInput.classList.add("is-error");
+                    }
+                } finally {
+                    codeBtn.disabled = false;
+                    codeBtn.textContent = oldText;
+                }
+            };
+            codeBtn.onclick = handleRedeem;
+            codeInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleRedeem();
+                }
+            });
+        }
+
+        if (stats.admin) {
+            const adminToggle = wrap.querySelector("#srlAdminCodeToggle");
+            const adminBody = wrap.querySelector("#srlAdminCodeBody");
+            const adminChevron = wrap.querySelector("#srlAdminCodeChevron");
+            const adminNewInput = wrap.querySelector("#srlAdminNewCodeInput");
+            const adminRollBtn = wrap.querySelector("#srlAdminRollCodeBtn");
+            const adminCreateBtn = wrap.querySelector("#srlAdminCreateCodeBtn");
+            const adminBadgeSelect = wrap.querySelector("#srlAdminBadgeSelect");
+            const adminMaxUses = wrap.querySelector("#srlAdminMaxUses");
+            const adminCodeList = wrap.querySelector("#srlAdminCodeList");
+
+            if (adminToggle && adminBody && adminChevron) {
+                adminToggle.onclick = () => {
+                    const isHidden = adminBody.style.display === "none";
+                    adminBody.style.display = isHidden ? "flex" : "none";
+                    adminChevron.textContent = isHidden ? "Thu gọn ▲" : "Mở rộng ▼";
+                };
+            }
+
+            if (adminNewInput) {
+                adminNewInput.addEventListener("input", () => {
+                    adminNewInput.value = adminNewInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+                });
+            }
+
+            if (adminRollBtn && adminNewInput) {
+                adminRollBtn.onclick = () => {
+                    adminNewInput.value = generateRandomCode8();
+                };
+            }
+
+            if (adminCreateBtn && adminNewInput && adminBadgeSelect) {
+                adminCreateBtn.onclick = async () => {
+                    const newCode = adminNewInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+                    if (!/^[A-Z0-9]{8}$/.test(newCode)) {
+                        alert("Mã code phải gồm đúng 8 ký tự chữ in hoa và số!");
+                        return;
+                    }
+                    if (typeof firebase === "undefined" || !firebase.firestore) {
+                        alert("Chưa kết nối Firestore!");
+                        return;
+                    }
+
+                    const selectedOpt = adminBadgeSelect.options[adminBadgeSelect.selectedIndex];
+                    const badgeId = adminBadgeSelect.value;
+                    const label = selectedOpt ? (selectedOpt.getAttribute("data-label") || selectedOpt.textContent) : badgeId;
+                    const maxUses = Number(adminMaxUses ? adminMaxUses.value : 0);
+
+                    adminCreateBtn.disabled = true;
+                    const oldHtml = adminCreateBtn.innerHTML;
+                    adminCreateBtn.innerHTML = "Đang lưu...";
+                    try {
+                        const db = firebase.firestore();
+                        const docRef = db.collection("rewardCodes").doc(newCode);
+                        const existsSnap = await docRef.get();
+                        if (existsSnap.exists) {
+                            alert(`Mã ${newCode} đã tồn tại trên hệ thống! Vui lòng bấm Ngẫu nhiên để tạo mã khác.`);
+                            return;
+                        }
+
+                        await docRef.set({
+                            badgeId,
+                            label,
+                            maxUses,
+                            usedCount: 0,
+                            active: true,
+                            createdAt: firebase.firestore.FieldValue ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString(),
+                            createdBy: firebase.auth()?.currentUser?.email || "admin"
+                        });
+
+                        adminNewInput.value = generateRandomCode8();
+                        await loadAdminRewardCodesList(adminCodeList);
+                    } catch (err) {
+                        console.error("[AdminCodes] Lỗi tạo mã:", err);
+                        alert("Không thể tạo mã code. Vui lòng kiểm tra quyền ghi Firestore cho collection rewardCodes.");
+                    } finally {
+                        adminCreateBtn.disabled = false;
+                        adminCreateBtn.innerHTML = oldHtml;
+                    }
+                };
+            }
+
+            loadAdminRewardCodesList(adminCodeList);
+        }
+
         wrap.querySelector("#srlMemCloseBtn").onclick = () => wrap.remove();
         wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
     }
 
-    // 11. HÀM MỞ KHÓA THÀNH TỰU THỦ CÔNG / TEST SỰ KIỆN
+    // 11. HÀM MỞ KHÓA THÀNH TỰU THỦ CÔNG / CẤP QUYỀN
     async function unlockSpecialAchievement(type) {
         if (typeof firebase === "undefined" || !firebase.auth) return;
         const user = firebase.auth().currentUser;
@@ -1079,6 +2950,7 @@
         const updates = {};
         if (type === "sv5t") updates.sv5tCompleted = true;
         else if (type === "nightOwl") updates.nightOwl = true;
+        else if (type === "earlyBird") updates.earlyBird = true;
         else {
             updates[`unlockedEvents.${type}`] = true;
         }
@@ -1096,6 +2968,8 @@
                 const hour = new Date().getHours();
                 if (hour >= 23 || hour < 4) {
                     unlockSpecialAchievement("nightOwl");
+                } else if (hour >= 5 && hour < 7) {
+                    unlockSpecialAchievement("earlyBird");
                 }
                 setTimeout(() => {
                     const user = firebase.auth().currentUser;
@@ -1133,10 +3007,10 @@
         }, 60000);
     }
 
-    // 13. HÀM TEST HIỆU ỨNG NHẬN HUY HIỆU (Hỗ trợ truyền 1 ID hoặc mảng nhiều ID để test hàng đợi)
-    function testCelebration(ids = ["gold", "night_owl", "lunar_new_year"]) {
+    // 13. HÀM TEST HIỆU ỨNG NHẬN HUY HIỆU
+    function testCelebration(ids = ["honkai_star_rail", "honkai_nexus_anima", "role_owner", "gold"]) {
         const list = Array.isArray(ids) ? ids : [ids];
-        const dummyAchs = evaluateAchievements({ admin: true, streak: 30 });
+        const dummyAchs = evaluateAchievements({ admin: true, streak: 500 });
 
         list.forEach(id => {
             const tier = TIERS.find(t => t.id === id);
@@ -1164,6 +3038,8 @@
         syncMembership,
         equipBadge,
         unlockSpecialAchievement,
+        redeemRewardCode,
+        generateRandomCode8,
         openMembershipModal,
         testCelebration
     };
