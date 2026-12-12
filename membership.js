@@ -376,10 +376,32 @@
           needsAnim: "*all" }
     ];
 
+    // 2c. MÃ GỘP: "all" = nhận tất cả, "group:<tên nhóm>" = nhận cả một nhóm
+    const TIER_GROUP = "Nhóm Cơ Bản";
+
+    function hasTier(t, s) {
+        if (s.revokedBadges?.[t.id]) return false;
+        return Boolean(s.admin) || Boolean(s.unlockedEvents?.[t.id]) || t.check(s);
+    }
+
+    // OWNER và ADMIN không nằm trong mã gộp, chỉ tặng được bằng mã riêng từng huy hiệu
+    const BUNDLE_EXCLUDED = ["role_owner", "role_admin"];
+
+    // Trả về danh sách id được tặng bởi mã gộp, hoặc null nếu là mã 1 huy hiệu
+    function resolveBundle(badgeId, achievements) {
+        const id = String(badgeId || "");
+        if (id === "all") return [...achievements.map(a => a.id), ...TIERS.map(t => t.id)].filter(x => !BUNDLE_EXCLUDED.includes(x));
+        if (!id.startsWith("group:")) return null;
+        const group = id.slice("group:".length);
+        if (group === TIER_GROUP) return TIERS.map(t => t.id);
+        return achievements.filter(a => a.group === group && !BUNDLE_EXCLUDED.includes(a.id)).map(a => a.id);
+    }
+
     // 3. TỔNG HỢP TẤT CẢ CÁC NHÓM HUY HIỆU
     function evaluateAchievements(s) {
         const isAdmin = Boolean(s.admin);
         const manual = s.unlockedEvents || {};
+        const revoked = s.revokedBadges || {}; // huy hiệu bị Admin thu hồi
         const streak = Number(s.streak || 0);
 
         // --- A. NHÓM ĐẶC BIỆT (4 huy hiệu logo full-image) ---
@@ -450,7 +472,7 @@
                 needText = needs.map(x => beastLabel[x]).join(" + ");
             }
             const have = needs.filter(x => beastOwned[x]).length;
-            const unlocked = isAdmin || Boolean(manual[id]) || (needs.length > 0 && have === needs.length);
+            const unlocked = !revoked[id] && (isAdmin || Boolean(manual[id]) || (needs.length > 0 && have === needs.length));
             beastOwned[id] = unlocked;
             beastLabel[id] = isAnim ? `${def.name} Động` : `${def.name} (thường)`;
             const upper = def.name.toUpperCase();
@@ -1146,8 +1168,9 @@
             ...socialGroup,
             ...holidayGroup
         ];
+        preCountList.forEach(a => { if (manual[a.id]) a.unlocked = true; if (revoked[a.id]) a.unlocked = false; });
         const unlockedAchsCount = preCountList.filter(item => item.unlocked).length;
-        const unlockedNonBedrockTiers = TIERS.filter(t => t.id !== "bedrock" && (isAdmin || t.check(s))).length;
+        const unlockedNonBedrockTiers = TIERS.filter(t => t.id !== "bedrock" && hasTier(t, s)).length;
         const specialOwnedCount = specialGroup.filter(item => item.unlocked).length;
 
         const rarityThresholds = [5, 10, 15, 25, 35, 55, 85];
@@ -1247,6 +1270,8 @@
             }
         ];
 
+        rarityGroup.forEach(a => { if (manual[a.id]) a.unlocked = true; if (revoked[a.id]) a.unlocked = false; });
+
         return [
             ...beastGroup,
             ...beastAnimGroup,
@@ -1281,7 +1306,7 @@
     function resolveEquippedBadge(equippedId, highestTier, stats, achievements) {
         const isAdmin = Boolean(stats.admin);
         if (equippedId) {
-            const tierMatch = TIERS.find(t => t.id === equippedId && (isAdmin || t.check(stats)));
+            const tierMatch = TIERS.find(t => t.id === equippedId && hasTier(t, stats));
             if (tierMatch) {
                 return {
                     type: "tier",
@@ -2541,7 +2566,10 @@
         `;
         document.body.appendChild(overlay);
 
-        const closeOverlay = () => overlay.remove();
+        const closeOverlay = () => {
+            overlay.remove();
+            if (isCelebrating) processNextCelebration();
+        };
         overlay.querySelector("#srlRedeemOkBtn").onclick = closeOverlay;
         overlay.onclick = (e) => { if (e.target === overlay) closeOverlay(); };
     }
@@ -2609,12 +2637,23 @@
         const targetAch = dummyAchs.find(a => a.id === matched.badgeId);
         const targetTier = TIERS.find(t => t.id === matched.badgeId);
         const rewardItem = targetAch || targetTier;
+        const bundleIds = resolveBundle(matched.badgeId, dummyAchs);
 
-        if (!rewardItem) {
+        if (!rewardItem && !bundleIds?.length) {
             showRedeemResultPopup({
                 success: false,
                 title: "Mã quà tặng không chính xác!",
                 message: "Phần thưởng gắn với mã này chưa được kích hoạt. Vui lòng liên hệ Ban Quản Trị để được hỗ trợ."
+            });
+            return { ok: false };
+        }
+
+        const revoked = state?.stats?.revokedBadges || {};
+        if ((bundleIds || [matched.badgeId]).every(id => revoked[id])) {
+            showRedeemResultPopup({
+                success: false,
+                title: "Huy hiệu đã bị thu hồi",
+                message: "Phần thưởng của mã này đã bị Ban Quản Trị thu hồi khỏi tài khoản của bạn. Mã chưa bị tính là đã dùng."
             });
             return { ok: false };
         }
@@ -2631,22 +2670,28 @@
                     const seen = JSON.parse(localStorage.getItem(storageKey)) || { tierId: "member", tierIds: ["member"], achIds: [] };
                     if (targetAch && !seen.achIds.includes(targetAch.id)) seen.achIds.push(targetAch.id);
                     if (targetTier && !seen.tierIds.includes(targetTier.id)) seen.tierIds.push(targetTier.id);
+                    (bundleIds || []).forEach(id => {
+                        const list = TIERS.some(t => t.id === id) ? seen.tierIds : seen.achIds;
+                        if (!list.includes(id)) list.push(id);
+                    });
                     localStorage.setItem(storageKey, JSON.stringify(seen));
                 } catch (_) {}
 
                 const updates = {
                     usedRewardCodes: nextUsed
                 };
-                if (matched.badgeId === "sv5t") {
+                if (bundleIds) {
+                    updates.unlockedEvents = Object.fromEntries(bundleIds.map(id => [id, true]));
+                } else if (matched.badgeId === "sv5t") {
                     updates.sv5tCompleted = true;
                 } else if (matched.badgeId === "night_owl" || matched.badgeId === "nightOwl") {
                     updates.nightOwl = true;
-                    updates["unlockedEvents.night_owl"] = true;
+                    updates.unlockedEvents = { night_owl: true };
                 } else if (matched.badgeId === "early_bird" || matched.badgeId === "earlyBird") {
                     updates.earlyBird = true;
-                    updates["unlockedEvents.early_bird"] = true;
+                    updates.unlockedEvents = { early_bird: true };
                 } else {
-                    updates[`unlockedEvents.${matched.badgeId}`] = true;
+                    updates.unlockedEvents = { [matched.badgeId]: true };
                 }
 
                 await userRef.set(updates, { merge: true });
@@ -2661,7 +2706,9 @@
             }
         }
 
-        const rewardName = targetAch ? targetAch.title : `Hạng ${targetTier.name}`;
+        const rewardName = bundleIds
+            ? `${matched.label} (${bundleIds.length} huy hiệu)`
+            : (targetAch ? targetAch.title : `Hạng ${targetTier.name}`);
         showRedeemResultPopup({
             success: true,
             title: "Chúc mừng bạn đã đổi thưởng thành công!",
@@ -2685,7 +2732,7 @@
         } catch (_) {}
 
         const isAdmin = Boolean(stats.admin);
-        const unlockedTiers = TIERS.filter(t => isAdmin || t.check(stats));
+        const unlockedTiers = TIERS.filter(t => hasTier(t, stats));
         const unlockedAchs = achievements.filter(a => a.unlocked);
 
         if (!seen && isAdmin) {
@@ -2875,7 +2922,13 @@
             const isNightOwl = Boolean(data.nightOwl) || (currentHour >= 23 || currentHour < 4);
             const isEarlyBird = Boolean(data.earlyBird) || (currentHour >= 5 && currentHour < 7);
             const isSv5t = Boolean(data.sv5tCompleted);
-            const unlockedEvents = checkTodayEventBadges(data.unlockedEvents || {});
+            // Gom lại các trường bị lưu sai tên "unlockedEvents.xxx" từ phiên bản cũ
+            const brokenKeys = Object.keys(data).filter(k => k.startsWith("unlockedEvents."));
+            const savedEvents = { ...(data.unlockedEvents || {}) };
+            brokenKeys.forEach(k => {
+                if (data[k] === true) savedEvents[k.slice("unlockedEvents.".length)] = true;
+            });
+            const unlockedEvents = checkTodayEventBadges(savedEvents);
 
             const scoreStats = extractScoreStats(data);
             const stats = {
@@ -2896,6 +2949,7 @@
                 volunteerCount: Number(data.volunteerCount || 0),
                 admin: isAdmin,
                 unlockedEvents,
+                revokedBadges: data.revokedBadges || {},
                 usedRewardCodes: Array.isArray(data.usedRewardCodes) ? data.usedRewardCodes : []
             };
 
@@ -2904,7 +2958,7 @@
 
             let currentTier = TIERS[0];
             for (const t of TIERS) {
-                if (t.check(stats)) currentTier = t;
+                if (!stats.revokedBadges[t.id] && (stats.unlockedEvents[t.id] || t.check(stats))) currentTier = t;
             }
 
             const localEquippedId = localStorage.getItem(`srl_equipped_${user.uid}`);
@@ -2916,6 +2970,7 @@
             }
 
             await userRef.set({
+                ...(user.email ? { email: user.email.toLowerCase() } : {}),
                 createdAt,
                 activeDays,
                 streak,
@@ -2927,6 +2982,15 @@
                 tier: currentTier.id,
                 equippedBadge: equipped.id
             }, { merge: true });
+
+            // Đã chuyển sang đúng chỗ thì xóa trường cũ (FieldPath để dấu chấm không bị hiểu là lồng nhau)
+            for (const k of brokenKeys) {
+                try {
+                    await userRef.update(new firebase.firestore.FieldPath(k), firebase.firestore.FieldValue.delete());
+                } catch (cleanErr) {
+                    console.warn("[Membership] Không thể xóa trường cũ:", k, cleanErr);
+                }
+            }
 
             const fullState = { stats, currentTier, achievements, equipped };
             window.SRL_MEMBERSHIP = fullState;
@@ -3105,6 +3169,202 @@
         });
     }
 
+    // 9C. ADMIN THU HỒI / KHÔI PHỤC HUY HIỆU
+    async function findUserDoc(keyword) {
+        const users = firebase.firestore().collection("users");
+        const key = String(keyword || "").trim();
+        if (!key) return users.doc(firebase.auth().currentUser.uid).get();
+
+        const queries = key.includes("@")
+            ? [["email", key.toLowerCase()]]
+            : [["mssv", key], ["mssv", key.toUpperCase()], ["studentId", key], ["studentId", key.toUpperCase()]];
+        for (const [field, value] of queries) {
+            const res = await users.where(field, "==", value).limit(2).get();
+            if (res.docs.length > 1) throw new Error("Có nhiều tài khoản trùng thông tin này, hãy nhập UID.");
+            if (res.docs.length === 1) return res.docs[0];
+        }
+        if (key.includes("/")) return null;
+        if (!key.includes("@")) {
+            const byUid = await users.doc(key).get();
+            if (byUid.exists) return byUid;
+        }
+
+        // Dự phòng: hồ sơ chưa lưu trường MSSV thì dò theo đuôi email trường (vd ...b2510111@)
+        if (/^[a-z]\d{7}$/i.test(key)) {
+            const mssv = key.toLowerCase();
+            const all = await users.get();
+            const hits = all.docs.filter(d => {
+                const u = d.data();
+                return String(u.email || "").toLowerCase().split("@")[0].endsWith(mssv)
+                    || String(u.mssv || u.studentId || "").toLowerCase() === mssv;
+            });
+            if (hits.length > 1) throw new Error("Có nhiều tài khoản trùng MSSV này, hãy nhập UID.");
+            if (hits.length === 1) return hits[0];
+        }
+        return null;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // Tính huy hiệu của một người từ dữ liệu đã lưu (cùng quy tắc với syncMembership)
+    function inspectUser(uid, data) {
+        const email = String(data.email || "").toLowerCase();
+        const unlockedEvents = { ...(data.unlockedEvents || {}) };
+        Object.keys(data).filter(k => k.startsWith("unlockedEvents.") && data[k] === true)
+            .forEach(k => { unlockedEvents[k.slice("unlockedEvents.".length)] = true; });
+        const scores = extractScoreStats(data);
+        const stats = {
+            acc: calcAccountDays(data.createdAt),
+            act: Number(data.activeDays || 0),
+            streak: Number(data.streak || 0),
+            max: scores.maxScore,
+            c90: scores.count90,
+            c95: scores.count95,
+            c100: scores.count100,
+            risingStar: scores.risingStar,
+            nightOwl: Boolean(data.nightOwl),
+            earlyBird: Boolean(data.earlyBird),
+            comeback: Boolean(data.comeback),
+            sv5t: Boolean(data.sv5tCompleted),
+            profileActivated: Boolean(data.mssv || data.studentId || data.fullName),
+            activitiesCount: Number(data.activitiesCount || 0),
+            volunteerCount: Number(data.volunteerCount || 0),
+            admin: ADMIN_UIDS.includes(uid) || ADMIN_EMAILS.includes(email),
+            unlockedEvents,
+            revokedBadges: data.revokedBadges || {}
+        };
+        const achievements = evaluateAchievements(stats);
+        stats.hasAllBadges = stats.admin || achievements.every(a => a.unlocked);
+        const items = [
+            ...achievements.map(a => ({ id: a.id, name: a.title, group: a.group, owned: a.unlocked })),
+            ...TIERS.map(t => ({ id: t.id, name: `Hạng ${t.name}`, group: TIER_GROUP, owned: hasTier(t, stats) }))
+        ];
+        return {
+            owned: items.filter(i => i.owned),
+            revoked: items.filter(i => stats.revokedBadges[i.id])
+        };
+    }
+
+    function bindRevokePanel(wrap) {
+        const input = wrap.querySelector("#srlRevokeUserInput");
+        const viewBtn = wrap.querySelector("#srlViewUserBtn");
+        const status = wrap.querySelector("#srlRevokeStatus");
+        const result = wrap.querySelector("#srlRevokeResult");
+        if (!input || !viewBtn || !status || !result) return;
+
+        const listHTML = (items, kind) => {
+            if (!items.length) return `<div style="font-size:11.5px; color:#64748b;">Không có.</div>`;
+            const groups = [...new Set(items.map(i => i.group))];
+            return groups.map(g => `
+                <div style="font-size:11px; font-weight:800; color:#64748b; margin:8px 0 3px;">${g}</div>
+                <div style="display:flex; flex-wrap:wrap; gap:4px 12px;">
+                    ${items.filter(i => i.group === g).map(i => `
+                        <label style="font-size:12px; display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                            <input type="checkbox" data-kind="${kind}" value="${i.id}"> ${i.name}
+                        </label>`).join("")}
+                </div>`).join("");
+        };
+
+        const section = (title, items, kind, btnLabel, btnClass) => `
+            <div style="margin-top:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <strong style="font-size:12.5px;">${title} (${items.length})</strong>
+                    ${items.length ? `<label style="font-size:11.5px; cursor:pointer;"><input type="checkbox" data-all="${kind}"> Chọn tất cả</label>` : ""}
+                </div>
+                <div style="max-height:180px; overflow-y:auto;">${listHTML(items, kind)}</div>
+                ${items.length ? `<button type="button" class="${btnClass}" data-action="${kind}" style="margin-top:8px;">${btnLabel}</button>` : ""}
+            </div>`;
+
+        const show = async (keyword) => {
+            result.innerHTML = "";
+            status.textContent = "Đang tìm...";
+            const snap = await findUserDoc(keyword);
+            if (!snap || !snap.exists) {
+                status.textContent = "Không tìm thấy tài khoản này. Thử nhập email hoặc UID.";
+                return;
+            }
+            const data = snap.data();
+            const me = firebase.auth().currentUser;
+            const isMe = Boolean(me) && snap.id === me.uid;
+            const email = data.email || (isMe ? me.email : "");
+            const { owned, revoked } = inspectUser(snap.id, { ...data, email });
+            const name = data.fullName || data.displayName || (isMe ? me.displayName : "") || "(chưa có tên)";
+
+            status.textContent = "";
+            result.innerHTML = `
+                <div class="srl-mem-summary" style="margin-bottom:0;">
+                    <div><strong>${escapeHTML(name)}</strong>${isMe ? " (bạn)" : ""}</div>
+                    <div>MSSV: ${escapeHTML(data.mssv || data.studentId || "chưa có")} &nbsp;|&nbsp; Email: ${escapeHTML(email || "chưa có")}</div>
+                    <div style="font-size:10.5px; color:#64748b;">UID: ${escapeHTML(snap.id)}</div>
+                </div>
+                ${section("Đang có", owned, "revoke", '<i class="fas fa-ban"></i> Thu hồi mục đã chọn', "srl-admin-create-btn")}
+                ${section("Đã thu hồi", revoked, "restore", '<i class="fas fa-undo"></i> Khôi phục mục đã chọn', "srl-admin-icon-btn")}
+            `;
+
+            result.querySelectorAll("[data-all]").forEach(all => {
+                all.onchange = () => {
+                    result.querySelectorAll(`[data-kind="${all.dataset.all}"]`).forEach(cb => { cb.checked = all.checked; });
+                };
+            });
+            result.querySelectorAll("[data-action]").forEach(btn => {
+                btn.onclick = () => apply(btn, snap, name, data);
+            });
+        };
+
+        const apply = async (btn, snap, name, data) => {
+            const kind = btn.dataset.action;
+            const ids = Array.from(result.querySelectorAll(`[data-kind="${kind}"]:checked`)).map(cb => cb.value);
+            if (!ids.length) {
+                status.textContent = "Hãy chọn ít nhất một huy hiệu.";
+                return;
+            }
+            const action = kind === "revoke" ? "Thu hồi" : "Khôi phục";
+            if (!confirm(`${action} ${ids.length} huy hiệu của ${name}?`)) return;
+            btn.disabled = true;
+            try {
+                const revokedBadges = { ...(data.revokedBadges || {}) };
+                ids.forEach(id => {
+                    if (kind === "revoke") revokedBadges[id] = true;
+                    else delete revokedBadges[id];
+                });
+                await snap.ref.update({ revokedBadges });
+
+                const me = firebase.auth().currentUser;
+                if (me && snap.id === me.uid) {
+                    await syncMembership(me);
+                    openMembershipModal(window.SRL_MEMBERSHIP);
+                    alert(`Đã ${action.toLowerCase()} ${ids.length} huy hiệu.`);
+                } else {
+                    await show(snap.id);
+                    status.textContent = `Đã ${action.toLowerCase()} ${ids.length} huy hiệu. Người này sẽ thấy thay đổi khi tải lại web.`;
+                }
+            } catch (err) {
+                console.error("[Revoke] Lỗi:", err);
+                status.textContent = `Không thể ${action.toLowerCase()}: ${err.message}`;
+                btn.disabled = false;
+            }
+        };
+
+        const search = async () => {
+            viewBtn.disabled = true;
+            try {
+                await show(input.value);
+            } catch (err) {
+                console.error("[Revoke] Lỗi tìm tài khoản:", err);
+                status.textContent = `Không thể xem tài khoản: ${err.message}`;
+            } finally {
+                viewBtn.disabled = false;
+            }
+        };
+        viewBtn.onclick = search;
+        input.addEventListener("keydown", e => {
+            if (e.key === "Enter") { e.preventDefault(); search(); }
+        });
+        input.addEventListener("input", () => { result.innerHTML = ""; status.textContent = ""; });
+    }
+
     // 10. POPUP CHỌN GẮN 1 HUY HIỆU (CHIA ĐẦY ĐỦ THEO 8 NHÓM)
     function openMembershipModal(state) {
         const old = document.getElementById("srl-mem-modal-wrap");
@@ -3153,7 +3413,7 @@
             `;
         }).join("");
 
-        const unlockedTierCount = TIERS.filter(t => Boolean(stats.admin) || t.check(stats)).length;
+        const unlockedTierCount = TIERS.filter(t => hasTier(t, stats)).length;
 
         const wrap = document.createElement("div");
         wrap.id = "srl-mem-modal-wrap";
@@ -3198,6 +3458,10 @@
                     <div class="srl-admin-code-body" id="srlAdminCodeBody">
                         <div class="srl-admin-grid">
                             <select id="srlAdminBadgeSelect" class="srl-admin-select" title="Chọn huy hiệu phần thưởng">
+                                <optgroup label="Mã gộp">
+                                    <option value="all" data-label="Tất cả huy hiệu">🎁 Nhận tất cả huy hiệu</option>
+                                    ${[...groupOrder, TIER_GROUP].map(g => `<option value="group:${g}" data-label="Trọn bộ ${g}">📦 Trọn bộ ${g}</option>`).join("")}
+                                </optgroup>
                                 ${groupOrder.map(gName => {
                                     const gItems = achievements.filter(a => a.group === gName);
                                     if (!gItems.length) return "";
@@ -3238,6 +3502,20 @@
                         <div class="srl-admin-code-list" id="srlAdminCodeList"></div>
                     </div>
                 </div>
+                <div class="srl-admin-code-box">
+                    <div class="srl-admin-code-head">
+                        <span class="srl-admin-code-title"><i class="fas fa-user-slash"></i> Thu Hồi Huy Hiệu (Admin)</span>
+                    </div>
+                    <div class="srl-admin-code-body">
+                        <div class="srl-admin-code-row">
+                            <input type="text" id="srlRevokeUserInput" class="srl-admin-field" style="flex:1; min-width:0;" autocomplete="off" spellcheck="false"
+                                   placeholder="Email, MSSV hoặc UID (để trống = chính bạn)" />
+                            <button type="button" id="srlViewUserBtn" class="srl-admin-icon-btn"><i class="fas fa-search"></i> Xem</button>
+                        </div>
+                        <div id="srlRevokeStatus" style="font-size:11.5px; color:#64748b;"></div>
+                        <div id="srlRevokeResult"></div>
+                    </div>
+                </div>
                 ` : ""}
 
                 ${groupedSectionsHTML}
@@ -3245,7 +3523,7 @@
                 <div class="srl-mem-sec-title">Nhóm Cơ Bản (${unlockedTierCount}/${TIERS.length})</div>
                 <div style="display:flex; flex-direction:column; gap:8px;">
                     ${TIERS.map(t => {
-                        const unlocked = Boolean(stats.admin) || t.check(stats);
+                        const unlocked = hasTier(t, stats);
                         const isEquipped = equipped.id === t.id;
                         return `
                             <div class="srl-mem-row ${isEquipped ? "is-equipped" : ""}" style="opacity:${unlocked ? 1 : 0.72};">
@@ -3330,6 +3608,15 @@
                 };
             }
 
+            if (adminBadgeSelect && adminMaxUses) {
+                const syncMaxUses = () => {
+                    const v = adminBadgeSelect.value;
+                    adminMaxUses.value = (v === "all" || v.startsWith("group:")) ? "1" : "0";
+                };
+                adminBadgeSelect.addEventListener("change", syncMaxUses);
+                syncMaxUses();
+            }
+
             if (adminNewInput) {
                 adminNewInput.addEventListener("input", () => {
                     adminNewInput.value = adminNewInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
@@ -3394,6 +3681,7 @@
             }
 
             loadAdminRewardCodesList(adminCodeList);
+            bindRevokePanel(wrap);
         }
 
         wrap.querySelector("#srlMemCloseBtn").onclick = () => wrap.remove();
@@ -3411,7 +3699,7 @@
         else if (type === "nightOwl") updates.nightOwl = true;
         else if (type === "earlyBird") updates.earlyBird = true;
         else {
-            updates[`unlockedEvents.${type}`] = true;
+            updates.unlockedEvents = { [type]: true };
         }
         await db.collection("users").doc(user.uid).set(updates, { merge: true });
         await syncMembership(user);
