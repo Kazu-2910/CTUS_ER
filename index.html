@@ -4932,6 +4932,7 @@
         let activities = [];
         let currentUser = ""; 
         let currentUserId = "";
+        let sessionDataReady = false; // chỉ cho phép lưu khi đã tải xong dữ liệu của người dùng
         let authMode = "login";
         let currentCodePrefix = '';
         let editingIndex = -1; 
@@ -5900,12 +5901,14 @@
 
         async function completeUserSession(firebaseUser, triggerEl, regInfo = null, skipAnimation = false) {
             currentUserId = firebaseUser.uid;
+            sessionDataReady = false;
             markSessionActive();
             localStorage.setItem('srl_has_session', '1');
             let loadedFromCloud = false;
             let cloudDisplayName = '';
             let cloudMssv = '';
             let cloudData = null;
+            const localDirty = !!localStorage.getItem("srl_dirty_" + currentUserId);
 
             try {
                 const docSnap = await db.collection("users").doc(currentUserId).get();
@@ -5925,17 +5928,19 @@
                     activities = cloudData.activities || [];
                     coreActivities = cloudData.coreActivities || [];
                     deletedCoreIds = cloudData.deletedCoreIds || [];
-                    if (cloudData.wordInfo) {
-                        localStorage.setItem("srl_word_info_" + currentUserId, JSON.stringify(cloudData.wordInfo));
+                    if (!localDirty) {
+                        if (cloudData.wordInfo) {
+                            localStorage.setItem("srl_word_info_" + currentUserId, JSON.stringify(cloudData.wordInfo));
+                        }
+                        if (cloudData.sv5tData) {
+                            localStorage.setItem("srl_sv5t_" + currentUserId, JSON.stringify(cloudData.sv5tData));
+                        }
+                        if (cloudData.studentProfile) {
+                            localStorage.setItem("srl_profile_" + currentUserId, JSON.stringify(cloudData.studentProfile));
+                        }
+                        loadSv5tStateFromStorage(currentUserId, cloudData.sv5tData || null);
+                        loadedFromCloud = Array.isArray(cloudData.activities);
                     }
-                    if (cloudData.sv5tData) {
-                        localStorage.setItem("srl_sv5t_" + currentUserId, JSON.stringify(cloudData.sv5tData));
-                    }
-                    if (cloudData.studentProfile) {
-                        localStorage.setItem("srl_profile_" + currentUserId, JSON.stringify(cloudData.studentProfile));
-                    }
-                    loadSv5tStateFromStorage(currentUserId, cloudData.sv5tData || null);
-                    loadedFromCloud = true;
                 }
             } catch (err) {
                 console.warn("Không thể tải dữ liệu từ đám mây, chuyển sang bộ nhớ máy:", err);
@@ -5997,6 +6002,10 @@
             }
             
             activities.forEach(a => { if(!a.id) a.id = Date.now() + Math.random(); });
+
+            // Dữ liệu trên máy mới hơn cloud (lần lưu trước chưa kịp/không đẩy lên được) -> đẩy lại lên cloud
+            sessionDataReady = true;
+            if (localDirty) syncToCloud(true);
 
             const loginPage = document.getElementById('login-page');
             const dashboardPage = document.getElementById('dashboard-page');
@@ -6631,8 +6640,9 @@
                 }
             }
             
-            if (currentUserId !== "") {
+            if (currentUserId !== "" && sessionDataReady) {
                 localStorage.setItem("srl_data_" + currentUserId, JSON.stringify(activities));
+                localStorage.setItem("srl_dirty_" + currentUserId, String(Date.now()));
                 syncToCloud();
             }
 
@@ -7400,7 +7410,7 @@ let syncCloudTimer = null;
                 syncCloudTimer = null;
             }
             hasPendingCloudSync = false;
-            if (!currentUserId || currentUserId.trim() === "") return;
+            if (!currentUserId || currentUserId.trim() === "" || !sessionDataReady) return;
 
             const wordInfo = JSON.parse(localStorage.getItem("srl_word_info_" + currentUserId) || "null");
             const currentMssv = localStorage.getItem("srl_mssv_" + currentUserId) || (wordInfo && wordInfo.mssv ? wordInfo.mssv : '');
@@ -7413,9 +7423,14 @@ let syncCloudTimer = null;
             const cleanSv5t = currentSv5t ? JSON.parse(JSON.stringify(currentSv5t)) : null;
             const cleanProfile = studentProfile ? JSON.parse(JSON.stringify(studentProfile)) : null;
 
+            const dirtyStamp = localStorage.getItem("srl_dirty_" + currentUserId);
             try {
-                // Bước 1: Đồng bộ ảnh riêng vào subcollection proofs
-                await syncProofsToSubcollection(currentUserId, cleanActivities, cleanCoreActivities, cleanSv5t, cleanProfile);
+                // Bước 1: Đồng bộ ảnh riêng vào subcollection proofs (lỗi ảnh không được chặn việc lưu dữ liệu chính)
+                try {
+                    await syncProofsToSubcollection(currentUserId, cleanActivities, cleanCoreActivities, cleanSv5t, cleanProfile);
+                } catch (proofErr) {
+                    console.error("Lỗi đồng bộ ảnh minh chứng:", proofErr);
+                }
 
                 // Bước 2: Lưu dữ liệu chữ siêu nhẹ vào document chính users/{uid}
                 const payload = {
@@ -7432,6 +7447,9 @@ let syncCloudTimer = null;
                 };
 
                 await db.collection("users").doc(currentUserId).set(payload, { merge: true });
+                if (localStorage.getItem("srl_dirty_" + currentUserId) === dirtyStamp) {
+                    localStorage.removeItem("srl_dirty_" + currentUserId);
+                }
             } catch (err) {
                 console.error("Lỗi đồng bộ lên Firebase:", err);
             }
@@ -7451,9 +7469,10 @@ let syncCloudTimer = null;
         }
 
         function saveCoreData() {
-            if (currentUserId !== "") {
+            if (currentUserId !== "" && sessionDataReady) {
                 localStorage.setItem("srl_core_data_" + currentUserId, JSON.stringify(coreActivities));
                 localStorage.setItem("srl_deleted_core_" + currentUserId, JSON.stringify(deletedCoreIds));
+                localStorage.setItem("srl_dirty_" + currentUserId, String(Date.now()));
                 syncToCloud();
             }
         }

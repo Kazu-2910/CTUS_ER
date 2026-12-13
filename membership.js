@@ -4556,6 +4556,120 @@
         ]);
     }
 
+    // 9B-SCAN. QUÉT QR BẰNG CAMERA (hoặc chọn ảnh QR) ngay trong bảng huy hiệu
+    const JSQR_URL = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+    let jsQrPromise = null;
+    let closeScanner = null;
+
+    function loadJsQr() {
+        if (typeof window.jsQR === "function") return Promise.resolve();
+        if (!jsQrPromise) {
+            jsQrPromise = new Promise((resolve, reject) => {
+                const el = document.createElement("script");
+                el.src = JSQR_URL;
+                el.onload = resolve;
+                el.onerror = () => { jsQrPromise = null; el.remove(); reject(new Error("Không tải được thư viện quét QR, hãy kiểm tra mạng.")); };
+                document.head.appendChild(el);
+            });
+        }
+        return jsQrPromise;
+    }
+
+    // Nhận cả link ?redeem=MÃ lẫn QR chỉ chứa đúng 8 ký tự
+    function parseRedeemCode(text) {
+        let raw = String(text || "").trim();
+        try { raw = new URL(raw).searchParams.get("redeem") || ""; } catch (_) {}
+        raw = raw.toUpperCase();
+        return /^[A-Z0-9]{8}$/.test(raw) ? raw : "";
+    }
+
+    // Đọc QR từ một khung hình video hoặc một ảnh
+    function decodeQr(source, width, height, canvas) {
+        const scale = Math.min(1, 1000 / Math.max(width, height));
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+        return window.jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)?.data || "";
+    }
+
+    async function openQrScanner(onCode) {
+        try {
+            await loadJsQr();
+        } catch (err) {
+            alert(err.message);
+            return;
+        }
+        closeScanner?.();
+
+        let stream = null, timer = null, closed = false;
+        const canvas = document.createElement("canvas");
+        const stop = () => {
+            closed = true;
+            clearTimeout(timer);
+            stream?.getTracks().forEach(t => t.stop());   // tắt đèn camera
+        };
+        const overlay = openGiftDialog(`
+            <h3 style="font-size:17px; font-weight:900;">Quét mã QR</h3>
+            <video data-video playsinline muted style="width:100%; aspect-ratio:1; object-fit:cover; border-radius:14px; background:#000; margin-top:12px;"></video>
+            <p data-status style="margin-top:8px; font-size:13px; color:#cbd5e1;">Đang mở camera...</p>
+            <input type="file" accept="image/*" data-file hidden>`, [
+            { text: "Chọn ảnh QR", onClick: () => overlay.querySelector("[data-file]").click() },
+            { text: "Đóng", onClick: () => finish() }
+        ]);
+        const video = overlay.querySelector("[data-video]");
+        const status = overlay.querySelector("[data-status]");
+        const finish = () => { stop(); overlay.remove(); closeScanner = null; };
+        closeScanner = finish;
+        overlay.onclick = e => { if (e.target === overlay) finish(); };
+
+        const accept = text => {
+            if (!text) return false;
+            const code = parseRedeemCode(text);
+            if (!code) { status.textContent = "Mã QR này không phải mã quà tặng."; return false; }
+            finish();
+            onCode(code);
+            return true;
+        };
+
+        overlay.querySelector("[data-file]").onchange = e => {
+            const file = e.target.files[0];
+            e.target.value = "";
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                const text = decodeQr(img, img.naturalWidth, img.naturalHeight, canvas);
+                URL.revokeObjectURL(url);
+                if (!text) status.textContent = "Không tìm thấy mã QR trong ảnh.";
+                else if (!closed) accept(text);
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); status.textContent = "Không đọc được ảnh này."; };
+            img.src = url;
+        };
+
+        const scan = () => {
+            // Popup bị đóng từ chỗ khác thì cũng phải tắt camera
+            if (closed || !overlay.isConnected) { stop(); return; }
+            if (video.readyState >= 2 && accept(decodeQr(video, video.videoWidth, video.videoHeight, canvas))) return;
+            timer = setTimeout(scan, 200);
+        };
+
+        try {
+            const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+            if (closed || !overlay.isConnected) { media.getTracks().forEach(t => t.stop()); return; }
+            stream = media;
+            video.srcObject = media;
+            await video.play();
+            status.textContent = "Đưa mã QR vào giữa khung.";
+            scan();
+        } catch (err) {
+            console.warn("[Membership] Không mở được camera:", err);
+            video.style.display = "none";
+            status.textContent = "Không mở được camera (chưa cấp quyền?). Bạn có thể chọn ảnh QR.";
+        }
+    }
+
     // Gửi thông báo vào chuông của một người dùng (chỉ Admin ghi được theo Rules)
     function sendUserNotice(userRef, notice) {
         return userRef.collection("notifications").add({ ...notice, read: false, createdAt: Date.now() });
@@ -5146,6 +5260,7 @@
                                 placeholder="Nhập mã code thưởng (8 ký tự chữ &amp; số)..."
                             />
                             <button type="button" id="srlRedeemCodeBtn" class="srl-redeem-btn">Xác nhận</button>
+                            <button type="button" id="srlRedeemScanBtn" class="srl-redeem-btn" title="Quét mã QR" aria-label="Quét mã QR" style="flex-shrink:0;"><i class="fas fa-camera"></i></button>
                         </div>
                         ${stats.admin ? `
                         <div class="srl-mm-admin-tabs">
@@ -5313,6 +5428,16 @@
                 }
             };
             codeBtn.onclick = handleRedeem;
+            const scanBtn = wrap.querySelector("#srlRedeemScanBtn");
+            if (scanBtn) {
+                scanBtn.onclick = () => openQrScanner(code => {
+                    // Bảng có thể đã được vẽ lại trong lúc quét nên lấy lại ô nhập và nút hiện tại
+                    const input = document.getElementById("srlRedeemCodeInput");
+                    if (!input) return;
+                    input.value = code;
+                    document.getElementById("srlRedeemCodeBtn").click();
+                });
+            }
             codeInput.addEventListener("keydown", (e) => {
                 if (e.key === "Enter") {
                     e.preventDefault();
