@@ -1,12 +1,12 @@
 /**
  * =========================================================================
  * MODULE PHÂN HẠNG & THÀNH TỰU (MEMBERSHIP & ACHIEVEMENTS) - SỔ RÈN LUYỆN
- * Phiên bản v9.9 (Full 8-Group System + 20 Social Badges + 19 mốc Độ Hiếm):
- *  - Tích hợp trọn bộ 8 nhóm huy hiệu + Nhóm Cơ Bản (23 cấp bậc):
+ * Phiên bản v9.9 (Full 8-Group System + 20 Social Badges + 24 mốc Độ Hiếm):
+ *  - Tích hợp trọn bộ 8 nhóm huy hiệu + Nhóm Cơ Bản (26 cấp bậc):
  *    1. Nhóm Cơ Bản (26 cấp bậc: Member -> Bedrock -> Infinity -> ?; Infinity và ? chỉ nhận qua mã code do Admin tặng)
  *    2. Nhóm Quản Trị (9 huy hiệu: Owner, Admin, Staff, Developer, Moderator, Supporter, Helper, Builder, Artist)
  *    3. Nhóm Danh Hiệu (9 huy hiệu: SV 5 Tốt, Guest, Player, Soldier, Warrior, Knight, Lord, Queen, King)
- *    4. Nhóm Độ Hiếm (19 mốc sưu tầm: Normal -> Ultimate -> Ultra & Limited, xem RARITY_LEVELS)
+ *    4. Nhóm Độ Hiếm (19 mốc sưu tầm: Normal -> Ultra, và 5 bậc Limited; xem RARITY_LEVELS, LIMITED_LEVELS)
  *    5. Nhóm Thành Tựu (22 thành tựu: Night Owl, Early Bird, Streak 3->2000 + Streak Infinity (chỉ nhận qua mã Admin), Perfectionist, Rising Star, Max Score, Volunteer, All-Rounder, Comeback)
  *    6. Nhóm Mạng Xã Hội (26 huy hiệu: 6 cũ + 20 mới Zalo -> LeetCode)
  *    7. Nhóm Các Ngày Lễ (18 sự kiện lễ hội trong năm)
@@ -168,7 +168,33 @@
         }
     ];
 
-    // 2. NHÓM CÁC NGÀY LỄ (17 NGÀY CỐ ĐỊNH + EXAM SURVIVOR)
+    // NGÀY LỄ THAY ĐỔI THEO NĂM: mỗi hàm trả về "YYYY-MM-DD"
+    const toDateStr = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+    // Lễ Phục Sinh (công thức Gregorian)
+    function getEasterDate(y) {
+        const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+        const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+        const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+        const m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const n = h + l - 7 * m + 114;
+        return toDateStr(y, Math.floor(n / 31), (n % 31) + 1);
+    }
+
+    // Giờ Trái Đất: thứ Bảy cuối cùng của tháng 3
+    function getEarthHourDate(y) {
+        const lastDow = new Date(Date.UTC(y, 2, 31)).getUTCDay();
+        return toDateStr(y, 3, 31 - ((lastDow + 1) % 7));
+    }
+
+    // Rằm tháng 8 âm lịch: tra bảng, thêm năm mới thì thêm vào đây
+    const MID_AUTUMN_DATES = {
+        2026: "2026-09-25", 2027: "2027-09-15", 2028: "2028-10-03",
+        2029: "2029-09-22", 2030: "2030-09-12", 2031: "2031-10-01"
+    };
+    function getMidAutumnDate(y) { return MID_AUTUMN_DATES[y] || ""; }
+
+    // 2. NHÓM CÁC NGÀY LỄ (17 NGÀY LỄ + EXAM SURVIVOR)
     const EVENT_BADGES = [
         {
             id: "lunar_new_year",
@@ -226,21 +252,21 @@
         },
         {
             id: "easter_day",
-            month: 3, day: 28,
+            dateOf: getEasterDate,
             title: "Easter Day",
             badgeText: "Easter Day",
             emoji: "🐰",
             cssClass: "ach-easter",
-            desc: "Đăng nhập vào ngày Lễ Phục Sinh (từ 00:00 ngày 28/03)."
+            desc: "Đăng nhập vào ngày Lễ Phục Sinh (ngày thay đổi theo năm)."
         },
         {
             id: "earth_hour",
-            month: 4, day: 22,
+            dateOf: getEarthHourDate,
             title: "Earth Hour",
             badgeText: "Earth Hour",
             emoji: "🌍",
             cssClass: "ach-earth",
-            desc: "Đăng nhập hưởng ứng Giờ Trái Đất (từ 00:00 ngày 22/04)."
+            desc: "Đăng nhập hưởng ứng Giờ Trái Đất (thứ Bảy cuối cùng của tháng 3)."
         },
         {
             id: "reunification_day",
@@ -262,12 +288,12 @@
         },
         {
             id: "mid_autumn",
-            month: 8, day: 15,
+            dateOf: getMidAutumnDate,
             title: "Mid-Autumn Festival",
             badgeText: "Mid-Autumn",
             emoji: "🥮",
             cssClass: "ach-midautumn",
-            desc: "Đăng nhập vào ngày Tết Trung Thu (từ 00:00 ngày 15/08)."
+            desc: "Đăng nhập vào ngày Tết Trung Thu (Rằm tháng 8 âm lịch)."
         },
         {
             id: "national_day",
@@ -326,7 +352,7 @@
     ];
 
     // 2D. HUY HIỆU TẾT ÂM LỊCH (mỗi năm 1 mẫu, tên nhóm: "Nhóm Tết Âm Lịch")
-    //     Chỉ mở khi đăng nhập trong ngày MÙNG 1 TẾT (tính từ 00:00, theo giờ Việt Nam UTC+7).
+    //     Mở khi đăng nhập một ngày bất kỳ từ mùng 1 đến hết mùng 7 Tết (giờ Việt Nam UTC+7).
     //     Đang mở web đúng lúc qua 00:00 mùng 1 thì bộ đếm 60 giây ở setupAutoTrackers sẽ tự cấp.
     //     date = ngày dương lịch của mùng 1 Tết (YYYY-MM-DD). Muốn thêm năm mới: thêm 1 dòng + 1 ảnh.
     //     Các năm đã qua không còn nhận bằng cách đăng nhập được nữa, chỉ nhận qua mã Admin tặng.
@@ -430,9 +456,22 @@
         return h >= 23 || h < 4;
     }
 
+    // Khung giờ Early Bird: 5h -> trước 7h
+    function isEarlyHour() {
+        const h = getVNNow().getUTCHours();
+        return h >= 5 && h < 7;
+    }
+
     // Ngày hiện tại theo giờ Việt Nam (YYYY-MM-DD)
     function getVNDateStr() {
         return getVNNow().toISOString().slice(0, 10);
+    }
+
+    // Ngày lễ này có rơi vào ngày dateStr (YYYY-MM-DD) không
+    function isEventOn(ev, dateStr) {
+        const year = Number(dateStr.slice(0, 4));
+        const eventDate = ev.dateOf ? ev.dateOf(year) : toDateStr(year, ev.month, ev.day);
+        return eventDate === dateStr;
     }
 
     // Số ngày phải đăng nhập để nhận huy hiệu Tết LIMITED: mùng 1 -> mùng 7 = 7 ngày
@@ -601,7 +640,7 @@
         return achievements.filter(a => a.group === group && !a.giftOnly && !BUNDLE_EXCLUDED.includes(a.id)).map(a => a.id);
     }
 
-    // 2d. BẢNG ĐỘ HIẾM: số huy hiệu cần sở hữu để nhận từng bậc (LIMITED xử lý riêng: đủ 5 huy hiệu Nhóm Đặc Biệt)
+    // 2d. BẢNG ĐỘ HIẾM: số huy hiệu cần sở hữu để nhận từng bậc (các bậc LIMITED tính riêng, xem LIMITED_LEVELS)
     //     Muốn đổi mốc chỉ cần sửa số `need` ở đây. `key` tạo ra id `rarity_<key>` và class CSS `rarity-<key>`.
     const RARITY_LEVELS = [
         { key: "normal",    title: "NORMAL",     need: 3,   icon: "fa-circle-notch" },
@@ -612,7 +651,8 @@
         { key: "superrare", title: "SUPER RARE", need: 25,  icon: "fa-certificate" },
         { key: "ultrarare", title: "ULTRA RARE", need: 30,  icon: "fa-rocket" },
         { key: "epic",      title: "EPIC",       need: 35,  icon: "fa-fire" },
-        { key: "exotic",    title: "EXOTIC",     need: 42,  icon: "fa-snowflake" },
+        { key: "exotic",    title: "EXOTIC",     need: 40,  icon: "fa-snowflake" },
+        { key: "luxury",    title: "LUXURY",     need: 45,  icon: "fa-wine-glass",  shimmer: true },
         { key: "legendary", title: "LEGENDARY",  need: 50,  icon: "fa-crown", shimmer: true },
         { key: "mythic",    title: "MYTHIC",     need: 58,  icon: "fa-hat-wizard", shimmer: true },
         { key: "immortal",  title: "IMMORTAL",   need: 66,  icon: "fa-ankh",       shimmer: true },
@@ -623,6 +663,15 @@
         { key: "ultimate",  title: "ULTIMATE",   need: 120, icon: "fa-dragon",     shimmer: true },
         // Mốc ULTRA phải <= tổng huy hiệu đếm được khi chưa có Bedrock (~151 không tính Tết và huy hiệu chỉ-mã), nếu cao hơn sẽ khóa luôn Bedrock
         { key: "ultra",     title: "ULTRA",      need: 140, icon: "fa-atom",       shimmer: true }
+    ];
+
+    // Các bậc LIMITED: số huy hiệu NHÓM ĐẶC BIỆT cần sở hữu (nhóm này hiện có 36 huy hiệu)
+    const LIMITED_LEVELS = [
+        { key: "limited",      title: "LIMITED",       need: 5,  icon: "fa-star" },
+        { key: "superlimited", title: "SUPER LIMITED", need: 10, icon: "fa-bolt" },
+        { key: "megalimited",  title: "MEGA LIMITED",  need: 20, icon: "fa-meteor" },
+        { key: "ultralimited", title: "ULTRA LIMITED", need: 30, icon: "fa-infinity" },
+        { key: "infinitylimited", title: "INFINITY LIMITED", need: 45, icon: "fa-crown" }
     ];
 
     // 3. TỔNG HỢP TẤT CẢ CÁC NHÓM HUY HIỆU
@@ -1792,22 +1841,24 @@
 
         const rarityThresholds = RARITY_LEVELS.map(r => r.need);
         // Hạng giftOnly (Infinity, ?) không tính vào tổng
-        const TOTAL_BADGES = preCountList.length + TIERS.filter(t => !t.giftOnly).length + rarityThresholds.length + 1;
+        const TOTAL_BADGES = preCountList.length + TIERS.filter(t => !t.giftOnly).length + rarityThresholds.length + LIMITED_LEVELS.length;
         let totalOwnedBadges = unlockedAchsCount + unlockedNonBedrockTiers;
+        const hasLimited = l => isAdmin || specialOwnedCount >= l.need || Boolean(manual[`rarity_${l.key}`]);
+        const limitedUnlocked = LIMITED_LEVELS.filter(hasLimited).length;
         let prevTotal = -1;
         while (totalOwnedBadges !== prevTotal) {
             prevTotal = totalOwnedBadges;
             const rarityUnlocked = rarityThresholds.filter(th => isAdmin || totalOwnedBadges >= th).length
-                + ((isAdmin || specialOwnedCount >= 5 || Boolean(manual.rarity_limited)) ? 1 : 0);
+                + limitedUnlocked;
             // Cùng điều kiện với hasAllRequiredBadges: mọi huy hiệu + mọi hạng (trừ Bedrock), trừ 2 nhóm Tết
             const allReqAchsOwned = [...preCountList, ...achievementGroup.filter(a => a.giftOnly)].filter(a => !TIME_LIMITED_GROUPS.includes(a.group)).every(a => a.unlocked);
             const allTiersOwned = TIERS.filter(t => t.id !== "bedrock").every(t => hasTier(t, s));
-            const allNonBedrockOwned = allReqAchsOwned && allTiersOwned && (rarityUnlocked === rarityThresholds.length + 1);
+            const allNonBedrockOwned = allReqAchsOwned && allTiersOwned && (rarityUnlocked === rarityThresholds.length + LIMITED_LEVELS.length);
             const bedrockUnlocked = (isAdmin || allNonBedrockOwned) ? 1 : 0;
             totalOwnedBadges = unlockedAchsCount + unlockedNonBedrockTiers + rarityUnlocked + bedrockUnlocked;
         }
 
-        // --- G. NHÓM ĐỘ HIẾM (18 mốc sưu tầm + LIMITED = 19 huy hiệu) ---
+        // --- G. NHÓM ĐỘ HIẾM (19 mốc sưu tầm + 5 bậc LIMITED = 24 huy hiệu) ---
         const rarityGroup = [
             ...RARITY_LEVELS.map(r => ({
                 id: `rarity_${r.key}`,
@@ -1819,16 +1870,16 @@
                 desc: `Sở hữu ${r.need} huy hiệu (Hiện tại: ${totalOwnedBadges}/${TOTAL_BADGES} huy hiệu).`,
                 unlocked: isAdmin || totalOwnedBadges >= r.need
             })),
-            {
-                id: "rarity_limited",
+            ...LIMITED_LEVELS.map(l => ({
+                id: `rarity_${l.key}`,
                 group: "Nhóm Độ Hiếm",
-                title: "LIMITED",
-                badgeText: "LIMITED",
-                icon: "fa-star",
-                cssClass: "rarity-limited srl-shimmer",
-                desc: `Sở hữu 5 huy hiệu nhóm đặc biệt (Hiện tại: ${specialOwnedCount}/5).`,
-                unlocked: isAdmin || specialOwnedCount >= 5 || Boolean(manual.rarity_limited)
-            }
+                title: l.title,
+                badgeText: l.title,
+                icon: l.icon,
+                cssClass: `rarity-${l.key} srl-shimmer`,
+                desc: `Sở hữu ${l.need} huy hiệu nhóm đặc biệt (Hiện tại: ${specialOwnedCount}/${l.need}).`,
+                unlocked: hasLimited(l)
+            }))
         ];
 
         rarityGroup.forEach(a => { if (manual[a.id]) a.unlocked = true; if (revoked[a.id]) a.unlocked = false; });
@@ -2067,7 +2118,7 @@
             }
 
             /* =========================================================
-               1. NHÓM CƠ BẢN (23 CẤP BẬC)
+               1. NHÓM CƠ BẢN (26 CẤP BẬC)
                ========================================================= */
             .tier-member { background: #ECEFF1; color: #37474F; border: 1px solid #CFD8DC; }
             .tier-stone { background: linear-gradient(135deg, #78909C, #B0BEC5); color: #FFFFFF; border: 1px solid #CFD8DC; }
@@ -2182,7 +2233,7 @@
             .title-king { background: linear-gradient(135deg, #C62828, #EF5350); color: #FFFFFF; border: 1.5px solid #FFD54F; box-shadow: 0 0 14px rgba(198, 40, 40, 0.5); }
 
             /* =========================================================
-               4. NHÓM ĐỘ HIẾM (19 HUY HIỆU)
+               4. NHÓM ĐỘ HIẾM (24 HUY HIỆU)
                ========================================================= */
             .rarity-common { background: linear-gradient(135deg, #757575, #BDBDBD); color: #FFFFFF; border: 1px solid #E0E0E0; }
             .rarity-uncommon { background: linear-gradient(135deg, #689F38, #9CCC65); color: #FFFFFF; border: 1px solid #DCEDC8; }
@@ -2203,6 +2254,11 @@
             .rarity-cosmic { background: linear-gradient(90deg, #0B0B2B, #311B92, #C51162, #0b0b2b); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #EA80FC; box-shadow: 0 0 20px rgba(234, 128, 252, 0.6); }
             .rarity-ultra { background: linear-gradient(90deg, #FF1744, #FF9100, #FFEA00, #00E676, #00B0FF, #D500F9, #FF1744); background-size: 200% 100%; animation: srlGradShift 6s linear infinite;  color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 2px solid #FFFFFF; box-shadow: 0 0 22px rgba(213, 0, 249, 0.65); }
             .rarity-limited { background: linear-gradient(90deg, #004D40, #00BFA5, #FFD54F, #004d40); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #FFE082; box-shadow: 0 0 16px rgba(0, 191, 165, 0.55); }
+            .rarity-luxury { background: linear-gradient(90deg, #3E2723, #BF9B30, #FFF1B8, #3e2723); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 1.5px solid #FFE9A8; box-shadow: 0 0 18px rgba(191, 155, 48, 0.6); }
+            .rarity-superlimited { background: linear-gradient(90deg, #01579B, #00E5FF, #1DE9B6, #01579b); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 1.5px solid #B2EBF2; box-shadow: 0 0 18px rgba(0, 229, 255, 0.6); }
+            .rarity-megalimited { background: linear-gradient(90deg, #4A148C, #FF4081, #FFAB40, #4a148c); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 1.5px solid #FF80AB; box-shadow: 0 0 18px rgba(255, 64, 129, 0.6); }
+            .rarity-ultralimited { background: linear-gradient(90deg, #000000, #D50000, #FFD600, #000000); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 1.5px solid #FFF176; box-shadow: 0 0 18px rgba(255, 214, 0, 0.6); }
+            .rarity-infinitylimited { background: linear-gradient(90deg, #FF1744, #FFEA00, #00E5FF, #D500F9, #000000, #FF1744); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.85); border: 2px solid #FFFFFF; box-shadow: 0 0 22px rgba(213, 0, 249, 0.7); }
 
             /* =========================================================
                5. NHÓM THÀNH TỰU (22 HUY HIỆU)
@@ -2323,43 +2379,6 @@
             /* =========================================================
                8. NHÓM ĐẶC BIỆT (4 LOGO FULL-IMAGE)
                ========================================================= */
-            /* Huy hiệu Honkai: ảnh động có khung sẵn (nền, viền, vầng sáng, vệt sáng quét đều nằm trong ảnh).
-               Ảnh rộng 184px = 152px + 2 x 16px lề cho vầng sáng, hiển thị tràn ra ngoài ô chứa
-               (overflow visible); thân huy hiệu vẫn đúng 152x28 (sidebar 124x23) như các khung khác. */
-            .ach-pill.is-full-img.ach-honkai,
-            .srl-badge.ach-honkai {
-                --hk-w: 152px;
-                position: relative !important;
-                width: var(--hk-w) !important;
-                min-width: var(--hk-w) !important;
-                max-width: var(--hk-w) !important;
-                height: 28px !important;
-                padding: 0 !important;
-                background: transparent !important;
-                border: none !important;
-                box-shadow: none !important;
-                overflow: visible !important;
-            }
-            .sidebar-profile .ach-pill.is-full-img.ach-honkai,
-            .sidebar-profile .srl-badge.ach-honkai {
-                --hk-w: 124px;
-                height: 23px !important;
-            }
-            .ach-honkai .srl-full-logo-img {
-                position: absolute !important;
-                left: 50% !important;
-                top: 50% !important;
-                width: calc(var(--hk-w) * 1.2105) !important;
-                height: auto !important;
-                max-width: none !important;
-                max-height: none !important;
-                object-fit: fill !important;
-                filter: none !important;
-                transform: translate(-50%, -50%) !important;
-                pointer-events: none !important;
-                z-index: 1 !important;
-            }
-
             /* Huy hiệu Dimension Breaker: logo không nền, cao hơn khung một chút */
             .ach-pill.is-full-img.ach-dimension,
             .srl-badge.ach-dimension {
@@ -3507,6 +3526,7 @@
     // 6. HIỆU ỨNG BẮN PHÁO HOA GIẤY & HÀNG ĐỢI POPUP CHÚC MỪNG LẦN LƯỢT
     const celebrationQueue = [];
     let isCelebrating = false;
+    let showingCelebration = null;   // popup đang hiển thị, để không xếp hàng trùng
 
     function launchConfetti() {
         const colors = ["#fde047", "#38bdf8", "#f43f5e", "#10b981", "#c084fc", "#fb923c"];
@@ -3526,7 +3546,8 @@
     }
 
     function enqueueCelebration(entry) {
-        if (celebrationQueue.some(q => q.type === entry.type && q.item.id === entry.item.id)) return;
+        const isSame = q => q && q.type === entry.type && q.item.id === entry.item.id;
+        if (isSame(showingCelebration) || celebrationQueue.some(isSame)) return;
         celebrationQueue.push(entry);
         if (!isCelebrating) {
             processNextCelebration();
@@ -3536,11 +3557,13 @@
     function processNextCelebration() {
         if (celebrationQueue.length === 0) {
             isCelebrating = false;
+            showingCelebration = null;
             return;
         }
 
         isCelebrating = true;
         const current = celebrationQueue.shift();
+        showingCelebration = current;
         const remainingCount = celebrationQueue.length;
         const { item, type, onAcknowledge } = current;
         const isAchievement = type === "ach";
@@ -3613,6 +3636,7 @@
                 }
             }
             isCelebrating = false;
+            showingCelebration = null;
         };
 
         overlay.querySelector("#srlCelebCloseBtn").onclick = closeAndNext;
@@ -3741,6 +3765,10 @@
                     const d = codeSnap.data();
                     if (d.deleted === true || d.active === false
                         || (d.maxUses && Number(d.usedCount || 0) >= Number(d.maxUses))) return invalid();
+                    if (d.giftedTo && d.giftedTo !== user.uid) {
+                        return { error: ["Mã này không dành cho bạn",
+                            "Mã quà tặng này được tặng riêng cho một tài khoản khác."] };
+                    }
                     matched = { badgeId: d.badgeId, label: d.label || d.badgeId };
                 } else {
                     matched = REWARD_CODES.find(c => c.code === cleanCode);
@@ -3907,12 +3935,6 @@
     }
 
     // 7. HÀM XỬ LÝ NGÀY, STREAK & KIỂM TRA SỰ KIỆN LỄ HỘI / MÙA THI
-    function getDateStr(offsetDays = 0) {
-        const d = new Date();
-        d.setDate(d.getDate() + offsetDays);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
     function calcAccountDays(createdAt) {
         if (!createdAt) return 0;
         const start = createdAt.toDate ? createdAt.toDate() : new Date(createdAt);
@@ -3961,11 +3983,10 @@
         // Chưa xác minh được giờ máy chủ thì không cấp huy hiệu theo ngày
         const now = getVNNow();
         const curMonth = hasServerTime() ? now.getUTCMonth() + 1 : 0;
-        const curDay = now.getUTCDate();
         const updated = { ...existingEvents };
 
         EVENT_BADGES.forEach(ev => {
-            if (ev.month === curMonth && ev.day === curDay) {
+            if (hasServerTime() && isEventOn(ev, getVNDateStr())) {
                 updated[ev.id] = true;
             }
         });
@@ -4028,12 +4049,11 @@
 
         const db = firebase.firestore();
         const userRef = db.collection("users").doc(user.uid);
-        const today = getDateStr(0);
-        const yesterday = getDateStr(-1);
-        const currentHour = new Date().getHours();
-
         try {
             await refreshServerTime(userRef);
+            // Ngày lấy theo giờ máy chủ (giờ VN), phải đọc SAU khi đã đồng bộ giờ
+            const today = getVNDateStr();
+            const yesterday = addDaysToDateStr(today, -1);
             const snap = await userRef.get();
             const data = snap.exists ? snap.data() : {};
 
@@ -4043,12 +4063,15 @@
             const lastActiveDate = data.lastActiveDate || "";
             let isComeback = Boolean(data.comeback);
 
-            if (lastActiveDate && lastActiveDate !== today) {
+            // Chỉ tính ngày mới khi có giờ máy chủ; không có thì giữ nguyên số liệu cũ
+            const isNewDay = hasServerTime() && today > lastActiveDate;
+
+            if (lastActiveDate && isNewDay) {
                 const diffDays = Math.floor((new Date(today) - new Date(lastActiveDate)) / 86400000);
                 if (diffDays > 30) isComeback = true;
             }
 
-            if (lastActiveDate !== today) {
+            if (isNewDay) {
                 activeDays += 1;
                 streak = (lastActiveDate === yesterday) ? (streak + 1) : 1;
             }
@@ -4056,7 +4079,7 @@
             const isAdmin = ADMIN_UIDS.includes(user.uid) || (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
             // Night Owl: chỉ cần mở web từ 23h đến trước 4h (giờ Việt Nam, theo giờ máy chủ)
             const isNightOwl = Boolean(data.nightOwl) || (hasServerTime() && isNightHour());
-            const isEarlyBird = Boolean(data.earlyBird) || (currentHour >= 5 && currentHour < 7);
+            const isEarlyBird = Boolean(data.earlyBird) || (hasServerTime() && isEarlyHour());
             const isSv5t = Boolean(data.sv5tCompleted);
             // Gom lại các trường bị lưu sai tên "unlockedEvents.xxx" từ phiên bản cũ
             const brokenKeys = Object.keys(data).filter(k => k.startsWith("unlockedEvents."));
@@ -4127,7 +4150,7 @@
                 createdAt,
                 activeDays,
                 streak,
-                lastActiveDate: today,
+                ...(isNewDay ? { lastActiveDate: today } : {}),
                 nightOwl: isNightOwl,
                 earlyBird: isEarlyBird,
                 comeback: isComeback,
@@ -4181,27 +4204,44 @@
     }
 
     // 9B. QUẢN LÝ MÃ CODE THƯỞNG DÀNH RIÊNG CHO ADMIN
-    async function loadAdminRewardCodesList(containerEl) {
-        if (!containerEl) return;
-        containerEl.innerHTML = `<div style="font-size:11.5px; color:#64748b; text-align:center; padding:8px;">Đang tải danh sách mã...</div>`;
+    // Theo dõi realtime collection rewardCodes: mã mới tạo / vừa được đổi hiện ngay, không cần mở lại bảng
+    let stopCodesWatch = null;
 
+    function unwatchRewardCodes() {
+        if (stopCodesWatch) { stopCodesWatch(); stopCodesWatch = null; }
+    }
+
+    function loadAdminRewardCodesList(containerEl) {
+        unwatchRewardCodes();
+        if (!containerEl) return;
+        if (typeof firebase === "undefined" || !firebase.firestore) {
+            renderAdminRewardCodes(containerEl, null);
+            return;
+        }
+        containerEl.innerHTML = `<div style="font-size:11.5px; color:#64748b; text-align:center; padding:8px;">Đang tải danh sách mã...</div>`;
+        stopCodesWatch = firebase.firestore().collection("rewardCodes").limit(100).onSnapshot(snap => {
+            // Bảng đã đóng hoặc đã vẽ lại thì ngừng theo dõi
+            if (!containerEl.isConnected) { unwatchRewardCodes(); return; }
+            const scrollTop = containerEl.scrollTop;
+            renderAdminRewardCodes(containerEl, snap);
+            containerEl.scrollTop = scrollTop;
+        }, err => {
+            console.warn("[AdminCodes] Không thể tải rewardCodes:", err);
+            renderAdminRewardCodes(containerEl, null);
+        });
+    }
+
+    function renderAdminRewardCodes(containerEl, snap) {
         const firestoreMap = new Map();
         const dynamicItems = [];
 
-        if (typeof firebase !== "undefined" && firebase.firestore) {
-            try {
-                const snap = await firebase.firestore().collection("rewardCodes").limit(100).get();
-                snap.forEach(doc => {
-                    const data = { code: doc.id, ...doc.data() };
-                    firestoreMap.set(doc.id, data);
-                    if (!REWARD_CODES.some(rc => rc.code === doc.id) && data.deleted !== true) {
-                        dynamicItems.push({ ...data, isDynamic: true });
-                    }
-                });
-            } catch (err) {
-                console.warn("[AdminCodes] Không thể tải rewardCodes:", err);
+        snap?.forEach(doc => {
+            const data = { code: doc.id, ...doc.data() };
+            firestoreMap.set(doc.id, data);
+            if (!REWARD_CODES.some(rc => rc.code === doc.id) && data.deleted !== true) {
+                dynamicItems.push({ ...data, isDynamic: true });
             }
-        }
+        });
 
         const defaultItems = REWARD_CODES
             .map(c => {
@@ -4266,30 +4306,11 @@
         }).join("");
 
         containerEl.querySelectorAll("[data-send-code]").forEach(btn => {
-            btn.onclick = async () => {
-                const code = btn.getAttribute("data-send-code");
-                const keyword = (prompt(`Tặng mã ${code} cho ai? Nhập email, MSSV hoặc UID:`) || "").trim();
-                if (!keyword) return;
-                btn.disabled = true;
-                try {
-                    const snap = await findUserDoc(keyword);
-                    if (!snap || !snap.exists) { alert("Không tìm thấy tài khoản này."); return; }
-                    const who = snap.data().fullName || snap.data().email || snap.id;
-                    if (!confirm(`Gửi mã ${code} cho ${who}?`)) return;
-                    await sendUserNotice(snap.ref, {
-                        type: "gift",
-                        title: "🎁 Bạn được tặng mã thưởng",
-                        body: `Ban Quản Trị tặng bạn mã đổi "${btn.getAttribute("data-label")}".`,
-                        code
-                    });
-                    alert(`Đã gửi mã cho ${who}.`);
-                } catch (err) {
-                    console.error("[AdminCodes] Lỗi gửi mã:", err);
-                    alert(`Không gửi được: ${err.message}`);
-                } finally {
-                    btn.disabled = false;
-                }
-            };
+            const code = btn.getAttribute("data-send-code");
+            const label = btn.getAttribute("data-label");
+            btn.onclick = () => chooseGiftMethod(`Tặng mã ${code}`,
+                () => sendCodeToUser(code, label),
+                () => showQrPopup(code, label));
         });
 
         containerEl.querySelectorAll("[data-copy-code]").forEach(btn => {
@@ -4320,7 +4341,6 @@
                             active: nextActive,
                             deleted: false
                         }, { merge: true });
-                        await loadAdminRewardCodesList(containerEl);
                     } catch (err) {
                         console.error("[AdminCodes] Lỗi cập nhật trạng thái mã:", err);
                         alert("Không thể cập nhật trạng thái mã. Vui lòng kiểm tra quyền ghi Firestore cho collection rewardCodes.");
@@ -4345,7 +4365,6 @@
                                 active: false
                             }, { merge: true });
                         }
-                        await loadAdminRewardCodesList(containerEl);
                     } catch (err) {
                         console.error("[AdminCodes] Lỗi xóa mã:", err);
                         alert("Không thể xóa mã code. Vui lòng kiểm tra quyền ghi Firestore cho collection rewardCodes.");
@@ -4353,6 +4372,188 @@
                 }
             };
         });
+    }
+
+    // 9B-QR. MÃ QR ĐỔI THƯỞNG: QR chứa link SITE_URL?redeem=MÃ, quét bằng camera điện thoại là mở web để nhận
+    const SITE_URL = "https://kazu-2910.github.io/CTUS_ER/";
+    const QR_LIB_URL = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+    const PENDING_REDEEM_KEY = "srl_pending_redeem";
+    let qrLibPromise = null;
+
+    const buildRedeemLink = code => `${SITE_URL}?redeem=${encodeURIComponent(code)}`;
+    const escapeText = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function loadQrLib() {
+        if (typeof window.qrcode === "function") return Promise.resolve();
+        if (!qrLibPromise) {
+            qrLibPromise = new Promise((resolve, reject) => {
+                const el = document.createElement("script");
+                el.src = QR_LIB_URL;
+                el.onload = resolve;
+                el.onerror = () => { qrLibPromise = null; el.remove(); reject(new Error("Không tải được thư viện QR, hãy kiểm tra mạng.")); };
+                document.head.appendChild(el);
+            });
+        }
+        return qrLibPromise;
+    }
+
+    // Vẽ thẻ QR (tên phần thưởng + QR + mã) ra canvas để hiển thị và tải ảnh
+    function drawQrCard(code, label) {
+        const qr = window.qrcode(0, "M");
+        qr.addData(buildRedeemLink(code));
+        qr.make();
+        const count = qr.getModuleCount();
+        const cell = Math.floor(520 / count);
+        const size = cell * count;
+        const canvas = document.createElement("canvas");
+        canvas.width = 640; canvas.height = 800;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 30px sans-serif";
+        ctx.fillText("SỔ RÈN LUYỆN • QUÀ TẶNG", 320, 58);
+        ctx.font = "26px sans-serif";
+        ctx.fillText(String(label), 320, 104, 580);
+        const left = Math.round((640 - size) / 2), top = 140;
+        for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+                if (qr.isDark(r, c)) ctx.fillRect(left + c * cell, top + r * cell, cell, cell);
+            }
+        }
+        ctx.font = "bold 44px monospace";
+        ctx.fillText(code, 320, 720);
+        ctx.font = "20px sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.fillText("Quét bằng camera điện thoại để nhận", 320, 764);
+        return canvas;
+    }
+
+    // Popup dùng chung: các nút trong buttons = [{ text, onClick }], bấm ra ngoài để đóng
+    function openGiftDialog(bodyHTML, buttons) {
+        injectStyles();
+        document.getElementById("srl-qr-overlay")?.remove();
+        const overlay = document.createElement("div");
+        overlay.id = "srl-qr-overlay";
+        overlay.className = "srl-celeb-overlay";
+        overlay.style.zIndex = "2147483647";
+        overlay.innerHTML = `<div class="srl-celeb-card" style="max-height:92vh; overflow-y:auto;">${bodyHTML}<div data-btns></div></div>`;
+        buttons.forEach(b => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "srl-celeb-btn";
+            btn.style.cssText = "display:block; width:100%; margin-top:10px;";
+            btn.textContent = b.text;
+            btn.onclick = () => b.onClick(btn, () => overlay.remove());
+            overlay.querySelector("[data-btns]").appendChild(btn);
+        });
+        overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
+        document.body.appendChild(overlay);
+        return overlay;
+    }
+
+    async function showQrPopup(code, label) {
+        try {
+            await loadQrLib();
+        } catch (err) {
+            alert(err.message);
+            return;
+        }
+        const image = drawQrCard(code, label).toDataURL("image/png");
+        openGiftDialog(`<img src="${image}" alt="Mã QR ${escapeText(code)}" style="width:100%; border-radius:14px;">`, [
+            { text: "Tải ảnh QR", onClick: () => {
+                const a = document.createElement("a");
+                a.href = image;
+                a.download = `qr_${code}.png`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            } },
+            { text: "Sao chép link", onClick: async btn => {
+                const link = buildRedeemLink(code);
+                try {
+                    await navigator.clipboard.writeText(link);
+                    btn.textContent = "Đã sao chép";
+                } catch (_) {
+                    prompt("Sao chép link:", link);
+                }
+            } },
+            { text: "Đóng", onClick: (_, close) => close() }
+        ]);
+    }
+
+    // Hỏi Admin muốn đưa mã đi bằng cách nào
+    function chooseGiftMethod(title, onSend, onQr) {
+        openGiftDialog(`<h3 style="font-size:17px; font-weight:900;">${escapeText(title)}</h3>`, [
+            { text: "📨 Gửi code", onClick: (_, close) => { close(); onSend(); } },
+            { text: "🔳 Mã QR", onClick: (_, close) => { close(); onQr(); } },
+            { text: "Hủy", onClick: (_, close) => close() }
+        ]);
+    }
+
+    // Gửi mã (tạo ở bảng quản lý mã) vào chuông thông báo của một người dùng
+    async function sendCodeToUser(code, label) {
+        const keyword = (prompt(`Tặng mã ${code} cho ai? Nhập email, MSSV hoặc UID:`) || "").trim();
+        if (!keyword) return;
+        try {
+            const snap = await findUserDoc(keyword);
+            if (!snap || !snap.exists) { alert("Không tìm thấy tài khoản này."); return; }
+            const who = snap.data().fullName || snap.data().email || snap.id;
+            if (!confirm(`Gửi mã ${code} cho ${who}?`)) return;
+            await sendUserNotice(snap.ref, {
+                type: "gift",
+                title: "🎁 Bạn được tặng mã thưởng",
+                body: `Ban Quản Trị tặng bạn mã đổi "${label}".`,
+                code
+            });
+            alert(`Đã gửi mã cho ${who}.`);
+        } catch (err) {
+            console.error("[AdminCodes] Lỗi gửi mã:", err);
+            alert(`Không gửi được: ${err.message}`);
+        }
+    }
+
+    // Người dùng mở link từ QR: nhớ mã (30 phút, đề phòng phải đăng nhập trước) và xóa khỏi thanh địa chỉ
+    function capturePendingRedeem() {
+        const url = new URL(window.location.href);
+        const code = (url.searchParams.get("redeem") || "").trim().toUpperCase();
+        if (!code) return;
+        url.searchParams.delete("redeem");
+        window.history.replaceState(null, "", url.toString());
+        if (/^[A-Z0-9]{8}$/.test(code)) {
+            localStorage.setItem(PENDING_REDEEM_KEY, JSON.stringify({ code, at: Date.now() }));
+        }
+    }
+
+    function getPendingRedeem() {
+        try {
+            const p = JSON.parse(localStorage.getItem(PENDING_REDEEM_KEY));
+            if (p && Date.now() - p.at < 30 * 60000) return p.code;
+        } catch (_) {}
+        localStorage.removeItem(PENDING_REDEEM_KEY);
+        return "";
+    }
+
+    // Đã đăng nhập thì hỏi xác nhận rồi mới đổi mã; chưa đăng nhập thì nhắc đăng nhập
+    function promptPendingRedeem(user) {
+        const code = getPendingRedeem();
+        if (!code) return;
+        const heading = `<h3 style="font-size:19px; font-weight:900;">🎁 Bạn có một phần quà</h3>`;
+        if (!user) {
+            openGiftDialog(`${heading}<p style="margin-top:8px;">Hãy đăng nhập để nhận mã <strong>${code}</strong>.</p>`,
+                [{ text: "Đã hiểu", onClick: (_, close) => close() }]);
+            return;
+        }
+        openGiftDialog(`${heading}<p style="margin-top:8px;">Nhận mã <strong>${code}</strong> vào tài khoản <strong>${escapeText(user.email)}</strong>?</p>`, [
+            { text: "Nhận quà", onClick: async (btn, close) => {
+                btn.disabled = true;
+                localStorage.removeItem(PENDING_REDEEM_KEY);
+                close();
+                await redeemRewardCode(code);
+            } },
+            { text: "Bỏ qua", onClick: (_, close) => { localStorage.removeItem(PENDING_REDEEM_KEY); close(); } }
+        ]);
     }
 
     // Gửi thông báo vào chuông của một người dùng (chỉ Admin ghi được theo Rules)
@@ -4635,7 +4836,7 @@
         };
 
         // TẶNG = tạo 1 mã dùng 1 lần cho huy hiệu này rồi gửi mã qua thông báo; người nhận tự nhập mã để nhận
-        const gift = async (item) => {
+        const gift = async (item, asQr) => {
             if (busy) return;
             busy = true;
             status.textContent = "Đang tạo mã...";
@@ -4659,6 +4860,10 @@
                     createdBy: me?.email || "admin"
                 });
                 status.textContent = `Đã tạo mã ${code} cho "${item.title}".`;
+                if (asQr) {
+                    await showQrPopup(code, item.title);
+                    return;
+                }
                 try {
                     await sendUserNotice(ref, {
                         type: "gift",
@@ -4710,7 +4915,7 @@
                 const item = items.find(i => i.id === one.dataset.id);
                 if (one.dataset.act === "gift") {
                     if (item.revoked) { status.textContent = `"${item.title}" đang bị thu hồi. Hãy bấm Khôi phục trước, rồi mới tặng mã.`; return; }
-                    if (confirm(`Tạo mã tặng "${item.title}" và gửi cho ${name}? (Người nhận tự nhập mã để nhận huy hiệu)`)) gift(item);
+                    chooseGiftMethod(`Tặng "${item.title}" cho ${name}`, () => gift(item), () => gift(item, true));
                     return;
                 }
                 if (confirm(`${isRevoke ? "Thu hồi" : "Khôi phục"} "${item.title}" của ${name}?`)) save([item.id], isRevoke);
@@ -5185,7 +5390,9 @@
                         });
 
                         adminNewInput.value = generateRandomCode8();
-                        await loadAdminRewardCodesList(adminCodeList);
+                        chooseGiftMethod(`Đã tạo mã ${newCode}`,
+                            () => sendCodeToUser(newCode, label),
+                            () => showQrPopup(newCode, label));
                     } catch (err) {
                         console.error("[AdminCodes] Lỗi tạo mã:", err);
                         alert("Không thể tạo mã code. Vui lòng kiểm tra quyền ghi Firestore cho collection rewardCodes.");
@@ -5339,10 +5546,9 @@
             if (!btn) return;
             const text = (btn.innerText || "").toLowerCase();
             if (text.includes("lưu") || text.includes("cập nhật") || text.includes("save")) {
-                const hour = new Date().getHours();
                 if (hasServerTime() && isNightHour()) {
                     unlockSpecialAchievement("nightOwl");
-                } else if (hour >= 5 && hour < 7) {
+                } else if (hasServerTime() && isEarlyHour()) {
                     unlockSpecialAchievement("earlyBird");
                 }
                 setTimeout(() => {
@@ -5370,18 +5576,23 @@
             }
         });
 
+        // Có mạng lại mà chưa lấy được giờ máy chủ thì đồng bộ lại
+        window.addEventListener("online", () => {
+            const user = typeof firebase !== "undefined" && firebase.auth ? firebase.auth().currentUser : null;
+            if (user && !hasServerTime()) syncMembership(user);
+        });
+
         setInterval(() => {
             if (typeof firebase === "undefined" || !firebase.auth) return;
             const user = firebase.auth().currentUser;
-            if (!user || !window.SRL_MEMBERSHIP) return;
+            if (!user || !window.SRL_MEMBERSHIP || !hasServerTime()) return;
 
             // Đang mở web sẵn mà đến 23h thì cấp luôn
             if (isNightHour() && !window.SRL_MEMBERSHIP.stats?.nightOwl) {
                 syncMembership(user);
             }
 
-            const now = getVNNow();
-            const matchedEvent = EVENT_BADGES.find(ev => ev.month === (now.getUTCMonth() + 1) && ev.day === now.getUTCDate());
+            const matchedEvent = EVENT_BADGES.find(ev => isEventOn(ev, getVNDateStr()));
             if (matchedEvent && !window.SRL_MEMBERSHIP.stats?.unlockedEvents?.[matchedEvent.id]) {
                 syncMembership(user);
             }
@@ -5682,10 +5893,11 @@
     window.addEventListener("DOMContentLoaded", () => {
         setupAutoTrackers();
         setupTnvtNormalizer();
+        capturePendingRedeem();
         if (typeof firebase !== "undefined" && firebase.auth) {
             firebase.auth().onAuthStateChanged((user) => {
-                if (user) syncMembership(user).then(() => watchUserBadges(user));
-                else watchUserBadges(null);
+                if (user) syncMembership(user).then(() => { watchUserBadges(user); promptPendingRedeem(user); });
+                else { watchUserBadges(null); promptPendingRedeem(null); }
             });
         }
     });
