@@ -1,17 +1,17 @@
 /**
  * =========================================================================
  * MODULE PHÂN HẠNG & THÀNH TỰU (MEMBERSHIP & ACHIEVEMENTS) - SỔ RÈN LUYỆN
- * Phiên bản v9.5 (Full 8-Group System + 20 Social Badges + 19 mốc Độ Hiếm):
+ * Phiên bản v9.9 (Full 8-Group System + 20 Social Badges + 19 mốc Độ Hiếm):
  *  - Tích hợp trọn bộ 8 nhóm huy hiệu + Nhóm Cơ Bản (23 cấp bậc):
- *    1. Nhóm Cơ Bản (25 cấp bậc: Member -> Bedrock + VVIP+ & Infinity đang COMING SOON)
+ *    1. Nhóm Cơ Bản (26 cấp bậc: Member -> Bedrock -> Infinity -> ?; Infinity và ? chỉ nhận qua mã code do Admin tặng)
  *    2. Nhóm Quản Trị (9 huy hiệu: Owner, Admin, Staff, Developer, Moderator, Supporter, Helper, Builder, Artist)
  *    3. Nhóm Danh Hiệu (9 huy hiệu: SV 5 Tốt, Guest, Player, Soldier, Warrior, Knight, Lord, Queen, King)
  *    4. Nhóm Độ Hiếm (19 mốc sưu tầm: Normal -> Ultimate -> Ultra & Limited, xem RARITY_LEVELS)
- *    5. Nhóm Thành Tựu (22 thành tựu: Night Owl, Early Bird, Streak 3->2000 + Streak Infinity COMING SOON, Perfectionist, Rising Star, Max Score, Volunteer, All-Rounder, Comeback)
+ *    5. Nhóm Thành Tựu (22 thành tựu: Night Owl, Early Bird, Streak 3->2000 + Streak Infinity (chỉ nhận qua mã Admin), Perfectionist, Rising Star, Max Score, Volunteer, All-Rounder, Comeback)
  *    6. Nhóm Mạng Xã Hội (26 huy hiệu: 6 cũ + 20 mới Zalo -> LeetCode)
  *    7. Nhóm Các Ngày Lễ (18 sự kiện lễ hội trong năm)
  *    8. Nhóm Thần Thú (9 thường) & Thần Thú Động (9 động, tự mở theo bảng quy tắc) & Nhóm Đặc Biệt
- *    9. Nhóm Tết Âm Lịch (13 huy hiệu 2020 -> 2031: đăng nhập đúng ngày mùng 1 Tết)
+ *    9. Nhóm Tết Âm Lịch (13 huy hiệu 2020 -> 2031: đăng nhập từ mùng 1 đến mùng 7 Tết)
  *   10. Nhóm Tết Âm Lịch Limited (13 huy hiệu LIMITED 2020 -> 2031: đăng nhập đủ 7 ngày, mùng 1 -> mùng 7 Tết)
  *  - Hàng đợi chúc mừng (Celebration Queue) hiển thị lần lượt từng popup
  *  - Hiển thị đồng bộ 1 huy hiệu đang trang bị ở cả Sidebar & Welcome Card
@@ -26,9 +26,12 @@
         "cKVek3768ialqYy9ojlaVExuk7m1"
     ];
 
-    // 1. NHÓM CƠ BẢN (25 CẤP BẬC: 23 ĐANG MỞ + VVIP+ / INFINITY ĐANG COMING SOON)
-    //    Hạng có `comingSoon: true` chưa nhận được bằng bất kỳ cách nào (kể cả Admin & mã code).
-    //    Khi muốn mở: xóa `comingSoon`, viết lại `check` và `condText`.
+    // 1. NHÓM CƠ BẢN (26 CẤP BẬC: 24 NHẬN ĐƯỢC BÌNH THƯỜNG + INFINITY và ? CHỈ NHẬN QUA MÃ CODE)
+    //    Hạng có `giftOnly: true`: người thường KHÔNG tự đạt được (check luôn false), nhưng Admin có sẵn,
+    //    tạo được mã code tặng từng hạng, và người nhận mã vẫn dùng bình thường. Không nằm trong mã gộp,
+    //    không tính vào tổng huy hiệu hiển thị / mốc độ hiếm. NHƯNG bắt buộc phải có để lên Bedrock
+    //    (Bedrock yêu cầu mọi hạng và mọi huy hiệu, trừ 2 nhóm Tết).
+    //    Muốn mở cho mọi người: xóa `giftOnly`, viết lại `check` và `condText`.
     const TIERS = [
         {
             id: "member", name: "Member", cssClass: "tier-member", icon: "fa-user",
@@ -51,42 +54,42 @@
             check: (s) => s.acc >= 10 && s.act >= 5
         },
         {
-            id: "active", name: "Active", cssClass: "tier-active srl-shimmer", icon: "fa-bolt",
+            id: "active", name: "Active", cssClass: "tier-active", icon: "fa-bolt",
             condText: "Tham gia đủ 15 ngày + tích lũy 7 ngày",
             check: (s) => s.acc >= 15 && s.act >= 7
         },
         {
-            id: "iron", name: "Iron", cssClass: "tier-iron srl-shimmer", icon: "fa-shield-alt",
+            id: "iron", name: "Iron", cssClass: "tier-iron", icon: "fa-shield-alt",
             condText: "Tham gia đủ 20 ngày + tích lũy 12 ngày + ĐRL ≥ 50",
             check: (s) => s.acc >= 20 && s.act >= 12 && s.max >= 50
         },
         {
-            id: "silver", name: "Silver", cssClass: "tier-silver srl-shimmer", icon: "fa-shield-alt",
+            id: "silver", name: "Silver", cssClass: "tier-silver", icon: "fa-shield-alt",
             condText: "Tham gia đủ 30 ngày + tích lũy 15 ngày + ĐRL ≥ 50",
             check: (s) => s.acc >= 30 && s.act >= 15 && s.max >= 50
         },
         {
-            id: "titanium", name: "Titanium", cssClass: "tier-titanium srl-shimmer", icon: "fa-atom",
+            id: "titanium", name: "Titanium", cssClass: "tier-titanium", icon: "fa-atom",
             condText: "Tham gia đủ 38 ngày + tích lũy 22 ngày + ĐRL ≥ 50",
             check: (s) => s.acc >= 38 && s.act >= 22 && s.max >= 50
         },
         {
-            id: "copper", name: "Copper", cssClass: "tier-copper srl-shimmer", icon: "fa-coins",
+            id: "copper", name: "Copper", cssClass: "tier-copper", icon: "fa-coins",
             condText: "Tham gia đủ 45 ngày + tích lũy 30 ngày + ĐRL ≥ 50",
             check: (s) => s.acc >= 45 && s.act >= 30 && s.max >= 50
         },
         {
-            id: "gold", name: "Gold", cssClass: "tier-gold srl-shimmer", icon: "fa-medal",
+            id: "gold", name: "Gold", cssClass: "tier-gold", icon: "fa-medal",
             condText: "Tham gia đủ 60 ngày + tích lũy 45 ngày + ĐRL ≥ 70",
             check: (s) => s.acc >= 60 && s.act >= 45 && s.max >= 70
         },
         {
-            id: "elite", name: "Elite", cssClass: "tier-elite srl-shimmer", icon: "fa-star",
+            id: "elite", name: "Elite", cssClass: "tier-elite", icon: "fa-star",
             condText: "Tham gia đủ 80 ngày + tích lũy 65 ngày + ĐRL ≥ 80",
             check: (s) => s.acc >= 80 && s.act >= 65 && s.max >= 80
         },
         {
-            id: "emerald", name: "Emerald", cssClass: "tier-emerald srl-shimmer", icon: "fa-gem",
+            id: "emerald", name: "Emerald", cssClass: "tier-emerald", icon: "fa-gem",
             condText: "Tham gia đủ 100 ngày + tích lũy 90 ngày + ĐRL ≥ 90",
             check: (s) => s.acc >= 100 && s.act >= 90 && (s.max >= 90 || s.c90 >= 1)
         },
@@ -96,7 +99,7 @@
             check: (s) => s.acc >= 150 && s.act >= 110 && (s.max >= 100 || s.c100 >= 1)
         },
         {
-            id: "diamond", name: "Diamond", cssClass: "tier-diamond srl-shimmer", icon: "fa-gem",
+            id: "diamond", name: "Diamond", cssClass: "tier-diamond", icon: "fa-gem",
             condText: "Tham gia đủ 180 ngày + có 2 lần đạt 90 ĐRL",
             check: (s) => s.acc >= 180 && s.c90 >= 2
         },
@@ -111,7 +114,7 @@
             check: (s) => s.acc >= 250 && s.c100 >= 2
         },
         {
-            id: "mvp", name: "MVP", cssClass: "tier-mvp", icon: "fa-trophy",
+            id: "mvp", name: "MVP", cssClass: "tier-mvp srl-shimmer", icon: "fa-trophy",
             condText: "Tham gia đủ 280 ngày + có 3 lần đạt 100 ĐRL",
             check: (s) => s.acc >= 280 && s.c100 >= 3
         },
@@ -121,7 +124,7 @@
             check: (s) => s.acc >= 310 && s.c100 >= 4
         },
         {
-            id: "vip", name: "VIP", cssClass: "tier-vip", icon: "fa-crown",
+            id: "vip", name: "VIP", cssClass: "tier-vip srl-shimmer", icon: "fa-crown",
             condText: "Tham gia đủ 340 ngày + có 5 lần đạt 100 ĐRL",
             check: (s) => s.acc >= 340 && s.c100 >= 5
         },
@@ -131,32 +134,36 @@
             check: (s) => s.acc >= 375 && s.c100 >= 6
         },
         {
-            id: "vvip", name: "VVIP", cssClass: "tier-vvip", icon: "fa-sun",
+            id: "vvip", name: "VVIP", cssClass: "tier-vvip srl-shimmer", icon: "fa-sun",
             condText: "Tham gia đủ 415 ngày + có 7 lần đạt 100 ĐRL",
             check: (s) => s.acc >= 415 && s.c100 >= 7
         },
         {
             id: "vvip_plus", name: "VVIP+", cssClass: "tier-vvip-plus srl-shimmer", icon: "fa-sun",
-            condText: "COMING SOON",
-            // Điều kiện thật: tham gia đủ 455 ngày + 8 lần đạt 100 ĐRL (giữ vững VVIP thêm 1 học kỳ).
-            // Đang khóa bằng comingSoon, xóa dòng dưới đây là mở cho mọi người.
-            comingSoon: true,
+            condText: "Tham gia đủ 455 ngày + có 8 lần đạt 100 ĐRL (giữ vững VVIP thêm 1 học kỳ)",
             check: (s) => s.acc >= 455 && s.c100 >= 8
         },
         {
-            id: "master", name: "Master", cssClass: "tier-master", icon: "fa-dragon",
+            id: "master", name: "Master", cssClass: "tier-master srl-shimmer", icon: "fa-dragon",
             condText: "Tham gia đủ 500 ngày + có 8 lần đạt 100 ĐRL",
             check: (s) => s.acc >= 500 && s.c100 >= 8
         },
         {
-            id: "bedrock", name: "Bedrock", cssClass: "tier-bedrock", icon: "fa-cubes",
-            condText: "Sở hữu tất cả các huy hiệu trên hệ thống (trừ Nhóm Tết Âm Lịch và Nhóm Tết Âm Lịch Limited)",
+            id: "bedrock", name: "Bedrock", cssClass: "tier-bedrock srl-shimmer", icon: "fa-cubes",
+            condText: "Sở hữu tất cả huy hiệu và tất cả các hạng trên hệ thống (trừ Nhóm Tết Âm Lịch và Nhóm Tết Âm Lịch Limited)",
             check: (s) => Boolean(s.hasAllBadges)
         },
         {
             id: "infinity", name: "Infinity", cssClass: "tier-infinity srl-shimmer", icon: "fa-infinity",
-            condText: "COMING SOON",
-            comingSoon: true,
+            condText: "COMING SOON (hiện chỉ nhận qua mã code do Admin tặng)",
+            giftOnly: true,
+            check: () => false
+        },
+        {
+            // Hạng bí ẩn: khung đen, chỉ hiện dấu "?" ở giữa (không icon). Cách nhận cũng là "?".
+            id: "mystery", name: "?", cssClass: "tier-mystery", icon: "",
+            condText: "?",
+            giftOnly: true,
             check: () => false
         }
     ];
@@ -166,11 +173,11 @@
         {
             id: "lunar_new_year",
             month: 1, day: 1,
-            title: "Tết Nguyên Đán",
-            badgeText: "Tết Nguyên Đán",
+            title: "New Year",
+            badgeText: "New Year",
             emoji: "🌸",
             cssClass: "ach-lunar",
-            desc: "Đăng nhập vào ngày Tết Nguyên Đán (từ 00:00 ngày 01/01)."
+            desc: "Đăng nhập vào ngày New Year (từ 00:00 ngày 01/01)."
         },
         {
             id: "student_day",
@@ -345,7 +352,7 @@
     //     Mỗi ngày có đăng nhập được ghi vào users/{uid}.tetDays (mảng YYYY-MM-DD); đủ 7 ngày liền
     //     của một năm thì huy hiệu LIMITED năm đó tự mở. Thiếu dù 1 ngày thì không nhận được nữa.
     //     Đang mở web đúng lúc qua 00:00 sang ngày mới thì bộ đếm 60 giây ở setupAutoTrackers sẽ tự ghi nhận ngày.
-    //     Nhóm này ĐỘC LẬP với "Nhóm Tết Âm Lịch" ở trên (huy hiệu mùng 1 vẫn nhận như cũ).
+    //     Nhóm này ĐỘC LẬP với "Nhóm Tết Âm Lịch" ở trên (huy hiệu thường chỉ cần đăng nhập 1 ngày bất kỳ trong mùng 1 -> mùng 7).
     //     date = ngày dương lịch của mùng 1 Tết (YYYY-MM-DD). Muốn thêm năm mới: thêm 1 dòng + 1 ảnh.
     //     Các năm đã qua không còn nhận bằng cách đăng nhập được nữa, chỉ nhận qua mã Admin tặng.
     //     (2 huy hiệu Quý Mão 2023 cùng ngày nên cùng mở khi đủ 7 ngày.)
@@ -369,8 +376,12 @@
     // Các nhóm huy hiệu theo thời hạn: không bắt buộc phải có để lên hạng Bedrock
     // (năm Tết đã qua thì không ai đăng nhập lại được ngày đó nữa).
     const TIME_LIMITED_GROUPS = [TET_GROUP, TET_LIMITED_GROUP];
-    function hasAllRequiredBadges(achievements) {
-        return achievements.filter(a => !a.comingSoon && !TIME_LIMITED_GROUPS.includes(a.group)).every(a => a.unlocked);
+    // Bedrock yêu cầu: MỌI huy hiệu (kể cả STREAK Infinity) + MỌI hạng trong Nhóm Cơ Bản (kể cả Infinity và ?),
+    // chỉ trừ 2 nhóm Tết và chính hạng Bedrock (để không tự yêu cầu chính nó).
+    function hasAllRequiredBadges(achievements, stats) {
+        const achOk = achievements.filter(a => !TIME_LIMITED_GROUPS.includes(a.group)).every(a => a.unlocked);
+        const tiersOk = TIERS.filter(t => t.id !== "bedrock").every(t => hasTier(t, stats));
+        return achOk && tiersOk;
     }
 
     // 2E. HUY HIỆU TỔNG HỢP (6 mẫu): tự mở khi sở hữu đủ bộ huy hiệu con, hoặc Admin tặng bằng mã code.
@@ -389,15 +400,39 @@
         tan_xuan_limited:       "tan_xuan_limited.webp"
     };
 
-    // Ngày hiện tại theo giờ Việt Nam (YYYY-MM-DD), không phụ thuộc múi giờ của thiết bị
-    function getVNDateStr() {
+    // GIỜ MÁY CHỦ: mốc giờ lấy từ Firestore rồi đếm tiếp bằng performance.now(),
+    // nên chỉnh đồng hồ thiết bị không làm đổi giờ dùng để cấp huy hiệu.
+    let serverAnchor = null;   // (giờ máy chủ) - performance.now()
+
+    async function refreshServerTime(userRef) {
         try {
-            return new Intl.DateTimeFormat("en-CA", {
-                timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit"
-            }).format(new Date());
-        } catch (_) {
-            return getDateStr(0);
+            await userRef.set({ serverNow: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            const snap = await userRef.get({ source: "server" });
+            const serverMs = snap.data()?.serverNow?.toMillis?.();
+            if (serverMs) serverAnchor = serverMs - performance.now();
+        } catch (err) {
+            console.warn("[Membership] Không lấy được giờ máy chủ:", err);
         }
+    }
+
+    function hasServerTime() { return serverAnchor !== null; }
+
+    // Date đã cộng sẵn UTC+7: đọc bằng getUTC...() sẽ ra ngày giờ Việt Nam.
+    // Chưa có giờ máy chủ thì tạm dùng giờ thiết bị (chỉ để hiển thị, không dùng để cấp huy hiệu).
+    function getVNNow() {
+        const ms = hasServerTime() ? serverAnchor + performance.now() : Date.now();
+        return new Date(ms + 7 * 3600000);
+    }
+
+    // Khung giờ Night Owl: 23h -> trước 4h
+    function isNightHour() {
+        const h = getVNNow().getUTCHours();
+        return h >= 23 || h < 4;
+    }
+
+    // Ngày hiện tại theo giờ Việt Nam (YYYY-MM-DD)
+    function getVNDateStr() {
+        return getVNNow().toISOString().slice(0, 10);
     }
 
     // Số ngày phải đăng nhập để nhận huy hiệu Tết LIMITED: mùng 1 -> mùng 7 = 7 ngày
@@ -419,7 +454,7 @@
     function recordTetLoginDay(savedDays) {
         const days = Array.isArray(savedDays) ? savedDays.filter(d => typeof d === "string") : [];
         const today = getVNDateStr();
-        if (!days.includes(today) && TET_LIMITED_BADGES.some(t => getTetWindow(t).includes(today))) {
+        if (hasServerTime() && !days.includes(today) && TET_LIMITED_BADGES.some(t => getTetWindow(t).includes(today))) {
             days.push(today);
         }
         return days;
@@ -509,9 +544,26 @@
 
     // 2c. MÃ GỘP: "all" = nhận tất cả, "group:<tên nhóm>" = nhận cả một nhóm
     const TIER_GROUP = "Nhóm Cơ Bản";
+    // Quyền xem từng nhóm theo người dùng: users/{uid}.viewGroups.<mã> = true (mở) / false (khóa).
+    // Chưa đặt thì theo mặc định: 3 nhóm trong DEFAULT_LOCKED_GROUPS bị khóa, còn lại mở. Admin luôn xem được.
+    const ADMIN_VIEW_KEYS = {
+        "Nhóm Cơ Bản": "co_ban",
+        "Nhóm Thành Tựu": "thanh_tuu",
+        "Nhóm Độ Hiếm": "do_hiem",
+        "Nhóm Danh Hiệu": "danh_hieu",
+        "Nhóm Mạng Xã Hội": "mang_xa_hoi",
+        "Nhóm Quản Trị": "quan_tri",
+        "Nhóm Các Ngày Lễ": "ngay_le",
+        "Nhóm Tết Âm Lịch": "tet",
+        "Nhóm Tết Âm Lịch Limited": "tet_limited",
+        "Nhóm Thần Thú": "than_thu",
+        "Nhóm Thần Thú Động": "than_thu_dong",
+        "Nhóm Đặc Biệt": "dac_biet"
+    };
+    const DEFAULT_LOCKED_GROUPS = ["Nhóm Thần Thú", "Nhóm Thần Thú Động", "Nhóm Đặc Biệt"];
+    const isGroupOpen = (name, viewGroups) => viewGroups?.[ADMIN_VIEW_KEYS[name]] ?? !DEFAULT_LOCKED_GROUPS.includes(name);
 
     function hasTier(t, s) {
-        if (t.comingSoon) return false;
         if (s.revokedBadges?.[t.id]) return false;
         return Boolean(s.admin) || Boolean(s.unlockedEvents?.[t.id]) || t.check(s);
     }
@@ -522,11 +574,11 @@
     // Trả về danh sách id được tặng bởi mã gộp, hoặc null nếu là mã 1 huy hiệu
     function resolveBundle(badgeId, achievements) {
         const id = String(badgeId || "");
-        if (id === "all") return [...achievements.filter(a => !a.comingSoon).map(a => a.id), ...TIERS.filter(t => !t.comingSoon).map(t => t.id)].filter(x => !BUNDLE_EXCLUDED.includes(x));
+        if (id === "all") return [...achievements.filter(a => !a.giftOnly).map(a => a.id), ...TIERS.filter(t => !t.giftOnly).map(t => t.id)].filter(x => !BUNDLE_EXCLUDED.includes(x));
         if (!id.startsWith("group:")) return null;
         const group = id.slice("group:".length);
-        if (group === TIER_GROUP) return TIERS.filter(t => !t.comingSoon).map(t => t.id);
-        return achievements.filter(a => a.group === group && !a.comingSoon && !BUNDLE_EXCLUDED.includes(a.id)).map(a => a.id);
+        if (group === TIER_GROUP) return TIERS.filter(t => !t.giftOnly).map(t => t.id);
+        return achievements.filter(a => a.group === group && !a.giftOnly && !BUNDLE_EXCLUDED.includes(a.id)).map(a => a.id);
     }
 
     // 2d. BẢNG ĐỘ HIẾM: số huy hiệu cần sở hữu để nhận từng bậc (LIMITED xử lý riêng: đủ 5 huy hiệu Nhóm Đặc Biệt)
@@ -541,7 +593,7 @@
         { key: "ultrarare", title: "ULTRA RARE", need: 30,  icon: "fa-rocket" },
         { key: "epic",      title: "EPIC",       need: 35,  icon: "fa-fire" },
         { key: "exotic",    title: "EXOTIC",     need: 42,  icon: "fa-snowflake" },
-        { key: "legendary", title: "LEGENDARY",  need: 50,  icon: "fa-crown" },
+        { key: "legendary", title: "LEGENDARY",  need: 50,  icon: "fa-crown", shimmer: true },
         { key: "mythic",    title: "MYTHIC",     need: 58,  icon: "fa-hat-wizard", shimmer: true },
         { key: "immortal",  title: "IMMORTAL",   need: 66,  icon: "fa-ankh",       shimmer: true },
         { key: "divine",    title: "DIVINE",     need: 75,  icon: "fa-dove",       shimmer: true },
@@ -549,7 +601,7 @@
         { key: "ethereal",  title: "ETHEREAL",   need: 95,  icon: "fa-ghost",      shimmer: true },
         { key: "cosmic",    title: "COSMIC",     need: 105, icon: "fa-globe",      shimmer: true },
         { key: "ultimate",  title: "ULTIMATE",   need: 120, icon: "fa-dragon",     shimmer: true },
-        // Mốc ULTRA phải <= tổng huy hiệu đạt được khi chưa có Bedrock (~144 không tính Tết), nếu cao hơn sẽ khóa luôn Bedrock
+        // Mốc ULTRA phải <= tổng huy hiệu đếm được khi chưa có Bedrock (~151 không tính Tết và huy hiệu chỉ-mã), nếu cao hơn sẽ khóa luôn Bedrock
         { key: "ultra",     title: "ULTRA",      need: 140, icon: "fa-atom",       shimmer: true }
     ];
 
@@ -561,7 +613,7 @@
         const kept = s.keptBadges || {};       // phần thưởng sưu tập đã từng được cấp
         const streak = Number(s.streak || 0);
 
-        // --- A. NHÓM ĐẶC BIỆT (4 huy hiệu logo full-image) ---
+        // --- A. NHÓM ĐẶC BIỆT (25 huy hiệu logo full-image) ---
         const specialGroup = [
             {
                 id: "honkai_star_rail",
@@ -570,7 +622,7 @@
                 badgeText: "Honkai Star Rail",
                 img: "honkai_star_rail.webp",
                 fullImage: true,
-                cssClass: "ach-honkai",
+                cssClass: "ach-dimension ach-honkai-logo",
                 desc: "Nhận từ sự kiện giới hạn Honkai: Star Rail.",
                 unlocked: isAdmin || Boolean(manual.honkai_star_rail)
             },
@@ -581,9 +633,31 @@
                 badgeText: "Honkai Nexus Anima",
                 img: "honkai_nexus_anima.webp",
                 fullImage: true,
-                cssClass: "ach-honkai",
+                cssClass: "ach-dimension ach-honkai-logo",
                 desc: "Nhận từ sự kiện giới hạn Honkai: Nexus Anima.",
                 unlocked: isAdmin || Boolean(manual.honkai_nexus_anima)
+            },
+            {
+                id: "honkai_impact_3rd",
+                group: "Nhóm Đặc Biệt",
+                title: "Honkai Impact 3rd",
+                badgeText: "Honkai Impact 3rd",
+                img: "honkai_impact_3rd.png",
+                fullImage: true,
+                cssClass: "ach-dimension ach-honkai-logo ach-hi3",
+                desc: "Nhận từ sự kiện giới hạn Honkai Impact 3rd.",
+                unlocked: isAdmin || Boolean(manual.honkai_impact_3rd)
+            },
+            {
+                id: "genshin_impact",
+                group: "Nhóm Đặc Biệt",
+                title: "Genshin Impact",
+                badgeText: "Genshin Impact",
+                img: "genshin_impact.svg",
+                fullImage: true,
+                cssClass: "ach-dimension ach-honkai-logo ach-genshin",
+                desc: "Nhận từ sự kiện giới hạn Genshin Impact.",
+                unlocked: isAdmin || Boolean(manual.genshin_impact)
             },
             {
                 id: "cinnamoroll",
@@ -593,20 +667,131 @@
                 img: "Cinnamoroll.png",
                 fullImage: true,
                 cssClass: "ach-cinnamoroll",
-                desc: "Huy hiệu đặc biệt Cinnamoroll — mở khóa qua sự kiện hoặc mã code thưởng.",
+                desc: "Nhận từ sự kiện giới hạn Cinnamoroll.",
                 unlocked: isAdmin || Boolean(manual.cinnamoroll)
             },
             {
                 id: "cinnamoroll_hd",
                 group: "Nhóm Đặc Biệt",
-                title: "Cinnamoroll HD",
-                badgeText: "Cinnamoroll HD",
+                title: "Cinnamoroll Động",
+                badgeText: "Cinnamoroll Động",
                 img: "cinnamoroll_HD.webp",
                 fullImage: true,
                 cssClass: "ach-cinnamoroll ach-cinnamoroll-hd",
-                desc: "Huy hiệu đặc biệt Cinnamoroll HD — mở khóa qua sự kiện hoặc mã code thưởng.",
+                desc: "Nhận từ sự kiện giới hạn Cinnamoroll.",
                 unlocked: isAdmin || Boolean(manual.cinnamoroll_hd)
             },
+            {
+                id: "kuromi",
+                group: "Nhóm Đặc Biệt",
+                title: "Kuromi",
+                badgeText: "Kuromi",
+                img: "kuromi.webp",
+                fullImage: true,
+                cssClass: "ach-cinnamoroll ach-kuromi",
+                desc: "Nhận từ sự kiện giới hạn Kuromi.",
+                unlocked: isAdmin || Boolean(manual.kuromi)
+            },
+            {
+                id: "kuromi_dong",
+                group: "Nhóm Đặc Biệt",
+                title: "Kuromi Động",
+                badgeText: "Kuromi Động",
+                img: "kuromi_dong.webp",
+                fullImage: true,
+                cssClass: "ach-cinnamoroll ach-kuromi ach-kuromi-dong",
+                desc: "Nhận từ sự kiện giới hạn Kuromi.",
+                unlocked: isAdmin || Boolean(manual.kuromi_dong)
+            },
+            // WAVE (4 màu): ảnh wave_<mã>.webp
+            ...[
+                ["vang_cam", "Vàng Cam"],
+                ["xanh_duong", "Xanh Dương"],
+                ["tim_hong", "Tím Hồng"],
+                ["cau_vong", "Cầu Vồng"]
+            ].map(([key, color]) => ({
+                id: `wave_${key}`,
+                group: "Nhóm Đặc Biệt",
+                title: "WAVE",
+                adminLabel: `WAVE (${color})`,
+                badgeText: "WAVE",
+                img: `wave_${key}.webp`,
+                fullImage: true,
+                cssClass: "ach-dimension",
+                desc: "Nhận từ sự kiện giới hạn WAVE.",
+                unlocked: isAdmin || Boolean(manual[`wave_${key}`])
+            })),
+            {
+                id: "jujutsu_kaisen",
+                group: "Nhóm Đặc Biệt",
+                title: "Jujutsu Kaisen",
+                badgeText: "Jujutsu Kaisen",
+                img: "jujutsu_kaisen.webp",
+                fullImage: true,
+                cssClass: "ach-dimension",
+                desc: "Nhận từ sự kiện giới hạn Jujutsu Kaisen.",
+                unlocked: isAdmin || Boolean(manual.jujutsu_kaisen)
+            },
+            {
+                id: "attack_on_titan",
+                group: "Nhóm Đặc Biệt",
+                title: "Attack on Titan",
+                badgeText: "Attack on Titan",
+                img: "attack_on_titan.webp",
+                fullImage: true,
+                cssClass: "ach-dimension ach-honkai-logo",
+                desc: "Nhận từ sự kiện giới hạn Attack on Titan.",
+                unlocked: isAdmin || Boolean(manual.attack_on_titan)
+            },
+            {
+                id: "dandadan",
+                group: "Nhóm Đặc Biệt",
+                title: "Dandadan",
+                badgeText: "Dandadan",
+                img: "dandadan.webp",
+                fullImage: true,
+                cssClass: "ach-dimension",
+                desc: "Nhận từ sự kiện giới hạn Dandadan.",
+                unlocked: isAdmin || Boolean(manual.dandadan)
+            },
+            // Collaboration Limited (2 mẫu): ảnh collab_limited_<mã>.webp
+            ...[
+                ["do", "Đỏ"],
+                ["cau_vong", "Cầu Vồng"]
+            ].map(([key, color]) => ({
+                id: `collab_limited_${key}`,
+                group: "Nhóm Đặc Biệt",
+                title: "Collaboration Limited",
+                adminLabel: `Collaboration Limited (${color})`,
+                badgeText: "Collaboration Limited",
+                img: `collab_limited_${key}.webp`,
+                fullImage: true,
+                cssClass: "ach-dimension",
+                desc: "Nhận từ sự kiện giới hạn Collaboration Limited.",
+                unlocked: isAdmin || Boolean(manual[`collab_limited_${key}`])
+            })),
+            // Dimension Breaker (8 màu). Muốn thêm màu: thêm 1 dòng [mã, tên màu] + ảnh dimension_breaker_<mã>.webp
+            ...[
+                ["tim_tia", "Tím Tía"],
+                ["xanh_ngoc", "Xanh Ngọc"],
+                ["hong", "Hồng"],
+                ["do_cam", "Đỏ Cam"],
+                ["xanh_duong", "Xanh Dương"],
+                ["tim_xanh", "Tím Xanh"],
+                ["do_xanh", "Đỏ Xanh"],
+                ["hong_lam", "Hồng Lam"]
+            ].map(([key, color]) => ({
+                id: `dimension_breaker_${key}`,
+                group: "Nhóm Đặc Biệt",
+                title: "Dimension Breaker",
+                adminLabel: `Dimension Breaker (${color})`,   // chỉ hiện trong danh sách Admin để phân biệt
+                badgeText: "Dimension Breaker",
+                img: `dimension_breaker_${key}.webp`,
+                fullImage: true,
+                cssClass: "ach-dimension",
+                desc: "Nhận từ sự kiện giới hạn Dimension Breaker.",
+                unlocked: isAdmin || Boolean(manual[`dimension_breaker_${key}`])
+            })),
         ];
 
         // --- A2. NHÓM THẦN THÚ (9 bản thường) + A3. NHÓM THẦN THÚ ĐỘNG (9 bản động) ---
@@ -835,7 +1020,7 @@
                 title: "QUEEN",
                 badgeText: "QUEEN",
                 icon: "fa-chess-queen",
-                cssClass: "title-queen",
+                cssClass: "title-queen srl-shimmer",
                 desc: "Danh hiệu đặc biệt do Admin trao tặng.",
                 unlocked: isAdmin || Boolean(manual.title_queen)
             },
@@ -845,13 +1030,13 @@
                 title: "KING",
                 badgeText: "KING",
                 icon: "fa-crown",
-                cssClass: "title-king",
+                cssClass: "title-king srl-shimmer",
                 desc: "Danh hiệu đặc biệt do Admin trao tặng.",
                 unlocked: isAdmin || Boolean(manual.title_king)
             }
         ];
 
-        // --- D. NHÓM THÀNH TỰU (22 huy hiệu: 21 đang mở + STREAK Infinity COMING SOON) ---
+        // --- D. NHÓM THÀNH TỰU (22 huy hiệu: 21 đạt bình thường + STREAK Infinity chỉ nhận qua mã Admin) ---
         const achievementGroup = [
             {
                 id: "night_owl",
@@ -860,7 +1045,7 @@
                 badgeText: "NIGHT OWL",
                 icon: "fa-moon",
                 cssClass: "ach-night-owl",
-                desc: "Đăng nhập và cập nhật sổ rèn luyện sau 23h đêm.",
+                desc: "Vào web trong khung giờ từ 23h đêm đến 4h sáng.",
                 unlocked: isAdmin || Boolean(s.nightOwl)
             },
             {
@@ -929,7 +1114,7 @@
                 title: "STREAK 100",
                 badgeText: "STREAK 100",
                 icon: "fa-meteor",
-                cssClass: "ach-streak-100",
+                cssClass: "ach-streak-100 srl-shimmer",
                 desc: `Duy trì chuỗi đăng nhập liên tiếp 100 ngày (Hiện tại: ${streak} ngày).`,
                 unlocked: isAdmin || streak >= 100
             },
@@ -939,7 +1124,7 @@
                 title: "STREAK 150",
                 badgeText: "STREAK 150",
                 icon: "fa-meteor",
-                cssClass: "ach-streak-150",
+                cssClass: "ach-streak-150 srl-shimmer",
                 desc: `Duy trì chuỗi đăng nhập liên tiếp 150 ngày (Hiện tại: ${streak} ngày).`,
                 unlocked: isAdmin || streak >= 150
             },
@@ -949,7 +1134,7 @@
                 title: "STREAK 200",
                 badgeText: "STREAK 200",
                 icon: "fa-bolt",
-                cssClass: "ach-streak-200",
+                cssClass: "ach-streak-200 srl-shimmer",
                 desc: `Duy trì chuỗi đăng nhập liên tiếp 200 ngày (Hiện tại: ${streak} ngày).`,
                 unlocked: isAdmin || streak >= 200
             },
@@ -959,7 +1144,7 @@
                 title: "STREAK 300",
                 badgeText: "STREAK 300",
                 icon: "fa-sun",
-                cssClass: "ach-streak-300",
+                cssClass: "ach-streak-300 srl-shimmer",
                 desc: `Duy trì chuỗi đăng nhập liên tiếp 300 ngày (Hiện tại: ${streak} ngày).`,
                 unlocked: isAdmin || streak >= 300
             },
@@ -969,7 +1154,7 @@
                 title: "STREAK 500",
                 badgeText: "STREAK 500",
                 icon: "fa-crown",
-                cssClass: "ach-streak-500",
+                cssClass: "ach-streak-500 srl-shimmer",
                 desc: `Duy trì chuỗi đăng nhập liên tiếp 500 ngày (Hiện tại: ${streak} ngày).`,
                 unlocked: isAdmin || streak >= 500
             },
@@ -1010,10 +1195,10 @@
                 badgeText: "STREAK Infinity",
                 icon: "fa-infinity",
                 cssClass: "ach-streak-infinity srl-shimmer",
-                desc: "COMING SOON",
-                // Chưa có cách nhận: khóa với mọi người (kể cả Admin & mã code). Khi mở: xóa comingSoon, viết lại desc và unlocked.
-                comingSoon: true,
-                unlocked: false
+                desc: "COMING SOON (hiện chỉ nhận qua mã code do Admin tặng)",
+                // giftOnly: người thường chưa tự đạt được, Admin có sẵn và tạo mã tặng được. Khi mở: xóa giftOnly, viết lại desc và unlocked.
+                giftOnly: true,
+                unlocked: isAdmin
             },
             {
                 id: "perfectionist",
@@ -1387,7 +1572,7 @@
             }
         ];
 
-        // --- G. NHÓM TẾT ÂM LỊCH (mỗi năm 1 huy hiệu, mở khi đăng nhập ngày mùng 1 Tết) ---
+        // --- G. NHÓM TẾT ÂM LỊCH (mỗi năm 1 huy hiệu, mở khi đăng nhập trong mùng 1 -> mùng 7 Tết) ---
         const vnTodayStr = getVNDateStr();
         const tetGroup = TET_BADGES.map(t => {
             const [ty, tm, td] = t.date.split("-");
@@ -1501,6 +1686,18 @@
             });
         });
 
+        // --- HIỆU ỨNG ÁNH SÁNG CHẠY QUA theo nhóm ---
+        // Quản Trị và Ngày Lễ đã tự có dải sáng riêng trong CSS (::after + srlSweep) nên KHÔNG thêm ở đây.
+        // Huy hiệu khung màu: thêm class srl-shimmer (dải sáng ::after).
+        // Huy hiệu ảnh full (Thần Thú, Tết...): ảnh tràn khung nên thêm class đánh dấu srl-shine-on,
+        // renderBadgeContent sẽ chèn bản sao ảnh (.srl-shine-img) để dải sáng chạy đúng theo hình ảnh.
+        const addShimmer = (list) => list.forEach(a => {
+            const cls = a.cssClass || "";
+            if (a.fullImage) { if (cls.indexOf("srl-shine-on") === -1) a.cssClass = cls + " srl-shine-on"; }
+            else if (cls.indexOf("srl-shimmer") === -1) a.cssClass = cls + " srl-shimmer";
+        });
+        [socialGroup, tetGroup, tetLimitedGroup, beastGroup, beastAnimGroup].forEach(addShimmer);
+
         // Tính tổng số huy hiệu đã mở khóa để xét Nhóm Độ Hiếm
         const preCountList = [
             ...specialGroup,
@@ -1513,22 +1710,27 @@
             ...holidayGroup,
             ...tetGroup,
             ...tetLimitedGroup
-        ].filter(a => !a.comingSoon); // huy hiệu COMING SOON chưa tính vào tổng / điều kiện Bedrock
+        ].filter(a => !a.giftOnly); // huy hiệu giftOnly không tính vào tổng hiển thị / mốc độ hiếm (nhưng vẫn bắt buộc cho Bedrock)
         preCountList.forEach(a => { if (manual[a.id]) a.unlocked = true; if (revoked[a.id]) a.unlocked = false; });
+        // Huy hiệu giftOnly nằm ngoài preCountList nhưng vẫn nhận được qua mã code (manual) và bị thu hồi được
+        achievementGroup.filter(a => a.giftOnly).forEach(a => { if (manual[a.id]) a.unlocked = true; if (revoked[a.id]) a.unlocked = false; });
         const unlockedAchsCount = preCountList.filter(item => item.unlocked).length;
-        const unlockedNonBedrockTiers = TIERS.filter(t => t.id !== "bedrock" && hasTier(t, s)).length;
+        const unlockedNonBedrockTiers = TIERS.filter(t => t.id !== "bedrock" && !t.giftOnly && hasTier(t, s)).length;
         const specialOwnedCount = specialGroup.filter(item => item.unlocked).length;
 
         const rarityThresholds = RARITY_LEVELS.map(r => r.need);
-        // Hạng COMING SOON chưa nhận được nên chưa tính vào tổng
-        const TOTAL_BADGES = preCountList.length + TIERS.filter(t => !t.comingSoon).length + rarityThresholds.length + 1;
+        // Hạng giftOnly (Infinity, ?) không tính vào tổng
+        const TOTAL_BADGES = preCountList.length + TIERS.filter(t => !t.giftOnly).length + rarityThresholds.length + 1;
         let totalOwnedBadges = unlockedAchsCount + unlockedNonBedrockTiers;
         let prevTotal = -1;
         while (totalOwnedBadges !== prevTotal) {
             prevTotal = totalOwnedBadges;
             const rarityUnlocked = rarityThresholds.filter(th => isAdmin || totalOwnedBadges >= th).length
                 + ((isAdmin || specialOwnedCount >= 5 || Boolean(manual.rarity_limited)) ? 1 : 0);
-            const allNonBedrockOwned = (unlockedAchsCount === preCountList.length) && (rarityUnlocked === rarityThresholds.length + 1);
+            // Cùng điều kiện với hasAllRequiredBadges: mọi huy hiệu + mọi hạng (trừ Bedrock), trừ 2 nhóm Tết
+            const allReqAchsOwned = [...preCountList, ...achievementGroup.filter(a => a.giftOnly)].filter(a => !TIME_LIMITED_GROUPS.includes(a.group)).every(a => a.unlocked);
+            const allTiersOwned = TIERS.filter(t => t.id !== "bedrock").every(t => hasTier(t, s));
+            const allNonBedrockOwned = allReqAchsOwned && allTiersOwned && (rarityUnlocked === rarityThresholds.length + 1);
             const bedrockUnlocked = (isAdmin || allNonBedrockOwned) ? 1 : 0;
             totalOwnedBadges = unlockedAchsCount + unlockedNonBedrockTiers + rarityUnlocked + bedrockUnlocked;
         }
@@ -1574,13 +1776,17 @@
         ];
     }
 
+    // Icon hạng (hạng "?" không có icon thì bỏ hẳn thẻ <i> để chữ nằm chính giữa)
+    function tierIconHTML(icon) { return icon ? `<i class="fas ${icon}"></i>` : ""; }
+
     function renderBadgeContent(item, textLabel) {
         if (item.img && item.fullImage) {
             return `
                 <img class="srl-full-logo-img" src="${item.img}" alt="${textLabel}">
-                ${((item.cssClass || "").indexOf("beast-badge") !== -1 || (item.cssClass || "").indexOf("set-beast") !== -1) ? `<img class="srl-full-logo-img srl-shine-img" src="${item.img}" alt="" aria-hidden="true">` : ""}
+                ${(item.cssClass || "").indexOf("srl-shine-on") !== -1 ? `<img class="srl-full-logo-img srl-shine-img" src="${item.img}" alt="" aria-hidden="true">` : ""}
                 ${(item.cssClass || "").indexOf("beast-badge") !== -1 ? `<span class="srl-beast-overlay-text">${textLabel}</span>` : ""}
                 ${(item.cssClass || "").indexOf("set-beast") !== -1 ? `<span class="srl-set-overlay-text">${textLabel}</span>` : ""}
+                ${(item.cssClass || "").indexOf("set-tan-xuan") !== -1 ? `<span class="srl-set-overlay-text" style="--tx-fs:${Math.max(7, Math.min(13, 90 / (String(textLabel).length * 0.5))).toFixed(2)}">${textLabel}</span>` : ""}
                 ${(item.cssClass || "").indexOf("ach-tet") !== -1 ? `<span class="srl-tet-overlay-text" style="--tet-fs:${Math.max(7, Math.min(13, 104 / (String(textLabel).length * 0.44))).toFixed(2)}">${textLabel}</span>` : ""}
             `;
         }
@@ -1590,6 +1796,7 @@
         if (item.emoji) {
             return `<span class="srl-emoji">${item.emoji}</span><span>${textLabel}</span>`;
         }
+        if (!item.rawIcon && !item.icon) return `<span>${textLabel}</span>`;
         const iconClass = item.rawIcon ? item.icon : `fas ${item.icon}`;
         return `<i class="${iconClass}"></i><span>${textLabel}</span>`;
     }
@@ -1761,13 +1968,14 @@
             }
             @keyframes srlSweep { 0%, 45% { left: -120%; } 100% { left: 180%; } }
             @keyframes srlHolo { to { background-position: 250% center; } }
+            /* Gradient đổi màu liền mạch: gradient phải lặp lại màu đầu ở cuối, background-size 200%, góc 90deg */
+            @keyframes srlGradShift { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
 
-            /* ÁNH SÁNG CHẠY QUA cho Thần Thú / Thần Thú Động (kể cả huy hiệu tổng hợp).
-               Khung thần thú trong suốt + overflow visible nên không dùng ::after như .srl-shimmer được,
+            /* ÁNH SÁNG CHẠY QUA cho huy hiệu ảnh full (Thần Thú, Thần Thú Động, Tết, Tết Limited).
+               Khung ảnh full trong suốt + overflow visible nên không dùng ::after như .srl-shimmer được,
                vì dải sáng sẽ tràn ra ngoài. Thay vào đó renderBadgeContent chèn thêm 1 bản sao của ảnh
                (cùng class nên cùng vị trí/kích thước), ở đây đổi thành bóng trắng rồi mask bằng 1 dải sáng chạy ngang. */
-            .beast-badge .srl-shine-img.srl-full-logo-img,
-            .srl-set.set-beast .srl-shine-img.srl-full-logo-img {
+            .srl-shine-on .srl-shine-img.srl-full-logo-img {
                 filter: brightness(0) invert(1) !important;
                 opacity: 0.6;
                 -webkit-mask-image: linear-gradient(105deg, transparent 42%, #000 50%, transparent 58%);
@@ -1803,17 +2011,18 @@
             .tier-emerald { background: linear-gradient(135deg, #2E7D32, #66BB6A); color: #FFFFFF; border: 1px solid #A5D6A7; box-shadow: 0 0 12px rgba(46, 125, 50, 0.4); }
             .tier-legend { background: linear-gradient(135deg, #7B1FA2, #9C27B0); color: #FFFFFF; border: 1px solid #CE93D8; box-shadow: 0 0 14px rgba(156, 39, 176, 0.45); }
             .tier-diamond { background: linear-gradient(135deg, #26C6DA, #42A5F5); color: #0D1B2A; border: 1px solid #B2EBF2; box-shadow: 0 0 14px rgba(38, 198, 218, 0.5); }
-            .tier-vip { background: linear-gradient(135deg, #FF3D54, #FF9100); color: #FFFFFF; border: 1px solid #FFD180; box-shadow: 0 0 14px rgba(255, 61, 84, 0.45); }
-            .tier-vip-plus { background: linear-gradient(135deg, #FF1744, #FF9100, #FFD740); color: #1A1A1A; border: 1.5px solid #FFF59D; box-shadow: 0 0 16px rgba(255, 145, 0, 0.55); }
+            .tier-vip { background: linear-gradient(90deg, #FF3D54, #FF9100, #ff3d54); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1px solid #FFD180; box-shadow: 0 0 14px rgba(255, 61, 84, 0.45); }
+            .tier-vip-plus { background: linear-gradient(90deg, #FF1744, #FF9100, #FFD740, #ff1744); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); border: 1.5px solid #FFF59D; box-shadow: 0 0 16px rgba(255, 145, 0, 0.55); }
             .tier-netherite { background: linear-gradient(135deg, #1A237E, #3949AB); color: #FFFFFF; border: 1px solid #7986CB; box-shadow: 0 0 14px rgba(57, 73, 171, 0.5); }
-            .tier-vvip { background: linear-gradient(135deg, #9575CD, #FF7043); color: #FFFFFF; border: 1.5px solid #FFCCBC; box-shadow: 0 0 16px rgba(255, 112, 67, 0.5); }
-            .tier-vvip-plus { background: linear-gradient(135deg, #6A1B9A, #FF7043, #FFCA28); color: #FFFFFF; border: 1.5px solid #FFE0B2; box-shadow: 0 0 18px rgba(255, 160, 0, 0.55); }
+            .tier-vvip { background: linear-gradient(90deg, #9575CD, #FF7043, #9575cd); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #FFCCBC; box-shadow: 0 0 16px rgba(255, 112, 67, 0.5); }
+            .tier-vvip-plus { background: linear-gradient(90deg, #6A1B9A, #FF7043, #FFCA28, #6a1b9a); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #FFE0B2; box-shadow: 0 0 18px rgba(255, 160, 0, 0.55); }
             .tier-obsidian { background: linear-gradient(135deg, #4A148C, #8E24AA); color: #FFFFFF; border: 1px solid #BA68C8; box-shadow: 0 0 14px rgba(142, 36, 170, 0.5); }
-            .tier-mvp { background: linear-gradient(135deg, #E91E63, #651FFF); color: #FFFFFF; border: 1.5px solid #F48FB1; box-shadow: 0 0 16px rgba(233, 30, 99, 0.5); }
-            .tier-mvp-plus { background: linear-gradient(135deg, #1E1B4B, #6D28D9, #EC4899); color: #FFFFFF; border: 1.5px solid #F9A8D4; box-shadow: 0 0 18px rgba(236, 72, 153, 0.55); }
-            .tier-master { background: linear-gradient(135deg, #121212, #261812); color: #FFB300; border: 1.5px solid #FFB300; box-shadow: 0 0 16px rgba(255, 179, 0, 0.55); }
-            .tier-bedrock { background: linear-gradient(135deg, #121212, #37474F); color: #FFFFFF; border: 1.5px solid #90A4AE; box-shadow: 0 0 16px rgba(55, 71, 79, 0.65); }
-            .tier-infinity { background: linear-gradient(135deg, #000000, #1A237E, #00E5FF); color: #FFFFFF; border: 1.5px solid #80DEEA; box-shadow: 0 0 18px rgba(0, 229, 255, 0.55); }
+            .tier-mvp { background: linear-gradient(90deg, #E91E63, #651FFF, #e91e63); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #F48FB1; box-shadow: 0 0 16px rgba(233, 30, 99, 0.5); }
+            .tier-mvp-plus { background: linear-gradient(90deg, #1E1B4B, #6D28D9, #EC4899, #1e1b4b); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #F9A8D4; box-shadow: 0 0 18px rgba(236, 72, 153, 0.55); }
+            .tier-master { background: linear-gradient(90deg, #121212, #4A2E00, #121212); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFB300; border: 1.5px solid #FFB300; box-shadow: 0 0 16px rgba(255, 179, 0, 0.55); }
+            .tier-bedrock { background: linear-gradient(90deg, #121212, #546E7A, #121212); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #90A4AE; box-shadow: 0 0 16px rgba(55, 71, 79, 0.65); }
+            .tier-mystery { background: #000000; color: #FFFFFF; border: 1.5px solid #4A4A4A; box-shadow: 0 0 12px rgba(255, 255, 255, 0.14); justify-content: center; min-width: 58px; font-weight: 900; }
+            .tier-infinity { background: linear-gradient(90deg, #000000, #1A237E, #00E5FF, #000000); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #80DEEA; box-shadow: 0 0 18px rgba(0, 229, 255, 0.55); }
 
             /* =========================================================
                2. NHÓM QUẢN TRỊ (9 HUY HIỆU)
@@ -1837,17 +2046,17 @@
                 0%, 100% { filter: brightness(1); }
                 50% { filter: brightness(1.16); }
             }
-            .role-owner { background: linear-gradient(135deg, #E53935, #9B0000); color: #FFFFFF; border: 1.5px solid #FFCDD2; box-shadow: 0 0 14px rgba(229, 57, 53, 0.65); }
+            .role-owner { background: linear-gradient(90deg, #E53935, #9B0000, #e53935); background-size: 200% 100%; animation: srlStaffAura 2.8s ease-in-out infinite, srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #FFCDD2; box-shadow: 0 0 14px rgba(229, 57, 53, 0.65); }
             .role-admin {
-                background: linear-gradient(135deg, #450a0a 0%, #991b1b 35%, #dc2626 55%, #7f1d1d 80%, #2a0404 100%);
-                background-size: 200% auto;
+                background: linear-gradient(90deg, #450a0a 0%, #991b1b 25%, #dc2626 50%, #991b1b 75%, #450a0a 100%);
+                background-size: 200% 100%;
                 color: #fff;
                 border: 1.5px solid #ff4d4d;
                 box-shadow:
                     0 0 12px rgba(220, 38, 38, 0.8),
                     0 0 22px rgba(153, 27, 27, 0.55),
                     inset 0 0 8px rgba(0, 0, 0, 0.65);
-                animation: srlAdminPulse 2.4s infinite ease-in-out, srlHolo 4s linear infinite;
+                animation: srlAdminPulse 2.4s infinite ease-in-out, srlGradShift 6s linear infinite;
             }
             .role-admin i {
                 color: #fde047;
@@ -1908,20 +2117,20 @@
             .rarity-rare { background: linear-gradient(135deg, #00838F, #26C6DA); color: #FFFFFF; border: 1px solid #B2EBF2; }
             .rarity-superrare { background: linear-gradient(135deg, #1565C0, #2979FF); color: #FFFFFF; border: 1px solid #82B1FF; box-shadow: 0 0 12px rgba(41, 121, 255, 0.45); }
             .rarity-epic { background: linear-gradient(135deg, #C2185B, #EC407A); color: #FFFFFF; border: 1px solid #F8BBD0; box-shadow: 0 0 12px rgba(236, 64, 122, 0.45); }
-            .rarity-legendary { background: linear-gradient(135deg, #EF6C00, #FFB300); color: #FFFFFF; border: 1px solid #FFE082; box-shadow: 0 0 14px rgba(255, 179, 0, 0.5); }
-            .rarity-ultimate { background: linear-gradient(135deg, #B71C1C, #E53935); color: #FFFFFF; border: 1.5px solid #FFCDD2; box-shadow: 0 0 16px rgba(229, 57, 53, 0.55); }
+            .rarity-legendary { background: linear-gradient(90deg, #EF6C00, #FFB300, #ef6c00); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1px solid #FFE082; box-shadow: 0 0 14px rgba(255, 179, 0, 0.5); }
+            .rarity-ultimate { background: linear-gradient(90deg, #B71C1C, #E53935, #b71c1c); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #FFCDD2; box-shadow: 0 0 16px rgba(229, 57, 53, 0.55); }
             .rarity-normal { background: linear-gradient(135deg, #607D8B, #B0BEC5); color: #FFFFFF; border: 1px solid #CFD8DC; }
             .rarity-special { background: linear-gradient(135deg, #00897B, #80CBC4); color: #FFFFFF; border: 1px solid #B2DFDB; box-shadow: 0 0 10px rgba(0, 137, 123, 0.4); }
             .rarity-ultrarare { background: linear-gradient(135deg, #4527A0, #9575CD); color: #FFFFFF; border: 1px solid #D1C4E9; box-shadow: 0 0 12px rgba(126, 87, 194, 0.5); }
             .rarity-exotic { background: linear-gradient(135deg, #AD1457, #FF7043); color: #FFFFFF; border: 1px solid #FFCCBC; box-shadow: 0 0 14px rgba(255, 112, 67, 0.5); }
-            .rarity-mythic { background: linear-gradient(135deg, #6A1B9A, #E040FB); color: #FFFFFF; border: 1.5px solid #F3E5F5; box-shadow: 0 0 16px rgba(224, 64, 251, 0.55); }
-            .rarity-immortal { background: linear-gradient(135deg, #0D47A1, #00B8D4, #00E5FF); color: #FFFFFF; border: 1.5px solid #B2EBF2; box-shadow: 0 0 16px rgba(0, 229, 255, 0.55); }
-            .rarity-divine { background: linear-gradient(135deg, #F9A825, #FFF59D); color: #5D4037; border: 1.5px solid #FFF9C4; box-shadow: 0 0 18px rgba(255, 213, 79, 0.65); }
-            .rarity-celestial { background: linear-gradient(135deg, #1A237E, #7C4DFF, #40C4FF); color: #FFFFFF; border: 1.5px solid #B39DDB; box-shadow: 0 0 18px rgba(124, 77, 255, 0.6); }
-            .rarity-ethereal { background: linear-gradient(135deg, #00BFA5, #B388FF, #F8BBD0); color: #1A1A1A; border: 1.5px solid #E1BEE7; box-shadow: 0 0 18px rgba(179, 136, 255, 0.55); }
-            .rarity-cosmic { background: linear-gradient(135deg, #0B0B2B, #311B92, #C51162); color: #FFFFFF; border: 1.5px solid #EA80FC; box-shadow: 0 0 20px rgba(234, 128, 252, 0.6); }
-            .rarity-ultra { background: linear-gradient(135deg, #FF1744, #FF9100, #FFEA00, #00E676, #00B0FF, #D500F9, #FF1744); background-size: 250% 100%; animation: srlHolo 4s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 2px solid #FFFFFF; box-shadow: 0 0 22px rgba(213, 0, 249, 0.65); }
-            .rarity-limited { background: linear-gradient(135deg, #004D40, #00BFA5, #FFD54F); color: #FFFFFF; border: 1.5px solid #FFE082; box-shadow: 0 0 16px rgba(0, 191, 165, 0.55); }
+            .rarity-mythic { background: linear-gradient(90deg, #6A1B9A, #E040FB, #6a1b9a); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #F3E5F5; box-shadow: 0 0 16px rgba(224, 64, 251, 0.55); }
+            .rarity-immortal { background: linear-gradient(90deg, #0D47A1, #00B8D4, #00E5FF, #0d47a1); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #B2EBF2; box-shadow: 0 0 16px rgba(0, 229, 255, 0.55); }
+            .rarity-divine { background: linear-gradient(90deg, #F9A825, #FFF59D, #f9a825); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #5D4037; border: 1.5px solid #FFF9C4; box-shadow: 0 0 18px rgba(255, 213, 79, 0.65); }
+            .rarity-celestial { background: linear-gradient(90deg, #1A237E, #7C4DFF, #40C4FF, #1a237e); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #B39DDB; box-shadow: 0 0 18px rgba(124, 77, 255, 0.6); }
+            .rarity-ethereal { background: linear-gradient(90deg, #00BFA5, #B388FF, #F8BBD0, #00bfa5); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #1A1A1A; border: 1.5px solid #E1BEE7; box-shadow: 0 0 18px rgba(179, 136, 255, 0.55); }
+            .rarity-cosmic { background: linear-gradient(90deg, #0B0B2B, #311B92, #C51162, #0b0b2b); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #EA80FC; box-shadow: 0 0 20px rgba(234, 128, 252, 0.6); }
+            .rarity-ultra { background: linear-gradient(90deg, #FF1744, #FF9100, #FFEA00, #00E676, #00B0FF, #D500F9, #FF1744); background-size: 200% 100%; animation: srlGradShift 6s linear infinite;  color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 2px solid #FFFFFF; box-shadow: 0 0 22px rgba(213, 0, 249, 0.65); }
+            .rarity-limited { background: linear-gradient(90deg, #004D40, #00BFA5, #FFD54F, #004d40); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #FFE082; box-shadow: 0 0 16px rgba(0, 191, 165, 0.55); }
 
             /* =========================================================
                5. NHÓM THÀNH TỰU (22 HUY HIỆU)
@@ -1933,15 +2142,15 @@
             .ach-streak-7 { background: linear-gradient(135deg, #FF9800, #FFC107); color: #FFFFFF; border: 1px solid #FFE082; }
             .ach-streak-30 { background: linear-gradient(135deg, #FF7A00, #E62E00); color: #FFFFFF; border: 1px solid #FFAB91; }
             .ach-streak-50 { background: linear-gradient(135deg, #D81B60, #FF5252); color: #FFFFFF; border: 1px solid #FF8A80; box-shadow: 0 0 12px rgba(216, 27, 96, 0.45); }
-            .ach-streak-100 { background: linear-gradient(135deg, #B71C1C, #311B92); color: #FFFFFF; border: 1px solid #B388FF; box-shadow: 0 0 14px rgba(183, 28, 28, 0.5); }
-            .ach-streak-150 { background: linear-gradient(135deg, #6A1B9A, #E040FB); color: #FFFFFF; border: 1px solid #EA80FC; box-shadow: 0 0 14px rgba(224, 64, 251, 0.5); }
-            .ach-streak-200 { background: linear-gradient(135deg, #00838F, #00E5FF); color: #0D1B2A; border: 1px solid #84FFFF; box-shadow: 0 0 14px rgba(0, 229, 255, 0.5); }
-            .ach-streak-300 { background: linear-gradient(135deg, #FF6F00, #FFD740, #FFF8E1); color: #261812; border: 1.5px solid #FFE57F; box-shadow: 0 0 16px rgba(255, 215, 64, 0.55); }
-            .ach-streak-500 { background: linear-gradient(135deg, #0F172A, #7C3AED, #F59E0B); color: #FFFFFF; border: 1.5px solid #FDE047; box-shadow: 0 0 18px rgba(124, 58, 237, 0.65); }
-            .ach-streak-1000 { background: linear-gradient(135deg, #1A0033, #C51162, #FF9100); color: #FFFFFF; border: 1.5px solid #FFD180; box-shadow: 0 0 18px rgba(197, 17, 98, 0.6); }
-            .ach-streak-1500 { background: linear-gradient(135deg, #001F3F, #00B8D4, #B2FF59); color: #0D1B2A; border: 1.5px solid #CCFF90; box-shadow: 0 0 18px rgba(0, 184, 212, 0.6); }
-            .ach-streak-2000 { background: linear-gradient(135deg, #000000, #4A148C, #FFD600); color: #FFFFFF; border: 1.5px solid #FFF176; box-shadow: 0 0 22px rgba(255, 214, 0, 0.65); }
-            .ach-streak-infinity { background: linear-gradient(135deg, #FF1744, #FF9100, #FFEA00, #00E676, #00B0FF, #D500F9, #FF1744); background-size: 250% 100%; animation: srlHolo 4s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 2px solid #FFFFFF; box-shadow: 0 0 22px rgba(213, 0, 249, 0.65); }
+            .ach-streak-100 { background: linear-gradient(90deg, #B71C1C, #311B92, #b71c1c); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1px solid #B388FF; box-shadow: 0 0 14px rgba(183, 28, 28, 0.5); }
+            .ach-streak-150 { background: linear-gradient(90deg, #6A1B9A, #E040FB, #6a1b9a); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1px solid #EA80FC; box-shadow: 0 0 14px rgba(224, 64, 251, 0.5); }
+            .ach-streak-200 { background: linear-gradient(90deg, #00838F, #00E5FF, #00838f); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #0D1B2A; border: 1px solid #84FFFF; box-shadow: 0 0 14px rgba(0, 229, 255, 0.5); }
+            .ach-streak-300 { background: linear-gradient(90deg, #FF6F00, #FFD740, #FFF8E1, #ff6f00); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #261812; border: 1.5px solid #FFE57F; box-shadow: 0 0 16px rgba(255, 215, 64, 0.55); }
+            .ach-streak-500 { background: linear-gradient(90deg, #0F172A, #7C3AED, #F59E0B, #0f172a); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #FDE047; box-shadow: 0 0 18px rgba(124, 58, 237, 0.65); }
+            .ach-streak-1000 { background: linear-gradient(90deg, #1A0033, #C51162, #FF9100, #1a0033); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #FFD180; box-shadow: 0 0 18px rgba(197, 17, 98, 0.6); }
+            .ach-streak-1500 { background: linear-gradient(90deg, #001F3F, #00B8D4, #B2FF59, #001f3f); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #0D1B2A; border: 1.5px solid #CCFF90; box-shadow: 0 0 18px rgba(0, 184, 212, 0.6); }
+            .ach-streak-2000 { background: linear-gradient(90deg, #000000, #4A148C, #FFD600, #000000); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; border: 1.5px solid #FFF176; box-shadow: 0 0 22px rgba(255, 214, 0, 0.65); }
+            .ach-streak-infinity { background: linear-gradient(90deg, #FF1744, #FF9100, #FFEA00, #00E676, #00B0FF, #D500F9, #FF1744); background-size: 200% 100%; animation: srlGradShift 6s linear infinite;  color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 2px solid #FFFFFF; box-shadow: 0 0 22px rgba(213, 0, 249, 0.65); }
             .ach-perfectionist { background: linear-gradient(135deg, #00897B, #43A047); color: #FFFFFF; border: 1px solid #A5D6A7; }
             .ach-rising-star { background: linear-gradient(135deg, #5E35B1, #EC407A); color: #FFFFFF; border: 1px solid #F48FB1; }
             .ach-max-score { background: linear-gradient(135deg, #FFD600, #D50000); color: #FFFFFF; border: 1px solid #FFE57F; box-shadow: 0 0 14px rgba(213, 0, 0, 0.45); }
@@ -2079,6 +2288,36 @@
                 z-index: 1 !important;
             }
 
+            /* Huy hiệu Dimension Breaker: logo không nền, cao hơn khung một chút */
+            .ach-pill.is-full-img.ach-dimension,
+            .srl-badge.ach-dimension {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            .ach-dimension .srl-full-logo-img {
+                height: 38px !important;
+                max-height: none !important;
+                max-width: 100% !important;
+                margin: -5px auto !important;
+            }
+            .sidebar-profile .ach-dimension .srl-full-logo-img { height: 32px !important; }
+
+            /* Logo Honkai: cao hơn một chút, thêm bóng để chữ trắng không chìm trên nền sáng */
+            .ach-dimension.ach-honkai-logo .srl-full-logo-img {
+                height: 44px !important;
+                margin: -8px auto !important;
+                filter: drop-shadow(0 0 1px #1e293b) drop-shadow(0 0 1px #1e293b) !important;
+            }
+            .sidebar-profile .ach-dimension.ach-honkai-logo .srl-full-logo-img { height: 36px !important; }
+            /* Honkai Impact 3rd: logo vuông hơn nên cần cao hơn để trông cân đối */
+            .ach-dimension.ach-honkai-logo.ach-hi3 .srl-full-logo-img { height: 48px !important; }
+            .ach-dimension.ach-honkai-logo.ach-genshin .srl-full-logo-img { height: 39px !important; }
+            .sidebar-profile .ach-dimension.ach-honkai-logo.ach-hi3 .srl-full-logo-img { height: 39px !important; }
+            .sidebar-profile .ach-dimension.ach-honkai-logo.ach-genshin .srl-full-logo-img { height: 32px !important; }
+
             /* Huy hiệu Tết Âm Lịch: ảnh có khung sẵn (chữ "Tết ... năm" nằm trong ảnh).
                Ảnh 520x220, thân khung rộng 440px nằm chính giữa ảnh nên hiển thị rộng 109,79% ô chứa
                (= 0.929 x 520/440): thân khung chiếm ~93% bề rộng ô 152px như các khung thần thú,
@@ -2207,6 +2446,20 @@
             .set-tan-xuan-limited      { --set-w: 1.0;  --set-cx: 0.5; --set-cy: 0.45; }
             /* 4 huy hiệu tổng hợp Thần Thú (thường + động) dùng chung 1 cỡ chữ, căn giữa thân khung */
             .set-beast .srl-set-overlay-text { font-size: calc(12px * var(--st-k, 1)) !important; letter-spacing: 0.6px !important; top: 52% !important; }
+            /* Chữ TÂN XUÂN / TÂN XUÂN LIMITED: cùng kiểu chữ viết tay như chữ "TẾT ..." của huy hiệu Tết.
+               Đổi cỡ chữ: --tx-fs (tự co theo độ dài tên, tối đa 13px). */
+            .srl-set.set-tan-xuan .srl-set-overlay-text,
+            .srl-set.set-tan-xuan-limited .srl-set-overlay-text {
+                left: 50% !important;
+                top: 50% !important;
+                font-family: "Dancing Script", "Pacifico", "Lobster", "Brush Script MT", cursive !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.2px !important;
+                font-size: calc(var(--tx-fs, 11) * 1px * var(--st-k, 1)) !important;
+                text-shadow:
+                    0 1px 3px rgba(0, 0, 0, 0.98),
+                    0 0 8px rgba(185, 28, 28, 0.95) !important;
+            }
             /* Tên mọi huy hiệu viết IN HOA */
             .ach-pill, .srl-badge, .srl-mc-title, .srl-beast-overlay-text, .srl-set-overlay-text, .srl-tet-overlay-text,
             .srl-celeb-card h3 { text-transform: uppercase !important; }
@@ -2514,13 +2767,25 @@
             }
 
             .ach-cinnamoroll.ach-cinnamoroll-hd .srl-full-logo-img {
-                width: 147px !important;
+                width: 157px !important;
                 transform: translate(-50%, -50%) !important;
             }
             .sidebar-profile .ach-cinnamoroll.ach-cinnamoroll-hd .srl-full-logo-img {
-                width: 120px !important;
+                width: 128px !important;
                 transform: translate(-50%, -50%) !important;
             }
+
+            .ach-cinnamoroll.ach-kuromi .srl-full-logo-img {
+                width: 140px !important;
+                transform: translate(-50%, -50%) !important;
+            }
+            .sidebar-profile .ach-cinnamoroll.ach-kuromi .srl-full-logo-img {
+                width: 114px !important;
+            }
+
+            /* Kuromi Động: ảnh có thêm hạt lấp lánh quanh chữ nên tăng bề rộng cho bằng bản tĩnh */
+            .ach-cinnamoroll.ach-kuromi.ach-kuromi-dong .srl-full-logo-img { width: 168px !important; }
+            .sidebar-profile .ach-cinnamoroll.ach-kuromi.ach-kuromi-dong .srl-full-logo-img { width: 137px !important; }
 
             /* =========================================================
                MODAL CHI TIẾT PHÂN NHÓM RÕ RÀNG
@@ -2775,7 +3040,7 @@
             /* --- Thân bảng: 2 cột --- */
             .srl-mm-body { flex: 1; min-height: 0; display: flex; }
             .srl-mm-nav {
-                width: 236px; flex-shrink: 0; overflow-y: auto;
+                width: 276px; flex-shrink: 0; overflow-y: auto;
                 padding: 14px 12px 16px;
                 display: flex; flex-direction: column; gap: 4px;
                 background: #f8fafc; border-right: 1px solid #e2e8f0;
@@ -2805,7 +3070,7 @@
             }
             .srl-nav-bar { display: block; height: 4px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
             .srl-nav-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #2563eb); }
-            .srl-nav-count { font-size: 11.5px; font-weight: 800; color: #64748b; flex-shrink: 0; }
+            .srl-nav-count { font-size: 11.5px; font-weight: 800; color: #64748b; flex-shrink: 0; width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
             .srl-nav-item.active .srl-nav-count { color: #1d4ed8; }
 
             /* --- Cột phải: lưới huy hiệu --- */
@@ -2857,7 +3122,7 @@
             }
             .srl-mc.is-locked .srl-mc-preview { opacity: 0.6; filter: grayscale(0.35); }
             .srl-mc-title { font-size: 13px; font-weight: 800; color: #0f172a; line-height: 1.3; }
-            .srl-mc-desc { flex: 1; font-size: 11.5px; line-height: 1.55; color: #475569; }
+            .srl-mc-desc { text-align: justify; text-justify: inter-word; flex: 1; font-size: 11.5px; line-height: 1.55; color: #475569; }
             .srl-mc .srl-equip-btn { width: 100%; padding: 8px 10px; font-size: 12px; }
             .srl-mc-lock {
                 padding: 8px 10px; border-radius: 999px; text-align: center;
@@ -2910,6 +3175,11 @@
                 .srl-mm-stats::-webkit-scrollbar { display: none; }
                 .srl-mm-chip, .srl-mm-equipped { flex-shrink: 0; }
                 .srl-mm-equipped { margin-left: 0; order: -1; }
+                /* Khung "Đang gắn" chiếm trọn một hàng, các ô thống kê nằm hàng dưới */
+                .srl-mm-stats .srl-mm-equipped { flex: 0 0 100%; box-sizing: border-box; justify-content: center; min-height: 52px; }
+                .srl-mm-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+                .srl-mm-stats .srl-mm-equipped { grid-column: 1 / -1; }
+                .srl-mm-stats .srl-mm-chip { display: flex; justify-content: space-between; align-items: center; gap: 6px; box-sizing: border-box; white-space: nowrap; }
                 .srl-mm-tools { gap: 8px; }
                 .srl-mm-admin-tabs { width: 100%; }
                 .srl-mm-admin-btn { flex: 1; }
@@ -2923,6 +3193,7 @@
                 .srl-mm-nav-title, .srl-nav-bar { display: none; }
                 .srl-nav-item { width: auto; flex-shrink: 0; padding: 7px 11px; gap: 6px; }
                 .srl-nav-txt { flex: none; }
+                .srl-nav-count { width: auto; }
                 .srl-nav-name { overflow: visible; }
                 .srl-mm-main-head { padding: 12px 14px 8px; }
                 .srl-mm-main-tools { width: 100%; }
@@ -3089,10 +3360,6 @@
                 .srl-admin-code-title {
                     font-size: 11.5px !important;
                 }
-                #srlAdminCodeChevron {
-                    white-space: nowrap !important;
-                    flex-shrink: 0 !important;
-                }
                 .srl-admin-grid {
                     grid-template-columns: 1fr !important;
                     gap: 8px !important;
@@ -3176,7 +3443,7 @@
         const fullImgClass = item.fullImage ? " is-full-img" : "";
         const badgeHTML = isAchievement
             ? `<span class="ach-pill ${item.cssClass}${fullImgClass}">${renderBadgeContent(item, item.badgeText)}</span>`
-            : `<span class="srl-badge ${item.cssClass}"><i class="fas ${item.icon}"></i><span>${item.name}</span></span>`;
+            : `<span class="srl-badge ${item.cssClass}">${tierIconHTML(item.icon)}<span>${item.name}</span></span>`;
 
         const subTitle = isAchievement ? "MỞ KHÓA HUY HIỆU MỚI!" : "CHÚC MỪNG THĂNG HẠNG!";
         const mainTitle = isAchievement ? item.title : `Hạng ${item.name}`;
@@ -3265,7 +3532,7 @@
         const badgeHTML = item
             ? (isAchievement
                 ? `<span class="ach-pill ${item.cssClass}${fullImgClass}">${renderBadgeContent(item, item.badgeText)}</span>`
-                : `<span class="srl-badge ${item.cssClass}"><i class="fas ${item.icon}"></i><span>${item.name}</span></span>`)
+                : `<span class="srl-badge ${item.cssClass}">${tierIconHTML(item.icon)}<span>${item.name}</span></span>`)
             : `<div style="width:58px; height:58px; margin:0 auto; border-radius:50%; background:rgba(239,68,68,0.18); border:1.5px solid #ef4444; display:flex; align-items:center; justify-content:center; color:#f87171; font-size:26px;">
                    <i class="fas fa-times-circle"></i>
                </div>`;
@@ -3328,100 +3595,68 @@
             return { ok: false };
         }
 
-        let matched = null;
-        let firestoreCodeDoc = null;
-        let blockedByFirestore = false;
-
-        if (typeof firebase !== "undefined" && firebase.firestore) {
-            try {
-                const docSnap = await firebase.firestore().collection("rewardCodes").doc(cleanCode).get();
-                if (docSnap.exists) {
-                    const d = docSnap.data();
-                    if (d.deleted === true || d.active === false) {
-                        blockedByFirestore = true;
-                    } else if (!d.maxUses || Number(d.usedCount || 0) < Number(d.maxUses)) {
-                        matched = { code: cleanCode, badgeId: d.badgeId, label: d.label || d.badgeId };
-                        firestoreCodeDoc = docSnap.ref;
-                    } else {
-                        blockedByFirestore = true;
-                    }
-                }
-            } catch (err) {
-                console.warn("[Membership] Không thể kiểm tra mã trên Firestore:", err);
-            }
-        }
-
-        if (!matched && !blockedByFirestore) {
-            matched = REWARD_CODES.find(c => c.code === cleanCode) || null;
-        }
-
-        if (!matched) {
-            showRedeemResultPopup({
-                success: false,
-                title: "Mã quà tặng không chính xác!",
-                message: "Mã bạn vừa nhập không tồn tại hoặc đã hết hạn sử dụng. Vui lòng liên hệ Ban Quản Trị / Bộ phận Hỗ trợ Sổ Rèn Luyện để được cấp mã hợp lệ."
-            });
+        const fail = (title, message) => {
+            showRedeemResultPopup({ success: false, title, message });
             return { ok: false };
+        };
+
+        const user = typeof firebase !== "undefined" && firebase.auth && firebase.firestore
+            ? firebase.auth().currentUser : null;
+        if (!user) {
+            return fail("Bạn chưa đăng nhập", "Vui lòng đăng nhập để đổi mã. Mã chưa bị tính là đã dùng.");
         }
 
+        const db = firebase.firestore();
+        const userRef = db.collection("users").doc(user.uid);
+        const codeRef = db.collection("rewardCodes").doc(cleanCode);
         const state = window.SRL_MEMBERSHIP;
-        const usedCodes = Array.isArray(state?.stats?.usedRewardCodes) ? state.stats.usedRewardCodes : [];
-        if (usedCodes.includes(cleanCode)) {
-            showRedeemResultPopup({
-                success: false,
-                title: "Mã quà tặng đã được sử dụng!",
-                message: `Tài khoản của bạn đã kích hoạt mã <strong>${cleanCode}</strong> trước đó rồi. Mỗi mã chỉ được đổi thưởng 1 lần.`
-            });
-            return { ok: false };
-        }
+        const achs = state ? state.achievements : evaluateAchievements({ admin: true, streak: 500 });
+        const storageKey = `srl_seen_mem_${user.uid}`;
+        let seenBefore;   // để trả lại nếu ghi thất bại
 
-        const dummyAchs = state ? state.achievements : evaluateAchievements({ admin: true, streak: 500 });
-        const targetAch = dummyAchs.find(a => a.id === matched.badgeId && !a.comingSoon);
-        const targetTier = TIERS.find(t => t.id === matched.badgeId && !t.comingSoon);
-        const rewardItem = targetAch || targetTier;
-        const bundleIds = resolveBundle(matched.badgeId, dummyAchs);
+        const invalid = () => ({ error: ["Mã quà tặng không chính xác!",
+            "Mã bạn vừa nhập không tồn tại hoặc đã hết hạn sử dụng. Vui lòng liên hệ Ban Quản Trị / Bộ phận Hỗ trợ Sổ Rèn Luyện để được cấp mã hợp lệ."] });
 
-        if (!rewardItem && !bundleIds?.length) {
-            showRedeemResultPopup({
-                success: false,
-                title: "Mã quà tặng không chính xác!",
-                message: "Phần thưởng gắn với mã này chưa được kích hoạt. Vui lòng liên hệ Ban Quản Trị để được hỗ trợ."
-            });
-            return { ok: false };
-        }
+        let result;
+        try {
+            // Kiểm tra, cấp huy hiệu và tăng lượt dùng trong CÙNG một transaction
+            result = await db.runTransaction(async tx => {
+                const codeSnap = await tx.get(codeRef);
+                const userSnap = await tx.get(userRef);
+                const data = userSnap.exists ? userSnap.data() : {};
 
-        const revoked = state?.stats?.revokedBadges || {};
-        if ((bundleIds || [matched.badgeId]).every(id => revoked[id])) {
-            showRedeemResultPopup({
-                success: false,
-                title: "Huy hiệu đã bị thu hồi",
-                message: "Phần thưởng của mã này đã bị Ban Quản Trị thu hồi khỏi tài khoản của bạn. Mã chưa bị tính là đã dùng."
-            });
-            return { ok: false };
-        }
+                let matched;
+                if (codeSnap.exists) {
+                    const d = codeSnap.data();
+                    if (d.deleted === true || d.active === false
+                        || (d.maxUses && Number(d.usedCount || 0) >= Number(d.maxUses))) return invalid();
+                    matched = { badgeId: d.badgeId, label: d.label || d.badgeId };
+                } else {
+                    matched = REWARD_CODES.find(c => c.code === cleanCode);
+                    if (!matched) return invalid();
+                }
 
-        if (typeof firebase !== "undefined" && firebase.auth && firebase.firestore) {
-            const user = firebase.auth().currentUser;
-            if (user) {
-                const db = firebase.firestore();
-                const userRef = db.collection("users").doc(user.uid);
-                const nextUsed = Array.from(new Set([...usedCodes, cleanCode]));
+                const usedCodes = Array.isArray(data.usedRewardCodes) ? data.usedRewardCodes : [];
+                if (usedCodes.includes(cleanCode)) {
+                    return { error: ["Mã quà tặng đã được sử dụng!",
+                        `Tài khoản của bạn đã kích hoạt mã <strong>${cleanCode}</strong> trước đó rồi. Mỗi mã chỉ được đổi thưởng 1 lần.`] };
+                }
 
-                const storageKey = `srl_seen_mem_${user.uid}`;
-                try {
-                    const seen = JSON.parse(localStorage.getItem(storageKey)) || { tierId: "member", tierIds: ["member"], achIds: [] };
-                    if (targetAch && !seen.achIds.includes(targetAch.id)) seen.achIds.push(targetAch.id);
-                    if (targetTier && !seen.tierIds.includes(targetTier.id)) seen.tierIds.push(targetTier.id);
-                    (bundleIds || []).forEach(id => {
-                        const list = TIERS.some(t => t.id === id) ? seen.tierIds : seen.achIds;
-                        if (!list.includes(id)) list.push(id);
-                    });
-                    localStorage.setItem(storageKey, JSON.stringify(seen));
-                } catch (_) {}
+                const targetAch = achs.find(a => a.id === matched.badgeId);
+                const targetTier = TIERS.find(t => t.id === matched.badgeId);
+                const bundleIds = resolveBundle(matched.badgeId, achs);
+                if (!targetAch && !targetTier && !bundleIds?.length) {
+                    return { error: ["Mã quà tặng không chính xác!",
+                        "Phần thưởng gắn với mã này chưa được kích hoạt. Vui lòng liên hệ Ban Quản Trị để được hỗ trợ."] };
+                }
 
-                const updates = {
-                    usedRewardCodes: nextUsed
-                };
+                const revoked = data.revokedBadges || {};
+                if ((bundleIds || [matched.badgeId]).every(id => revoked[id])) {
+                    return { error: ["Huy hiệu đã bị thu hồi",
+                        "Phần thưởng của mã này đã bị Ban Quản Trị thu hồi khỏi tài khoản của bạn. Mã chưa bị tính là đã dùng."] };
+                }
+
+                const updates = { usedRewardCodes: [...usedCodes, cleanCode] };
                 if (bundleIds) {
                     updates.unlockedEvents = Object.fromEntries(bundleIds.map(id => [id, true]));
                 } else if (matched.badgeId === "sv5t") {
@@ -3436,17 +3671,39 @@
                     updates.unlockedEvents = { [matched.badgeId]: true };
                 }
 
-                await userRef.set(updates, { merge: true });
-                if (firestoreCodeDoc && firebase.firestore.FieldValue) {
-                    try {
-                        await firestoreCodeDoc.update({
-                            usedCount: firebase.firestore.FieldValue.increment(1)
-                        });
-                    } catch (_) {}
+                // Đánh dấu "đã thấy" trước khi ghi để không hiện thêm hiệu ứng chúc mừng trùng
+                try {
+                    if (seenBefore === undefined) seenBefore = localStorage.getItem(storageKey);
+                    const seen = JSON.parse(seenBefore) || { tierId: "member", tierIds: ["member"], achIds: [] };
+                    if (targetAch && !seen.achIds.includes(targetAch.id)) seen.achIds.push(targetAch.id);
+                    if (targetTier && !seen.tierIds.includes(targetTier.id)) seen.tierIds.push(targetTier.id);
+                    (bundleIds || []).forEach(id => {
+                        const list = TIERS.some(t => t.id === id) ? seen.tierIds : seen.achIds;
+                        if (!list.includes(id)) list.push(id);
+                    });
+                    localStorage.setItem(storageKey, JSON.stringify(seen));
+                } catch (_) {}
+
+                tx.set(userRef, updates, { merge: true });
+                if (codeSnap.exists) {
+                    tx.update(codeRef, { usedCount: firebase.firestore.FieldValue.increment(1) });
                 }
-                await syncMembership(user);
-            }
+                return { matched, targetAch, targetTier, bundleIds };
+            });
+        } catch (err) {
+            console.warn("[Membership] Đổi mã thất bại:", err);
+            try {
+                if (seenBefore === null) localStorage.removeItem(storageKey);
+                else if (seenBefore !== undefined) localStorage.setItem(storageKey, seenBefore);
+            } catch (_) {}
+            return fail("Chưa đổi được mã", "Không lưu được phần thưởng (lỗi mạng hoặc quyền truy cập). Mã chưa bị tính là đã dùng, vui lòng thử lại.");
         }
+
+        if (result.error) return fail(...result.error);
+
+        const { matched, targetAch, targetTier, bundleIds } = result;
+        const rewardItem = targetAch || targetTier;
+        await syncMembership(user);
 
         const rewardName = bundleIds
             ? `${matched.label} (${bundleIds.length} huy hiệu)`
@@ -3551,6 +3808,18 @@
         return Math.max(0, Math.floor((Date.now() - start.getTime()) / 86400000));
     }
 
+    // Sắp xếp học kỳ theo (năm học, học kỳ) đọc từ khóa dạng "HK1_2526" (xem semesterData)
+    function sortedSemesters(semesters) {
+        if (!semesters || typeof semesters !== "object") return [];
+        const order = key => {
+            const m = key.match(/^HK(\d)_(\d{4})$/i);
+            return m ? Number(m[2]) * 10 + Number(m[1]) : 0;
+        };
+        return Object.keys(semesters)
+            .sort((a, b) => order(a) - order(b))
+            .map(key => semesters[key]);
+    }
+
     function extractScoreStats(userData) {
         let maxScore = 0;
         let count90 = 0;
@@ -3559,7 +3828,7 @@
         let risingStar = false;
 
         const history = Array.isArray(userData.drlHistory) ? userData.drlHistory
-                      : (userData.semesters && typeof userData.semesters === "object" ? Object.values(userData.semesters) : []);
+                      : sortedSemesters(userData.semesters);
 
         let prevScore = null;
         history.forEach(item => {
@@ -3578,9 +3847,10 @@
     }
 
     function checkTodayEventBadges(existingEvents = {}, tetDays = []) {
-        const now = new Date();
-        const curMonth = now.getMonth() + 1;
-        const curDay = now.getDate();
+        // Chưa xác minh được giờ máy chủ thì không cấp huy hiệu theo ngày
+        const now = getVNNow();
+        const curMonth = hasServerTime() ? now.getUTCMonth() + 1 : 0;
+        const curDay = now.getUTCDate();
         const updated = { ...existingEvents };
 
         EVENT_BADGES.forEach(ev => {
@@ -3589,10 +3859,10 @@
             }
         });
 
-        // Huy hiệu Tết Âm Lịch: chỉ cấp khi hôm nay (giờ Việt Nam) đúng là ngày mùng 1 Tết của năm đó
+        // Huy hiệu Tết Âm Lịch: cấp khi hôm nay (giờ Việt Nam) nằm trong mùng 1 -> mùng 7 Tết của năm đó
         const vnToday = getVNDateStr();
         TET_BADGES.forEach(t => {
-            if (isInTetDays(t, vnToday, TET_REQUIRED_DAYS)) updated[t.id] = true;
+            if (hasServerTime() && isInTetDays(t, vnToday, TET_REQUIRED_DAYS)) updated[t.id] = true;
         });
 
         // Huy hiệu Tết Âm Lịch LIMITED: chỉ cấp khi đã đăng nhập đủ 7 ngày, mùng 1 -> mùng 7 (giờ Việt Nam)
@@ -3652,6 +3922,7 @@
         const currentHour = new Date().getHours();
 
         try {
+            await refreshServerTime(userRef);
             const snap = await userRef.get();
             const data = snap.exists ? snap.data() : {};
 
@@ -3672,7 +3943,8 @@
             }
 
             const isAdmin = ADMIN_UIDS.includes(user.uid) || (user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
-            const isNightOwl = Boolean(data.nightOwl) || (currentHour >= 23 || currentHour < 4);
+            // Night Owl: chỉ cần mở web từ 23h đến trước 4h (giờ Việt Nam, theo giờ máy chủ)
+            const isNightOwl = Boolean(data.nightOwl) || (hasServerTime() && isNightHour());
             const isEarlyBird = Boolean(data.earlyBird) || (currentHour >= 5 && currentHour < 7);
             const isSv5t = Boolean(data.sv5tCompleted);
             // Gom lại các trường bị lưu sai tên "unlockedEvents.xxx" từ phiên bản cũ
@@ -3708,11 +3980,12 @@
                 tetPicks: data.tetPicks || {},
                 tetLimitedPicks: data.tetLimitedPicks || {},
                 revokedBadges: data.revokedBadges || {},
+                viewGroups: data.viewGroups || {},
                 usedRewardCodes: Array.isArray(data.usedRewardCodes) ? data.usedRewardCodes : []
             };
 
             const achievements = evaluateAchievements(stats);
-            stats.hasAllBadges = isAdmin || hasAllRequiredBadges(achievements);
+            stats.hasAllBadges = isAdmin || hasAllRequiredBadges(achievements, stats);
 
             // Phần thưởng sưu tập / tổng hợp: đã đạt thì lưu lại để ghép sau đó không bị mất
             if (!isAdmin) {
@@ -3727,7 +4000,7 @@
 
             let currentTier = TIERS[0];
             for (const t of TIERS) {
-                if (!t.comingSoon && !stats.revokedBadges[t.id] && (stats.unlockedEvents[t.id] || t.check(stats))) currentTier = t;
+                if (!stats.revokedBadges[t.id] && (stats.unlockedEvents[t.id] || t.check(stats))) currentTier = t;
             }
 
             const localEquippedId = localStorage.getItem(`srl_equipped_${user.uid}`);
@@ -4045,17 +4318,17 @@
             revokedBadges: data.revokedBadges || {}
         };
         const achievements = evaluateAchievements(stats);
-        stats.hasAllBadges = stats.admin || hasAllRequiredBadges(achievements);
+        stats.hasAllBadges = stats.admin || hasAllRequiredBadges(achievements, stats);
         return [
-            ...achievements.filter(a => !a.comingSoon).map(a => ({
+            ...achievements.map(a => ({
                 id: a.id, title: a.title, group: a.group, owned: a.unlocked,
                 revoked: Boolean(stats.revokedBadges[a.id]),
                 pillHTML: `<span class="ach-pill ${a.cssClass}${a.fullImage ? " is-full-img" : ""}">${renderBadgeContent(a, a.badgeText)}</span>`
             })),
-            ...TIERS.filter(t => !t.comingSoon).map(t => ({
+            ...TIERS.map(t => ({
                 id: t.id, title: `Hạng ${t.name}`, group: TIER_GROUP, owned: hasTier(t, stats),
                 revoked: Boolean(stats.revokedBadges[t.id]),
-                pillHTML: `<span class="srl-badge ${t.cssClass}"><i class="fas ${t.icon}"></i><span>${t.name}</span></span>`
+                pillHTML: `<span class="srl-badge ${t.cssClass}">${tierIconHTML(t.icon)}<span>${t.name}</span></span>`
             }))
         ];
     }
@@ -4126,6 +4399,24 @@
         const status = q("[data-status]");
         const scroll = q("[data-scroll]");
 
+        // Mở / khóa quyền xem từng nhóm cho người này (nút ổ khóa cạnh tên nhóm)
+        const toggleView = async (btn) => {
+            const g = btn.dataset.lock;
+            const next = !isGroupOpen(g, data.viewGroups);
+            btn.disabled = true;
+            try {
+                const key = ADMIN_VIEW_KEYS[g];
+                await ref.set({ viewGroups: { [key]: next } }, { merge: true });
+                data.viewGroups = { ...(data.viewGroups || {}), [key]: next };
+                render();
+                status.textContent = `${next ? "Đã mở" : "Đã khóa"} ${g}. Người dùng sẽ thấy ngay.`;
+            } catch (err) {
+                console.warn("[Membership] Không đổi được quyền xem nhóm:", err);
+                status.textContent = "Không lưu được, hãy thử lại.";
+                btn.disabled = false;
+            }
+        };
+
         const card = it => {
             const half = "flex:1 1 0; min-width:0; width:auto; padding-left:4px; padding-right:4px; white-space:nowrap;";
             const left = it.revoked
@@ -4155,15 +4446,20 @@
             nav.innerHTML = `<div class="srl-mm-nav-title">Nhóm</div>` + groups.map(g => {
                 const list = items.filter(i => i.group === g);
                 const owned = list.filter(i => i.owned).length;
+                const open = isGroupOpen(g, data.viewGroups);
+                const tip = open ? `Đang mở. Bấm để khóa ${g}` : `Đang khóa. Bấm để mở ${g}`;
                 return `
-                    <button type="button" class="srl-nav-item ${!query && g === group ? "active" : ""}" data-group="${g}">
+                    <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                    <button type="button" style="flex:1; min-width:0;" class="srl-nav-item ${!query && g === group ? "active" : ""}" data-group="${g}">
                         <span class="srl-nav-ico">${(SRL_GROUP_META[g] || {}).icon || "🏅"}</span>
                         <span class="srl-nav-txt">
                             <span class="srl-nav-name">${g.replace(/^Nhóm\s+/, "")}</span>
                             <span class="srl-nav-bar"><i style="width:${Math.round(owned * 100 / list.length)}%"></i></span>
                         </span>
                         <span class="srl-nav-count">${owned}/${list.length}</span>
-                    </button>`;
+                    </button>
+                    <button type="button" data-lock="${g}" title="${tip}" aria-label="${tip}" style="flex-shrink:0; width:32px; height:32px; border-radius:8px; cursor:pointer; border:1px solid ${open ? "#86efac" : "#fca5a5"}; background:${open ? "#f0fdf4" : "#fef2f2"};">${open ? "🔓" : "🔒"}</button>
+                    </div>`;
             }).join("");
             nav.scrollTop = navScroll;
             nav.scrollLeft = navLeft;
@@ -4281,6 +4577,8 @@
                 scrollToListTop(board);
                 return;
             }
+            const lock = e.target.closest("[data-lock]");
+            if (lock) { toggleView(lock); return; }
             const f = e.target.closest("[data-f]");
             if (f) { filter = f.dataset.f; render(); return; }
             const one = e.target.closest("[data-act]");
@@ -4378,17 +4676,17 @@
 
         const { stats, achievements, equipped } = state;
         const groupOrder = [
-            "Nhóm Thần Thú",
-            "Nhóm Thần Thú Động",
-            "Nhóm Đặc Biệt",
-            "Nhóm Quản Trị",
-            "Nhóm Danh Hiệu",
-            "Nhóm Độ Hiếm",
             "Nhóm Thành Tựu",
+            "Nhóm Độ Hiếm",
+            "Nhóm Danh Hiệu",
             "Nhóm Mạng Xã Hội",
+            "Nhóm Quản Trị",
             "Nhóm Các Ngày Lễ",
             "Nhóm Tết Âm Lịch",
-            "Nhóm Tết Âm Lịch Limited"
+            "Nhóm Tết Âm Lịch Limited",
+            "Nhóm Thần Thú",
+            "Nhóm Thần Thú Động",
+            "Nhóm Đặc Biệt"
         ];
 
         // Bỏ dấu + hạ chữ thường để ô tìm kiếm gõ "tet", "thanh phong"... vẫn ra
@@ -4396,7 +4694,7 @@
             .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
             .replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 
-        // --- Gom dữ liệu: mỗi nhóm = { name, items[] } (Nhóm Cơ Bản nằm cuối) ---
+        // --- Gom dữ liệu: mỗi nhóm = { name, items[] } (Nhóm Cơ Bản nằm đầu) ---
         const groups = [];
         groupOrder.forEach(name => {
             const items = achievements.filter(a => a.group === name);
@@ -4412,43 +4710,67 @@
                 }))
             });
         });
-        groups.push({
+        groups.unshift({
             name: TIER_GROUP,
             items: TIERS.map(t => ({
                 id: t.id,
                 title: t.name,
                 desc: t.condText,
                 unlocked: hasTier(t, stats),
-                pillHTML: `<span class="srl-badge ${t.cssClass}"><i class="fas ${t.icon}"></i><span>${t.name}</span></span>`
+                pillHTML: `<span class="srl-badge ${t.cssClass}">${tierIconHTML(t.icon)}<span>${t.name}</span></span>`
             }))
         });
         groups.forEach(g => { g.unlocked = g.items.filter(i => i.unlocked).length; });
 
         // Nhóm đang xem: nhóm đã chọn lần trước → nhóm chứa huy hiệu đang gắn → nhóm đầu tiên
+        // activeIdx = -1 là mục "Tất cả" (hiện lần lượt từng nhóm)
+        const ALL_GROUP = "Tất cả";
+        const allTotal = groups.reduce((n, g) => n + g.items.length, 0);
+        const allUnlocked = groups.reduce((n, g) => n + g.unlocked, 0);
         let activeIdx = groups.findIndex(g => g.name === SRL_UI.group);
-        if (activeIdx < 0) activeIdx = groups.findIndex(g => g.items.some(i => i.id === equipped.id));
-        if (activeIdx < 0) activeIdx = 0;
-        SRL_UI.group = groups[activeIdx].name;
+        if (activeIdx < 0 && SRL_UI.group !== ALL_GROUP) {
+            activeIdx = groups.findIndex(g => g.items.some(i => i.id === equipped.id));
+            if (activeIdx < 0) activeIdx = 0;
+        }
+        SRL_UI.group = activeIdx < 0 ? ALL_GROUP : groups[activeIdx].name;
 
-        const navHTML = groups.map((g, gi) => {
+        // Các nhóm chỉ Admin được xem: người khác không được dựng thẻ, chỉ thấy thông báo
+        const isViewLocked = (g) => !stats.admin && !isGroupOpen(g.name, stats.viewGroups);
+        // Tên nhóm bị khóa: dãy ký tự nhảy ngẫu nhiên, không chứa tên thật
+        const OBF_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#$%&@?!*+=<>{}[]§¶¤«»×÷¿¡";
+        const scramble = (n) => Array.from({ length: n }, () => OBF_CHARS[Math.floor(Math.random() * OBF_CHARS.length)]).join("");
+        const obfHTML = (n) => `<span class="srl-obf" data-len="${n}" aria-label="Nhóm bị khóa" style="font-family:Consolas,'Courier New',monospace; white-space:pre;">${escapeHTML(scramble(n))}</span>`;
+
+        const allNavHTML = `
+            <button type="button" class="srl-nav-item" data-nav="-1" title="Tất cả huy hiệu">
+                <span class="srl-nav-ico">🏅</span>
+                <span class="srl-nav-txt">
+                    <span class="srl-nav-name">Tất cả</span>
+                    <span class="srl-nav-bar"><i style="width:${allTotal ? Math.round(allUnlocked * 100 / allTotal) : 0}%"></i></span>
+                </span>
+                <span class="srl-nav-count">${allUnlocked}/${allTotal}</span>
+            </button>`;
+
+        const navHTML = allNavHTML + groups.map((g, gi) => {
             const label = g.name.replace(/^Nhóm\s+/, "");
             const pct = g.items.length ? Math.round(g.unlocked * 100 / g.items.length) : 0;
             return `
-                <button type="button" class="srl-nav-item" data-nav="${gi}" title="${g.name}">
+                <button type="button" class="srl-nav-item" data-nav="${gi}" title="${isViewLocked(g) ? "Nhóm bị khóa" : g.name}">
                     <span class="srl-nav-ico">${(SRL_GROUP_META[g.name] || {}).icon || "🏅"}</span>
                     <span class="srl-nav-txt">
-                        <span class="srl-nav-name">${label}</span>
-                        <span class="srl-nav-bar"><i style="width:${pct}%"></i></span>
+                        <span class="srl-nav-name">${isViewLocked(g) ? obfHTML(10) : label}</span>
+                        <span class="srl-nav-bar"><i style="width:${isViewLocked(g) ? 0 : pct}%"></i></span>
                     </span>
-                    <span class="srl-nav-count">${g.unlocked}/${g.items.length}</span>
+                    <span class="srl-nav-count">${isViewLocked(g) ? "?/?" : `${g.unlocked}/${g.items.length}`}</span>
                 </button>`;
         }).join("");
 
         const panesHTML = groups.map((g, gi) => `
-            <div class="srl-mm-pane" data-pane="${gi}">
-                <div class="srl-mm-pane-title" hidden>${(SRL_GROUP_META[g.name] || {}).icon || ""} ${g.name} <span>(${g.unlocked}/${g.items.length})</span></div>
+            <div class="srl-mm-pane" data-pane="${gi}" ${isViewLocked(g) ? 'data-locked="1"' : ""}>
+                <div class="srl-mm-pane-title" hidden>${(SRL_GROUP_META[g.name] || {}).icon || ""} ${isViewLocked(g) ? `${obfHTML(14)} <span>(?/?)</span>` : `${g.name} <span>(${g.unlocked}/${g.items.length})</span>`}</div>
+                ${isViewLocked(g) ? `<div class="srl-mm-empty">🔒 Bạn không có quyền hạn để xem nhóm này.</div>` : ""}
                 <div class="srl-mm-grid">
-                    ${g.items.map(it => {
+                    ${(isViewLocked(g) ? [] : g.items).map(it => {
                         const isEquipped = equipped.id === it.id;
                         const search = normalizeVN(`${it.title} ${it.desc} ${g.name}`);
                         const beast = state.achievements.find(a => a.id === it.id);
@@ -4529,17 +4851,17 @@
                                     <select id="srlAdminBadgeSelect" class="srl-admin-select" title="Chọn huy hiệu phần thưởng">
                                         <optgroup label="Mã gộp">
                                             <option value="all" data-label="Tất cả huy hiệu">🎁 Nhận tất cả huy hiệu</option>
-                                            ${[...groupOrder, TIER_GROUP].map(g => `<option value="group:${g}" data-label="Trọn bộ ${g}">📦 Trọn bộ ${g}</option>`).join("")}
+                                            ${[TIER_GROUP, ...groupOrder].map(g => `<option value="group:${g}" data-label="Trọn bộ ${g}">📦 Trọn bộ ${g}</option>`).join("")}
                                         </optgroup>
                                         ${groupOrder.map(gName => {
-                                            const gItems = achievements.filter(a => a.group === gName && !a.comingSoon);
+                                            const gItems = achievements.filter(a => a.group === gName);
                                             if (!gItems.length) return "";
                                             return `<optgroup label="${gName}">
-                                                ${gItems.map(it => `<option value="${it.id}" data-label="${it.title}">${it.title}</option>`).join("")}
+                                                ${gItems.map(it => `<option value="${it.id}" data-label="${it.adminLabel || it.title}">${it.adminLabel || it.title}</option>`).join("")}
                                             </optgroup>`;
                                         }).join("")}
                                         <optgroup label="Nhóm Cơ Bản">
-                                            ${TIERS.filter(t => !t.comingSoon).map(t => `<option value="${t.id}" data-label="${t.name}">Hạng ${t.name}</option>`).join("")}
+                                            ${TIERS.map(t => `<option value="${t.id}" data-label="${t.name}">Hạng ${t.name}</option>`).join("")}
                                         </optgroup>
                                     </select>
                                     <select id="srlAdminMaxUses" class="srl-admin-field" title="Số lượt sử dụng tối đa">
@@ -4683,23 +5005,12 @@
         }
 
         if (stats.admin) {
-            const adminToggle = wrap.querySelector("#srlAdminCodeToggle");
-            const adminBody = wrap.querySelector("#srlAdminCodeBody");
-            const adminChevron = wrap.querySelector("#srlAdminCodeChevron");
             const adminNewInput = wrap.querySelector("#srlAdminNewCodeInput");
             const adminRollBtn = wrap.querySelector("#srlAdminRollCodeBtn");
             const adminCreateBtn = wrap.querySelector("#srlAdminCreateCodeBtn");
             const adminBadgeSelect = wrap.querySelector("#srlAdminBadgeSelect");
             const adminMaxUses = wrap.querySelector("#srlAdminMaxUses");
             const adminCodeList = wrap.querySelector("#srlAdminCodeList");
-
-            if (adminToggle && adminBody && adminChevron) {
-                adminToggle.onclick = () => {
-                    const isHidden = adminBody.style.display === "none";
-                    adminBody.style.display = isHidden ? "flex" : "none";
-                    adminChevron.textContent = isHidden ? "Thu gọn ▲" : "Mở rộng ▼";
-                };
-            }
 
             if (adminBadgeSelect && adminMaxUses) {
                 const syncMaxUses = () => {
@@ -4788,6 +5099,14 @@
         const scrollEl = wrap.querySelector("#srlMmScroll");
         const navEl = wrap.querySelector("#srlMmNav");
 
+        // Đổi ký tự liên tục; tự dừng khi bảng đã đóng hoặc được dựng lại
+        if (!stats.admin) {
+            const obfTimer = setInterval(() => {
+                if (!wrap.isConnected) return clearInterval(obfTimer);
+                wrap.querySelectorAll(".srl-obf").forEach(el => { el.textContent = scramble(Number(el.dataset.len)); });
+            }, 70);
+        }
+
         const applyView = () => {
             const q = normalizeVN(SRL_UI.query.trim());
             const tokens = q.split(/\s+/).filter(Boolean);   // gõ "tet 2024" → khớp mọi huy hiệu chứa cả "tet" lẫn "2024"
@@ -4795,7 +5114,7 @@
             let total = 0;
             paneEls.forEach(pane => {
                 const gi = Number(pane.dataset.pane);
-                const inScope = searching || gi === activeIdx;
+                const inScope = searching || activeIdx < 0 || gi === activeIdx;
                 let shown = 0;
                 pane.querySelectorAll(".srl-mc").forEach(card => {
                     const unlocked = card.dataset.unlocked === "1";
@@ -4805,15 +5124,20 @@
                     card.hidden = !visible;
                     if (visible) shown++;
                 });
+                const locked = pane.dataset.locked === "1";
+                if (locked && inScope && !searching) shown = 1;   // vẫn hiện thông báo không có quyền
                 pane.hidden = !inScope || shown === 0;
                 const paneTitle = pane.querySelector(".srl-mm-pane-title");
-                if (paneTitle) paneTitle.hidden = !searching;
+                if (paneTitle) paneTitle.hidden = !(searching || activeIdx < 0);
                 total += shown;
             });
             emptyEl.hidden = total !== 0;
             const g = groups[activeIdx];
-            titleEl.textContent = searching ? "Kết quả tìm kiếm" : g.name;
-            countEl.textContent = searching ? `${total} huy hiệu` : `${g.unlocked}/${g.items.length} đã mở`;
+            titleEl.textContent = searching ? "Kết quả tìm kiếm" : (g ? g.name : "Tất cả huy hiệu");
+            if (!searching && g && isViewLocked(g)) titleEl.innerHTML = obfHTML(14);
+            countEl.textContent = searching ? `${total} huy hiệu`
+                : g && isViewLocked(g) ? "?/?"
+                : g ? `${g.unlocked}/${g.items.length} đã mở` : `${allUnlocked}/${allTotal} đã mở`;
             navBtns.forEach(b => b.classList.toggle("active", !searching && Number(b.dataset.nav) === activeIdx));
             filterBtns.forEach(b => b.classList.toggle("active", b.dataset.filter === SRL_UI.filter));
         };
@@ -4821,7 +5145,7 @@
         navBtns.forEach(b => {
             b.onclick = () => {
                 activeIdx = Number(b.dataset.nav);
-                SRL_UI.group = groups[activeIdx].name;
+                SRL_UI.group = activeIdx < 0 ? ALL_GROUP : groups[activeIdx].name;
                 SRL_UI.query = "";
                 searchEl.value = "";
                 applyView();
@@ -4904,7 +5228,7 @@
             const text = (btn.innerText || "").toLowerCase();
             if (text.includes("lưu") || text.includes("cập nhật") || text.includes("save")) {
                 const hour = new Date().getHours();
-                if (hour >= 23 || hour < 4) {
+                if (hasServerTime() && isNightHour()) {
                     unlockSpecialAchievement("nightOwl");
                 } else if (hour >= 5 && hour < 7) {
                     unlockSpecialAchievement("earlyBird");
@@ -4939,8 +5263,13 @@
             const user = firebase.auth().currentUser;
             if (!user || !window.SRL_MEMBERSHIP) return;
 
-            const now = new Date();
-            const matchedEvent = EVENT_BADGES.find(ev => ev.month === (now.getMonth() + 1) && ev.day === now.getDate());
+            // Đang mở web sẵn mà đến 23h thì cấp luôn
+            if (isNightHour() && !window.SRL_MEMBERSHIP.stats?.nightOwl) {
+                syncMembership(user);
+            }
+
+            const now = getVNNow();
+            const matchedEvent = EVENT_BADGES.find(ev => ev.month === (now.getUTCMonth() + 1) && ev.day === now.getUTCDate());
             if (matchedEvent && !window.SRL_MEMBERSHIP.stats?.unlockedEvents?.[matchedEvent.id]) {
                 syncMembership(user);
             }
@@ -5139,12 +5468,12 @@
         }, 2000);
     }
 
-    // 14. THEO DÕI HỒ SƠ THỜI GIAN THỰC: bị thu hồi / được cấp huy hiệu thì cập nhật ngay, không cần thoát web
+    // 14. THEO DÕI HỒ SƠ THỜI GIAN THỰC: bị thu hồi / được cấp huy hiệu / khóa mở nhóm thì cập nhật ngay, không cần thoát web
     let stopWatching = null;
 
     function badgeSignature(data) {
         const keys = obj => Object.keys(obj || {}).filter(k => obj[k]).sort();
-        return JSON.stringify([keys(data.revokedBadges), keys(data.unlockedEvents), (data.usedRewardCodes || []).length]);
+        return JSON.stringify([keys(data.revokedBadges), keys(data.unlockedEvents), (data.usedRewardCodes || []).length, Object.entries(data.viewGroups || {}).sort()]);
     }
 
     function watchUserBadges(user) {
