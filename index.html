@@ -4932,6 +4932,10 @@
         let activities = [];
         let currentUser = ""; 
         let currentUserId = "";
+        const CLIENT_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        let cloudUnsub = null;
+        let lastAppliedRev = 0;
+        let applyingRemote = false;
         let sessionDataReady = false; // chỉ cho phép lưu khi đã tải xong dữ liệu của người dùng
         let authMode = "login";
         let currentCodePrefix = '';
@@ -6015,6 +6019,8 @@
 
             // Dữ liệu trên máy mới hơn cloud (lần lưu trước chưa kịp/không đẩy lên được) -> đẩy lại lên cloud
             sessionDataReady = true;
+            lastAppliedRev = (cloudData && cloudData.rev) ? cloudData.rev : 0;
+            startCloudListener();
             if (localDirty) syncToCloud(true);
 
             const loginPage = document.getElementById('login-page');
@@ -6281,6 +6287,7 @@
             localStorage.removeItem('srl_has_session');
             document.documentElement.classList.remove('restoring-session');
             localStorage.removeItem('srl_last_tab_' + (currentUserId || 'guest'));
+            stopCloudListener();
             clearSessionTimestamps(currentUserId);
             localStorage.removeItem("srl_is_admin_device");
             if (currentUserId) {
@@ -6650,7 +6657,7 @@
                 }
             }
             
-            if (currentUserId !== "" && sessionDataReady) {
+            if (currentUserId !== "" && sessionDataReady && !applyingRemote) {
                 localStorage.setItem("srl_data_" + currentUserId, JSON.stringify(activities));
                 localStorage.setItem("srl_dirty_" + currentUserId, String(Date.now()));
                 syncToCloud();
@@ -7453,6 +7460,8 @@ let syncCloudTimer = null;
                     ...(wordInfo ? { wordInfo: wordInfo } : {}),
                     ...(cleanProfile ? { studentProfile: cleanProfile } : {}),
                     ...(cleanSv5t ? { sv5tData: cleanSv5t } : {}),
+                    lastWriterId: CLIENT_ID,
+                    rev: Date.now(),
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 };
 
@@ -7465,7 +7474,64 @@ let syncCloudTimer = null;
             }
         }
 
+        // ===== ĐỒNG BỘ TRỰC TIẾP GIỮA CÁC THIẾT BỊ (web <-> app) =====
+
+        function stopCloudListener() {
+            if (cloudUnsub) { try { cloudUnsub(); } catch (e) {} cloudUnsub = null; }
+        }
+
+        function startCloudListener() {
+            stopCloudListener();
+            if (!currentUserId) return;
+            const uid = currentUserId;
+            cloudUnsub = db.collection("users").doc(uid).onSnapshot(async (snap) => {
+                try {
+                    if (!snap.exists || snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;
+                    if (uid !== currentUserId || !sessionDataReady) return;
+                    const data = snap.data();
+                    if (!data || !Array.isArray(data.activities)) return;
+                    if (data.lastWriterId === CLIENT_ID) return;               // bản ghi do chính máy này tạo
+                    if ((data.rev || 0) === lastAppliedRev) return;            // đã áp dụng rồi
+                    if (hasPendingCloudSync || localStorage.getItem("srl_dirty_" + uid)) return; // máy này đang có thay đổi chưa lưu
+
+                    lastAppliedRev = data.rev || 0;
+                    await hydrateProofsFromSubcollection(uid, data);
+                    if (uid !== currentUserId) return;
+
+                    applyingRemote = true;
+                    try {
+                        activities = data.activities;
+                        activities.forEach(a => { if (!a.id) a.id = Date.now() + Math.random(); });
+                        coreActivities = data.coreActivities || [];
+                        deletedCoreIds = data.deletedCoreIds || [];
+                        localStorage.setItem("srl_data_" + uid, JSON.stringify(activities));
+                        localStorage.setItem("srl_core_data_" + uid, JSON.stringify(coreActivities));
+                        localStorage.setItem("srl_deleted_core_" + uid, JSON.stringify(deletedCoreIds));
+                        if (data.wordInfo) localStorage.setItem("srl_word_info_" + uid, JSON.stringify(data.wordInfo));
+                        if (data.sv5tData) localStorage.setItem("srl_sv5t_" + uid, JSON.stringify(data.sv5tData));
+                        if (data.studentProfile) localStorage.setItem("srl_profile_" + uid, JSON.stringify(data.studentProfile));
+                        loadSv5tStateFromStorage(uid, data.sv5tData || null);
+
+                        const prof = data.studentProfile;
+                        if (prof && prof.fullName) {
+                            updateSidebarProfileUI(prof.fullName, prof.mssv || localStorage.getItem("srl_mssv_" + uid) || '');
+                        }
+                        updateDashboard();
+                        if (typeof renderCoreTable === 'function') renderCoreTable();
+                        if (typeof renderSv5tTab === 'function') renderSv5tTab();
+                        if (typeof renderProfileTab === 'function') renderProfileTab();
+                    } finally {
+                        applyingRemote = false;
+                    }
+                } catch (e) {
+                    applyingRemote = false;
+                    console.warn("Không áp dụng được dữ liệu đồng bộ từ thiết bị khác:", e);
+                }
+            }, (err) => console.warn("Lỗi lắng nghe đồng bộ:", err));
+        }
+
         function syncToCloud(immediate = false) {
+            if (applyingRemote) return;
             if (!currentUserId || currentUserId.trim() === "") return;
             if (immediate) {
                 executeCloudSyncNow();
@@ -7479,7 +7545,7 @@ let syncCloudTimer = null;
         }
 
         function saveCoreData() {
-            if (currentUserId !== "" && sessionDataReady) {
+            if (currentUserId !== "" && sessionDataReady && !applyingRemote) {
                 localStorage.setItem("srl_core_data_" + currentUserId, JSON.stringify(coreActivities));
                 localStorage.setItem("srl_deleted_core_" + currentUserId, JSON.stringify(deletedCoreIds));
                 localStorage.setItem("srl_dirty_" + currentUserId, String(Date.now()));
@@ -9599,6 +9665,7 @@ ${modeConfirmDetail}`
         }
 
         async function logoutFromMaintenance() {
+            stopCloudListener();
             clearSessionTimestamps(currentUserId);
             isCurrentUserAdminFlag = false;
             try { await auth.signOut(); } catch (e) {}
