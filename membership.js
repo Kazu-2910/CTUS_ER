@@ -155,7 +155,7 @@
         },
         {
             id: "infinity", name: "Infinity", cssClass: "tier-infinity srl-shimmer", icon: "fa-infinity",
-            condText: "COMING SOON (hiện chỉ nhận qua mã code do Admin tặng)",
+            condText: "COMING SOON",
             giftOnly: true,
             check: () => false
         },
@@ -182,7 +182,7 @@
         {
             id: "student_day",
             month: 1, day: 9,
-            title: "Ngày truyền thống HSSV VN",
+            title: "Student Day",
             badgeText: "Student Day",
             emoji: "🎓",
             cssClass: "ach-student-day",
@@ -209,7 +209,7 @@
         {
             id: "womens_day",
             month: 3, day: 8,
-            title: "Women's Day 8/3",
+            title: "Women's Day",
             badgeText: "Women's Day",
             emoji: "🌷",
             cssClass: "ach-womens-day",
@@ -218,7 +218,7 @@
         {
             id: "youth_union",
             month: 3, day: 26,
-            title: "Ngày thành lập Đoàn 26/3",
+            title: "Youth Union",
             badgeText: "Youth Union",
             emoji: "💙",
             cssClass: "ach-youth-union",
@@ -245,7 +245,7 @@
         {
             id: "reunification_day",
             month: 4, day: 30,
-            title: "Giải phóng miền Nam 30/4",
+            title: "Reunification",
             badgeText: "Reunification",
             emoji: "⭐",
             cssClass: "ach-reunification",
@@ -272,7 +272,7 @@
         {
             id: "national_day",
             month: 9, day: 2,
-            title: "Quốc khánh Việt Nam 2/9",
+            title: "VN National Day",
             badgeText: "VN National Day",
             emoji: "🇻🇳",
             cssClass: "ach-national",
@@ -281,7 +281,7 @@
         {
             id: "back_to_school",
             month: 9, day: 5,
-            title: "Khai giảng năm học mới",
+            title: "Back To School",
             badgeText: "Back To School",
             emoji: "🎒",
             cssClass: "ach-back-to-school",
@@ -308,7 +308,7 @@
         {
             id: "teachers_day",
             month: 11, day: 20,
-            title: "Ngày Nhà giáo Việt Nam 20/11",
+            title: "Teacher's Day",
             badgeText: "Teacher's Day",
             emoji: "💐",
             cssClass: "ach-teachers-day",
@@ -633,7 +633,7 @@
         const kept = s.keptBadges || {};       // phần thưởng sưu tập đã từng được cấp
         const streak = Number(s.streak || 0);
 
-        // --- A. NHÓM ĐẶC BIỆT (25 huy hiệu logo full-image) ---
+        // --- A. NHÓM ĐẶC BIỆT (huy hiệu logo full-image) ---
         const specialGroup = [
             {
                 id: "honkai_star_rail",
@@ -764,6 +764,17 @@
                 unlocked: isAdmin || Boolean(manual.attack_on_titan)
             },
             {
+                id: "sword_art_online",
+                group: "Nhóm Đặc Biệt",
+                title: "Sword Art Online",
+                badgeText: "Sword Art Online",
+                img: "sword_art_online.webp",
+                fullImage: true,
+                cssClass: "ach-dimension ach-sao",
+                desc: "Nhận từ sự kiện giới hạn Sword Art Online.",
+                unlocked: isAdmin || Boolean(manual.sword_art_online)
+            },
+            {
                 id: "dandadan",
                 group: "Nhóm Đặc Biệt",
                 title: "Dandadan",
@@ -790,14 +801,13 @@
                 desc: "Nhận từ sự kiện giới hạn Collaboration Limited.",
                 unlocked: isAdmin || Boolean(manual[`collab_limited_${key}`])
             })),
-            // Dimension Breaker (8 màu). Muốn thêm màu: thêm 1 dòng [mã, tên màu] + ảnh dimension_breaker_<mã>.webp
+            // Dimension Breaker (7 màu). Muốn thêm màu: thêm 1 dòng [mã, tên màu] + ảnh dimension_breaker_<mã>.webp
             ...[
                 ["tim_tia", "Tím Tía"],
                 ["xanh_ngoc", "Xanh Ngọc"],
                 ["hong", "Hồng"],
                 ["do_cam", "Đỏ Cam"],
                 ["xanh_duong", "Xanh Dương"],
-                ["tim_xanh", "Tím Xanh"],
                 ["do_xanh", "Đỏ Xanh"],
                 ["hong_lam", "Hồng Lam"]
             ].map(([key, color]) => ({
@@ -811,6 +821,48 @@
                 cssClass: "ach-dimension",
                 desc: "Nhận từ sự kiện giới hạn Dimension Breaker.",
                 unlocked: isAdmin || Boolean(manual[`dimension_breaker_${key}`])
+            })),
+            // Thứ Nguyên Vệ Thần (7 màu), nhận từ sự kiện giới hạn Dimension Breaker.
+            // Muốn thêm màu: thêm 1 dòng [mã, tên màu] + ảnh thu_nguyen_ve_than_<mã>.webp
+            ...[
+                ["lam_hong", "Lam Hồng"],
+                ["xanh_tim", "Xanh Tím"],
+                ["tim", "Tím"],
+                ["do", "Đỏ"],
+                ["xanh_duong", "Xanh Dương"],
+                ["do_cam", "Đỏ Cam"],
+                ["vang_xanh", "Vàng Xanh"]
+            ].map(([key, color]) => ({
+                id: `thu_nguyen_ve_than_${key}`,
+                group: "Nhóm Đặc Biệt",
+                title: "Thứ Nguyên Vệ Thần",
+                adminLabel: `Thứ Nguyên Vệ Thần (${color})`,
+                badgeText: "Thứ Nguyên Vệ Thần",
+                img: `thu_nguyen_ve_than_${key}.webp`,
+                fullImage: true,
+                cssClass: "ach-dimension ach-tnvt",
+                desc: "Nhận từ sự kiện giới hạn Dimension Breaker.",
+                unlocked: isAdmin || Boolean(manual[`thu_nguyen_ve_than_${key}`])
+            })),
+            // Liên Quân Mobile (4 màu: Đen, Xanh, Đỏ, Bạc), nhận từ sự kiện giới hạn Liên Quân Mobile.
+            // Muốn thêm màu: thêm 1 dòng [mã, tên màu] + ảnh lien_quan_<mã>.webp
+            ...[
+                ["den", "Đen"],
+                ["xanh", "Xanh"],
+                ["do", "Đỏ"],
+                ["bac", "Bạc"]
+            ].map(([key, color]) => ({
+                id: `lien_quan_${key}`,
+                group: "Nhóm Đặc Biệt",
+                title: "Liên Quân Mobile",
+                adminLabel: `Liên Quân Mobile (${color})`,
+                badgeText: "Liên Quân Mobile",
+                img: `lien_quan_${key}.webp`,
+                fullImage: true,
+                // logo Bạc màu sáng nên cần viền tối thay vì viền sáng (xem CSS .ach-lienquan-bac)
+                cssClass: key === "bac" ? "ach-dimension ach-lienquan ach-lienquan-bac" : "ach-dimension ach-lienquan",
+                desc: "Nhận từ sự kiện giới hạn Liên Quân Mobile.",
+                unlocked: isAdmin || Boolean(manual[`lien_quan_${key}`])
             })),
         ];
 
@@ -1215,7 +1267,7 @@
                 badgeText: "STREAK Infinity",
                 icon: "fa-infinity",
                 cssClass: "ach-streak-infinity srl-shimmer",
-                desc: "COMING SOON (hiện chỉ nhận qua mã code do Admin tặng)",
+                desc: "COMING SOON",
                 // giftOnly: người thường chưa tự đạt được, Admin có sẵn và tạo mã tặng được. Khi mở: xóa giftOnly, viết lại desc và unlocked.
                 giftOnly: true,
                 unlocked: isAdmin
@@ -1418,12 +1470,12 @@
             {
                 id: "social_x_twitter",
                 group: "Nhóm Mạng Xã Hội",
-                title: "X (TWITTER)",
-                badgeText: "X (TWITTER)",
+                title: "TWITTER",
+                badgeText: "TWITTER",
                 icon: "fab fa-x-twitter",
                 rawIcon: true,
                 cssClass: "social-x-twitter",
-                desc: "Huy hiệu tài khoản X / Twitter (do Admin cấp).",
+                desc: "Huy hiệu tài khoản Twitter (do Admin cấp).",
                 unlocked: isAdmin || Boolean(manual.social_x_twitter)
             },
             {
@@ -2337,6 +2389,33 @@
             .ach-dimension.ach-honkai-logo.ach-genshin .srl-full-logo-img { height: 39px !important; }
             .sidebar-profile .ach-dimension.ach-honkai-logo.ach-hi3 .srl-full-logo-img { height: 39px !important; }
             .sidebar-profile .ach-dimension.ach-honkai-logo.ach-genshin .srl-full-logo-img { height: 32px !important; }
+
+            /* Thứ Nguyên Vệ Thần: logo 2 dòng (tỉ lệ ~2.2:1) nên cao hơn logo 1 dòng để chữ còn đọc được */
+            .ach-dimension.ach-tnvt .srl-full-logo-img {
+                height: 46px !important;
+                margin: -9px auto !important;
+            }
+            .sidebar-profile .ach-dimension.ach-tnvt .srl-full-logo-img { height: 38px !important; margin: -7px auto !important; }
+
+            /* Liên Quân Mobile: logo ngang (tỉ lệ ~2,7:1). Viền sáng mảnh để logo đen/xanh vẫn đọc được trên nền tối (popup chúc mừng, sidebar) */
+            .ach-dimension.ach-lienquan .srl-full-logo-img {
+                height: 40px !important;
+                margin: -7px auto !important;
+                filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px rgba(255,255,255,.75)) !important;
+            }
+            .sidebar-profile .ach-dimension.ach-lienquan .srl-full-logo-img { height: 33px !important; margin: -5px auto !important; }
+            /* Liên Quân Bạc: logo xám bạc sáng, cần viền tối mảnh để không chìm trên nền sáng */
+            .ach-dimension.ach-lienquan.ach-lienquan-bac .srl-full-logo-img {
+                filter: drop-shadow(0 0 1px #1e293b) drop-shadow(0 0 1px #1e293b) !important;
+            }
+
+            /* Sword Art Online: logo rất ngang (tỉ lệ ~6,4:1) nên thấp hơn, viền tối để chữ xanh nhạt đọc được trên nền sáng */
+            .ach-dimension.ach-sao .srl-full-logo-img {
+                height: 26px !important;
+                margin: -2px auto !important;
+                filter: drop-shadow(0 0 1px #1e293b) drop-shadow(0 0 1px #1e293b) !important;
+            }
+            .sidebar-profile .ach-dimension.ach-sao .srl-full-logo-img { height: 22px !important; margin: -1px auto !important; }
 
             /* Vệt sáng của huy hiệu logo (Nhóm Đặc Biệt): logo thật nằm trong luồng flex nên bản sao (.srl-shine-img)
                phải đặt tuyệt đối, canh giữa, để chồng khít lên logo thay vì xếp cạnh bên. Cùng class nên cùng kích thước. */
@@ -5531,8 +5610,78 @@
         }, err => console.warn("[Membership] Không theo dõi được hồ sơ:", err));
     }
 
+    // 14b. CHUẨN HÓA KÍCH THƯỚC LOGO THỨ NGUYÊN VỆ THẦN
+    // Các ảnh webp chừa lề trong suốt / quầng sáng dày mỏng khác nhau nên cùng chiều cao CSS mà logo lúc to lúc nhỏ.
+    // Khi ảnh tải xong: đo phần logo thật (bỏ quầng sáng rất mờ), cắt sát, rồi phóng sao cho DIỆN TÍCH logo bằng nhau
+    // (logo dẹt và logo cao nhìn mới to bằng nhau) và vẽ vào khung chung 440x200 (có chặn không tràn khung).
+    // Tự chạy cho mọi ảnh thu_nguyen_ve_than_*, kể cả màu thêm sau này, không cần sửa file ảnh.
+    const TNVT_BOX_W = 440, TNVT_BOX_H = 200, TNVT_ALPHA_MIN = 40;
+    const TNVT_TARGET_AREA = 70000;   // diện tích logo mục tiêu (px² trong khung 440x200). Muốn tất cả to/nhỏ hơn: tăng/giảm số này
+    const tnvtCache = {};
+
+    function getNormalizedTnvt(src) {
+        if (!tnvtCache[src]) {
+            tnvtCache[src] = new Promise((resolve, reject) => {
+                const im = new Image();
+                im.onload = () => {
+                    try {
+                        const w = im.naturalWidth, h = im.naturalHeight;
+                        const c = document.createElement("canvas");
+                        c.width = w; c.height = h;
+                        const ctx = c.getContext("2d");
+                        ctx.drawImage(im, 0, 0);
+                        const d = ctx.getImageData(0, 0, w, h).data;
+                        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+                        for (let y = 0; y < h; y++) {
+                            for (let x = 0; x < w; x++) {
+                                if (d[(y * w + x) * 4 + 3] >= TNVT_ALPHA_MIN) {
+                                    if (x < x0) x0 = x; if (x > x1) x1 = x;
+                                    if (y < y0) y0 = y; if (y > y1) y1 = y;
+                                }
+                            }
+                        }
+                        if (x1 < 0) return reject(new Error("ảnh trống"));
+                        const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+                        const k = Math.min(Math.sqrt(TNVT_TARGET_AREA / (bw * bh)), TNVT_BOX_W / bw, TNVT_BOX_H / bh);
+                        const dw = Math.round(bw * k), dh = Math.round(bh * k);
+                        const out = document.createElement("canvas");
+                        out.width = TNVT_BOX_W; out.height = TNVT_BOX_H;
+                        out.getContext("2d").drawImage(c, x0, y0, bw, bh,
+                            Math.round((TNVT_BOX_W - dw) / 2), Math.round((TNVT_BOX_H - dh) / 2), dw, dh);
+                        resolve(out.toDataURL("image/png"));
+                    } catch (e) { reject(e); }
+                };
+                im.onerror = () => reject(new Error("không tải được ảnh"));
+                im.src = src;
+            });
+        }
+        return tnvtCache[src];
+    }
+
+    function normalizeTnvtImg(img) {
+        const src = img.getAttribute("src") || "";
+        if (img.dataset.srlNorm || src.indexOf("thu_nguyen_ve_than_") === -1) return;
+        img.dataset.srlNorm = "1";
+        img.style.visibility = "hidden";   // tránh nháy ảnh lệch cỡ trước khi chuẩn hóa xong
+        getNormalizedTnvt(src)
+            .then(url => { img.src = url; })
+            .catch(err => console.warn("[Membership] Không chuẩn hóa được logo:", src, err))
+            .finally(() => { img.style.visibility = ""; });
+    }
+
+    function setupTnvtNormalizer() {
+        const scan = root => root.querySelectorAll("img.srl-full-logo-img").forEach(normalizeTnvtImg);
+        scan(document);
+        new MutationObserver(muts => muts.forEach(m => m.addedNodes.forEach(n => {
+            if (n.nodeType !== 1) return;
+            if (n.matches("img.srl-full-logo-img")) normalizeTnvtImg(n);
+            else scan(n);
+        }))).observe(document.body, { childList: true, subtree: true });
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
         setupAutoTrackers();
+        setupTnvtNormalizer();
         if (typeof firebase !== "undefined" && firebase.auth) {
             firebase.auth().onAuthStateChanged((user) => {
                 if (user) syncMembership(user).then(() => watchUserBadges(user));
