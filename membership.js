@@ -561,6 +561,26 @@
         "Nhóm Đặc Biệt": "dac_biet"
     };
     const DEFAULT_LOCKED_GROUPS = ["Nhóm Thần Thú", "Nhóm Thần Thú Động", "Nhóm Đặc Biệt"];
+
+    // Thứ tự nhóm dùng chung cho bảng huy hiệu và bảng Thu hồi của Admin (Nhóm Cơ Bản luôn đứng đầu)
+    const GROUP_ORDER = [
+        "Nhóm Thành Tựu",
+        "Nhóm Độ Hiếm",
+        "Nhóm Danh Hiệu",
+        "Nhóm Mạng Xã Hội",
+        "Nhóm Quản Trị",
+        "Nhóm Các Ngày Lễ",
+        "Nhóm Tết Âm Lịch",
+        "Nhóm Tết Âm Lịch Limited",
+        "Nhóm Thần Thú",
+        "Nhóm Thần Thú Động",
+        "Nhóm Đặc Biệt"
+    ];
+    const groupRank = (name) => {
+        if (name === TIER_GROUP) return -1;
+        const i = GROUP_ORDER.indexOf(name);
+        return i < 0 ? GROUP_ORDER.length : i;
+    };
     const isGroupOpen = (name, viewGroups) => viewGroups?.[ADMIN_VIEW_KEYS[name]] ?? !DEFAULT_LOCKED_GROUPS.includes(name);
 
     function hasTier(t, s) {
@@ -1696,7 +1716,7 @@
             if (a.fullImage) { if (cls.indexOf("srl-shine-on") === -1) a.cssClass = cls + " srl-shine-on"; }
             else if (cls.indexOf("srl-shimmer") === -1) a.cssClass = cls + " srl-shimmer";
         });
-        [socialGroup, tetGroup, tetLimitedGroup, beastGroup, beastAnimGroup].forEach(addShimmer);
+        [socialGroup, tetGroup, tetLimitedGroup, beastGroup, beastAnimGroup, specialGroup].forEach(addShimmer);
 
         // Tính tổng số huy hiệu đã mở khóa để xét Nhóm Độ Hiếm
         const preCountList = [
@@ -2317,6 +2337,18 @@
             .ach-dimension.ach-honkai-logo.ach-genshin .srl-full-logo-img { height: 39px !important; }
             .sidebar-profile .ach-dimension.ach-honkai-logo.ach-hi3 .srl-full-logo-img { height: 39px !important; }
             .sidebar-profile .ach-dimension.ach-honkai-logo.ach-genshin .srl-full-logo-img { height: 32px !important; }
+
+            /* Vệt sáng của huy hiệu logo (Nhóm Đặc Biệt): logo thật nằm trong luồng flex nên bản sao (.srl-shine-img)
+               phải đặt tuyệt đối, canh giữa, để chồng khít lên logo thay vì xếp cạnh bên. Cùng class nên cùng kích thước. */
+            .ach-pill.is-full-img.ach-dimension.srl-shine-on .srl-shine-img.srl-full-logo-img {
+                position: absolute !important;
+                left: 50% !important;
+                top: 50% !important;
+                margin: 0 !important;
+                transform: translate(-50%, -50%) !important;
+                pointer-events: none !important;
+                z-index: 1 !important;
+            }
 
             /* Huy hiệu Tết Âm Lịch: ảnh có khung sẵn (chữ "Tết ... năm" nằm trong ảnh).
                Ảnh 520x220, thân khung rộng 440px nằm chính giữa ảnh nên hiển thị rộng 109,79% ô chứa
@@ -4438,7 +4470,7 @@
 
         const render = () => {
             items = inspectUser(uid, { ...data, email });
-            const groups = [...new Set(items.map(i => i.group))];
+            const groups = [...new Set(items.map(i => i.group))].sort((a, b) => groupRank(a) - groupRank(b));
             if (!groups.includes(group)) group = groups[0];
             const nav = q("[data-nav-box]");
             const navScroll = nav.scrollTop;
@@ -4523,30 +4555,42 @@
             }
         };
 
+        // TẶNG = tạo 1 mã dùng 1 lần cho huy hiệu này rồi gửi mã qua thông báo; người nhận tự nhập mã để nhận
         const gift = async (item) => {
             if (busy) return;
             busy = true;
-            status.textContent = "Đang tặng...";
+            status.textContent = "Đang tạo mã...";
             try {
-                const latest = (await ref.get()).data();
-                const revokedBadges = { ...(latest.revokedBadges || {}) };
-                delete revokedBadges[item.id];
-                await ref.update({ [`unlockedEvents.${item.id}`]: true, revokedBadges });
-                data = { ...latest, revokedBadges, unlockedEvents: { ...(latest.unlockedEvents || {}), [item.id]: true } };
-                changed = true;
-                const top = scroll.scrollTop;
-                render();
-                scroll.scrollTop = top;
-                status.textContent = `Đã tặng "${item.title}".`;
+                const db = firebase.firestore();
+                let code = "";
+                for (let i = 0; i < 5 && !code; i++) {
+                    const c = generateRandomCode8();
+                    if (!(await db.collection("rewardCodes").doc(c).get()).exists) code = c;
+                }
+                if (!code) throw new Error("Không tạo được mã duy nhất, hãy thử lại.");
+
+                await db.collection("rewardCodes").doc(code).set({
+                    badgeId: item.id,
+                    label: item.title,
+                    maxUses: 1,
+                    usedCount: 0,
+                    active: true,
+                    giftedTo: uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    createdBy: me?.email || "admin"
+                });
+                status.textContent = `Đã tạo mã ${code} cho "${item.title}".`;
                 try {
                     await sendUserNotice(ref, {
                         type: "gift",
-                        title: "🎁 Bạn được tặng huy hiệu",
-                        body: `Ban Quản Trị đã tặng bạn: ${item.title}.`
+                        title: "🎁 Bạn được tặng mã thưởng",
+                        body: `Ban Quản Trị tặng bạn mã đổi "${item.title}".`,
+                        code
                     });
+                    status.textContent = `Đã gửi mã ${code} ("${item.title}") cho ${name}.`;
                 } catch (err) {
                     console.warn("[Gift] Không gửi được thông báo:", err);
-                    status.textContent += " (Chưa gửi được thông báo, kiểm tra Firestore Rules.)";
+                    status.textContent = `Đã tạo mã ${code} nhưng chưa gửi được thông báo. Hãy gửi mã này cho ${name} thủ công.`;
                 }
             } catch (err) {
                 console.error("[Gift] Lỗi:", err);
@@ -4586,7 +4630,8 @@
                 const isRevoke = one.dataset.act === "revoke";
                 const item = items.find(i => i.id === one.dataset.id);
                 if (one.dataset.act === "gift") {
-                    if (confirm(`Tặng "${item.title}" cho ${name}?`)) gift(item);
+                    if (item.revoked) { status.textContent = `"${item.title}" đang bị thu hồi. Hãy bấm Khôi phục trước, rồi mới tặng mã.`; return; }
+                    if (confirm(`Tạo mã tặng "${item.title}" và gửi cho ${name}? (Người nhận tự nhập mã để nhận huy hiệu)`)) gift(item);
                     return;
                 }
                 if (confirm(`${isRevoke ? "Thu hồi" : "Khôi phục"} "${item.title}" của ${name}?`)) save([item.id], isRevoke);
@@ -4675,19 +4720,7 @@
         if (old) old.remove();
 
         const { stats, achievements, equipped } = state;
-        const groupOrder = [
-            "Nhóm Thành Tựu",
-            "Nhóm Độ Hiếm",
-            "Nhóm Danh Hiệu",
-            "Nhóm Mạng Xã Hội",
-            "Nhóm Quản Trị",
-            "Nhóm Các Ngày Lễ",
-            "Nhóm Tết Âm Lịch",
-            "Nhóm Tết Âm Lịch Limited",
-            "Nhóm Thần Thú",
-            "Nhóm Thần Thú Động",
-            "Nhóm Đặc Biệt"
-        ];
+        const groupOrder = GROUP_ORDER;
 
         // Bỏ dấu + hạ chữ thường để ô tìm kiếm gõ "tet", "thanh phong"... vẫn ra
         const normalizeVN = (str) => String(str || "")
