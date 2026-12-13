@@ -77,6 +77,18 @@
             // App Android đã có lịch nhắc riêng nên không bắn trùng
             if (!isNative() && now < start) popup(item);
         });
+        // Nhắc khi còn lượt chọn huy hiệu Tết của năm trước
+        (window.SRLMembership?.getPendingTetPicks?.() || []).forEach(p => {
+            const id = `tet_${p.field}_${p.year}`;
+            if (hidden.includes(id)) return;
+            reminders.push({
+                id, type: "activity", tet: true,
+                title: "🧧 Bạn còn lượt chọn huy hiệu",
+                body: `${p.label}: chọn 1 huy hiệu năm trước, hạn đến hết ngày ${p.deadline.split("-").reverse().join("/")}.`,
+                createdAt: now,
+                read: read.includes(id)
+            });
+        });
         render();
     }
 
@@ -136,6 +148,7 @@
                     <div class="srl-noti-title">${esc(i.title)}</div>
                     <div class="srl-noti-body">${esc(i.body)}</div>
                     ${i.code ? `<button type="button" class="srl-noti-code" data-use="${esc(i.code)}">Dùng mã ${esc(i.code)}</button>` : ""}
+                    ${i.tet ? `<button type="button" class="srl-noti-code" data-tet>Chọn ngay</button>` : ""}
                     <div class="srl-noti-time">${ago(i.createdAt)}</div>
                 </div>
                 <button type="button" class="srl-noti-x" data-del aria-label="Xóa">&times;</button>
@@ -233,6 +246,7 @@
             markRead([item]);
             render();
             if (use) useCode(use.dataset.use);
+            if (e.target.closest("[data-tet]")) { closePanel(); window.SRLMembership?.openTetPicker(); }
         });
         document.addEventListener("click", closePanel);
         render();
