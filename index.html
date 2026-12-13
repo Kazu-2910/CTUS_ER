@@ -2739,6 +2739,7 @@
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.firestore();
+        try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { console.warn(e); }
     </script>
     <script src="cloud-sync.js"></script>
     <style>
@@ -7480,6 +7481,60 @@ let syncCloudTimer = null;
             if (cloudUnsub) { try { cloudUnsub(); } catch (e) {} cloudUnsub = null; }
         }
 
+        async function applyCloudData(uid, data) {
+            if (!data || !Array.isArray(data.activities)) return;
+            if (uid !== currentUserId || !sessionDataReady) return;
+            if (data.lastWriterId === CLIENT_ID) return;               // bản ghi do chính máy này tạo
+            if ((data.rev || 0) === lastAppliedRev) return;            // đã áp dụng rồi
+            if (hasPendingCloudSync || localStorage.getItem("srl_dirty_" + uid)) return; // máy này đang có thay đổi chưa lưu
+
+            lastAppliedRev = data.rev || 0;
+            await hydrateProofsFromSubcollection(uid, data);
+            if (uid !== currentUserId) return;
+
+            applyingRemote = true;
+            try {
+                activities = data.activities;
+                activities.forEach(a => { if (!a.id) a.id = Date.now() + Math.random(); });
+                coreActivities = data.coreActivities || [];
+                deletedCoreIds = data.deletedCoreIds || [];
+                localStorage.setItem("srl_data_" + uid, JSON.stringify(activities));
+                localStorage.setItem("srl_core_data_" + uid, JSON.stringify(coreActivities));
+                localStorage.setItem("srl_deleted_core_" + uid, JSON.stringify(deletedCoreIds));
+                if (data.wordInfo) localStorage.setItem("srl_word_info_" + uid, JSON.stringify(data.wordInfo));
+                if (data.sv5tData) localStorage.setItem("srl_sv5t_" + uid, JSON.stringify(data.sv5tData));
+                if (data.studentProfile) localStorage.setItem("srl_profile_" + uid, JSON.stringify(data.studentProfile));
+                loadSv5tStateFromStorage(uid, data.sv5tData || null);
+
+                const prof = data.studentProfile;
+                if (prof && prof.fullName) {
+                    updateSidebarProfileUI(prof.fullName, prof.mssv || localStorage.getItem("srl_mssv_" + uid) || '');
+                }
+                updateDashboard();
+                if (typeof renderCoreTable === 'function') renderCoreTable();
+                if (typeof renderSv5tTab === 'function') renderSv5tTab();
+                if (typeof renderProfileTab === 'function') renderProfileTab();
+            } finally {
+                applyingRemote = false;
+            }
+        }
+
+        // Kéo dữ liệu mới từ cloud (dùng khi mở lại app, và định kỳ phòng khi kết nối realtime bị chặn trong webview)
+        let pullingCloud = false;
+        async function pullFromCloud() {
+            if (pullingCloud || !currentUserId || !sessionDataReady) return;
+            pullingCloud = true;
+            const uid = currentUserId;
+            try {
+                const snap = await db.collection("users").doc(uid).get({ source: "server" });
+                if (snap.exists) await applyCloudData(uid, snap.data());
+            } catch (e) {
+                console.warn("Không kéo được dữ liệu từ cloud:", e);
+            } finally {
+                pullingCloud = false;
+            }
+        }
+
         function startCloudListener() {
             stopCloudListener();
             if (!currentUserId) return;
@@ -7487,48 +7542,24 @@ let syncCloudTimer = null;
             cloudUnsub = db.collection("users").doc(uid).onSnapshot(async (snap) => {
                 try {
                     if (!snap.exists || snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;
-                    if (uid !== currentUserId || !sessionDataReady) return;
-                    const data = snap.data();
-                    if (!data || !Array.isArray(data.activities)) return;
-                    if (data.lastWriterId === CLIENT_ID) return;               // bản ghi do chính máy này tạo
-                    if ((data.rev || 0) === lastAppliedRev) return;            // đã áp dụng rồi
-                    if (hasPendingCloudSync || localStorage.getItem("srl_dirty_" + uid)) return; // máy này đang có thay đổi chưa lưu
-
-                    lastAppliedRev = data.rev || 0;
-                    await hydrateProofsFromSubcollection(uid, data);
-                    if (uid !== currentUserId) return;
-
-                    applyingRemote = true;
-                    try {
-                        activities = data.activities;
-                        activities.forEach(a => { if (!a.id) a.id = Date.now() + Math.random(); });
-                        coreActivities = data.coreActivities || [];
-                        deletedCoreIds = data.deletedCoreIds || [];
-                        localStorage.setItem("srl_data_" + uid, JSON.stringify(activities));
-                        localStorage.setItem("srl_core_data_" + uid, JSON.stringify(coreActivities));
-                        localStorage.setItem("srl_deleted_core_" + uid, JSON.stringify(deletedCoreIds));
-                        if (data.wordInfo) localStorage.setItem("srl_word_info_" + uid, JSON.stringify(data.wordInfo));
-                        if (data.sv5tData) localStorage.setItem("srl_sv5t_" + uid, JSON.stringify(data.sv5tData));
-                        if (data.studentProfile) localStorage.setItem("srl_profile_" + uid, JSON.stringify(data.studentProfile));
-                        loadSv5tStateFromStorage(uid, data.sv5tData || null);
-
-                        const prof = data.studentProfile;
-                        if (prof && prof.fullName) {
-                            updateSidebarProfileUI(prof.fullName, prof.mssv || localStorage.getItem("srl_mssv_" + uid) || '');
-                        }
-                        updateDashboard();
-                        if (typeof renderCoreTable === 'function') renderCoreTable();
-                        if (typeof renderSv5tTab === 'function') renderSv5tTab();
-                        if (typeof renderProfileTab === 'function') renderProfileTab();
-                    } finally {
-                        applyingRemote = false;
-                    }
+                    await applyCloudData(uid, snap.data());
                 } catch (e) {
                     applyingRemote = false;
                     console.warn("Không áp dụng được dữ liệu đồng bộ từ thiết bị khác:", e);
                 }
             }, (err) => console.warn("Lỗi lắng nghe đồng bộ:", err));
         }
+
+        // Dự phòng cho app: kéo lại khi mở app / quay lại tab, và mỗi 20 giây khi đang mở
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') pullFromCloud();
+        });
+        window.addEventListener('focus', () => pullFromCloud());
+        window.addEventListener('online', () => pullFromCloud());
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && window.Capacitor.Plugins.App.addListener) {
+            try { window.Capacitor.Plugins.App.addListener('appStateChange', (st) => { if (st && st.isActive) pullFromCloud(); }); } catch (e) {}
+        }
+        setInterval(() => { if (document.visibilityState === 'visible') pullFromCloud(); }, 20000);
 
         function syncToCloud(immediate = false) {
             if (applyingRemote) return;
