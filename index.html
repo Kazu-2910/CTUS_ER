@@ -5928,16 +5928,15 @@
                     activities = cloudData.activities || [];
                     coreActivities = cloudData.coreActivities || [];
                     deletedCoreIds = cloudData.deletedCoreIds || [];
+                    const fillLocal = (key, val) => {
+                        if (val && (!localDirty || !localStorage.getItem(key))) {
+                            localStorage.setItem(key, JSON.stringify(val));
+                        }
+                    };
+                    fillLocal("srl_word_info_" + currentUserId, cloudData.wordInfo);
+                    fillLocal("srl_sv5t_" + currentUserId, cloudData.sv5tData);
+                    fillLocal("srl_profile_" + currentUserId, cloudData.studentProfile);
                     if (!localDirty) {
-                        if (cloudData.wordInfo) {
-                            localStorage.setItem("srl_word_info_" + currentUserId, JSON.stringify(cloudData.wordInfo));
-                        }
-                        if (cloudData.sv5tData) {
-                            localStorage.setItem("srl_sv5t_" + currentUserId, JSON.stringify(cloudData.sv5tData));
-                        }
-                        if (cloudData.studentProfile) {
-                            localStorage.setItem("srl_profile_" + currentUserId, JSON.stringify(cloudData.studentProfile));
-                        }
                         loadSv5tStateFromStorage(currentUserId, cloudData.sv5tData || null);
                         loadedFromCloud = Array.isArray(cloudData.activities);
                     }
@@ -5950,7 +5949,18 @@
             const localMssv = localStorage.getItem("srl_mssv_" + currentUserId) || localWordInfo.mssv || '';
 
             const cloudProfile = cloudData ? cloudData.studentProfile : null;
-            const preferredRawName = (regInfo && regInfo.fullName) || (cloudProfile && cloudProfile.fullName) || cloudDisplayName || firebaseUser.displayName || '';
+            let localProfileName = '';
+            try {
+                const lp = JSON.parse(localStorage.getItem("srl_profile_" + currentUserId) || "{}");
+                localProfileName = (lp && lp.fullName) || '';
+            } catch (e) {}
+            localProfileName = localProfileName || localWordInfo.fullName || '';
+            const preferredRawName = (regInfo && regInfo.fullName)
+                || (localDirty ? localProfileName : '')
+                || (cloudProfile && cloudProfile.fullName)
+                || localProfileName
+                || cloudDisplayName
+                || firebaseUser.displayName || '';
             const preferredMssv = (regInfo && regInfo.mssv) || cloudMssv || localMssv || '';
 
             if (isAdminUser(firebaseUser)) {
@@ -7440,9 +7450,9 @@ let syncCloudTimer = null;
                     activities: cleanActivities,
                     coreActivities: cleanCoreActivities,
                     deletedCoreIds: deletedCoreIds,
-                    wordInfo: wordInfo,
-                    studentProfile: cleanProfile,
-                    sv5tData: cleanSv5t,
+                    ...(wordInfo ? { wordInfo: wordInfo } : {}),
+                    ...(cleanProfile ? { studentProfile: cleanProfile } : {}),
+                    ...(cleanSv5t ? { sv5tData: cleanSv5t } : {}),
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 };
 
