@@ -597,9 +597,10 @@
         "Nhóm Tết Âm Lịch Limited": "tet_limited",
         "Nhóm Thần Thú": "than_thu",
         "Nhóm Thần Thú Động": "than_thu_dong",
-        "Nhóm Đặc Biệt": "dac_biet"
+        "Nhóm Đặc Biệt": "dac_biet",
+        "Nhóm Honkai Star Rail": "honkai_star_rail"
     };
-    const DEFAULT_LOCKED_GROUPS = ["Nhóm Thần Thú", "Nhóm Thần Thú Động", "Nhóm Đặc Biệt"];
+    const DEFAULT_LOCKED_GROUPS = ["Nhóm Thần Thú", "Nhóm Thần Thú Động", "Nhóm Đặc Biệt", "Nhóm Honkai Star Rail"];
 
     // Thứ tự nhóm dùng chung cho bảng huy hiệu và bảng Thu hồi của Admin (Nhóm Cơ Bản luôn đứng đầu)
     const GROUP_ORDER = [
@@ -613,7 +614,8 @@
         "Nhóm Tết Âm Lịch Limited",
         "Nhóm Thần Thú",
         "Nhóm Thần Thú Động",
-        "Nhóm Đặc Biệt"
+        "Nhóm Đặc Biệt",
+        "Nhóm Honkai Star Rail"
     ];
     const groupRank = (name) => {
         if (name === TIER_GROUP) return -1;
@@ -665,7 +667,7 @@
         { key: "ultra",     title: "ULTRA",      need: 140, icon: "fa-atom",       shimmer: true }
     ];
 
-    // Các bậc LIMITED: số huy hiệu NHÓM ĐẶC BIỆT cần sở hữu (nhóm này hiện có 36 huy hiệu)
+    // Các bậc LIMITED: số huy hiệu NHÓM ĐẶC BIỆT cần sở hữu (nhóm này hiện có 32 huy hiệu)
     const LIMITED_LEVELS = [
         { key: "limited",      title: "LIMITED",       need: 5,  icon: "fa-star" },
         { key: "superlimited", title: "SUPER LIMITED", need: 10, icon: "fa-bolt" },
@@ -689,50 +691,6 @@
 
         // --- A. NHÓM ĐẶC BIỆT (huy hiệu logo full-image) ---
         const specialGroup = [
-            {
-                id: "honkai_star_rail",
-                group: "Nhóm Đặc Biệt",
-                title: "Honkai: Star Rail",
-                badgeText: "Honkai Star Rail",
-                img: "honkai_star_rail.webp",
-                fullImage: true,
-                cssClass: "ach-dimension ach-honkai-logo",
-                desc: "Nhận từ sự kiện giới hạn Honkai: Star Rail.",
-                unlocked: isAdmin || Boolean(manual.honkai_star_rail)
-            },
-            {
-                id: "honkai_nexus_anima",
-                group: "Nhóm Đặc Biệt",
-                title: "Honkai: Nexus Anima",
-                badgeText: "Honkai Nexus Anima",
-                img: "honkai_nexus_anima.webp",
-                fullImage: true,
-                cssClass: "ach-dimension ach-honkai-logo",
-                desc: "Nhận từ sự kiện giới hạn Honkai: Nexus Anima.",
-                unlocked: isAdmin || Boolean(manual.honkai_nexus_anima)
-            },
-            {
-                id: "honkai_impact_3rd",
-                group: "Nhóm Đặc Biệt",
-                title: "Honkai Impact 3rd",
-                badgeText: "Honkai Impact 3rd",
-                img: "honkai_impact_3rd.png",
-                fullImage: true,
-                cssClass: "ach-dimension ach-honkai-logo ach-hi3",
-                desc: "Nhận từ sự kiện giới hạn Honkai Impact 3rd.",
-                unlocked: isAdmin || Boolean(manual.honkai_impact_3rd)
-            },
-            {
-                id: "genshin_impact",
-                group: "Nhóm Đặc Biệt",
-                title: "Genshin Impact",
-                badgeText: "Genshin Impact",
-                img: "genshin_impact.svg",
-                fullImage: true,
-                cssClass: "ach-dimension ach-honkai-logo ach-genshin",
-                desc: "Nhận từ sự kiện giới hạn Genshin Impact.",
-                unlocked: isAdmin || Boolean(manual.genshin_impact)
-            },
             {
                 id: "cinnamoroll",
                 group: "Nhóm Đặc Biệt",
@@ -919,6 +877,116 @@
                 unlocked: isAdmin || Boolean(manual[`lien_quan_${key}`])
             })),
         ];
+
+        // --- NHÓM HONKAI STAR RAIL (41 logo, chỉ nhận qua mã Admin): ảnh hsr_<số>.webp
+        const hsrGroup = [
+            {
+                id: "honkai_star_rail",
+                group: "Nhóm Honkai Star Rail",
+                title: "Honkai: Star Rail",
+                badgeText: "Honkai Star Rail",
+                img: "honkai_star_rail.webp",
+                fullImage: true,
+                cssClass: "ach-dimension ach-honkai-logo ach-hsr",
+                desc: "Nhận từ sự kiện giới hạn Honkai: Star Rail.",
+                unlocked: isAdmin || Boolean(manual.honkai_star_rail)
+            },
+            {
+                id: "honkai_nexus_anima",
+                group: "Nhóm Honkai Star Rail",
+                title: "Honkai: Nexus Anima",
+                badgeText: "Honkai Nexus Anima",
+                img: "honkai_nexus_anima.webp",
+                fullImage: true,
+                cssClass: "ach-dimension ach-honkai-logo ach-hsr",
+                desc: "Nhận từ sự kiện giới hạn Honkai: Nexus Anima.",
+                unlocked: isAdmin || Boolean(manual.honkai_nexus_anima)
+            },
+            {
+                id: "honkai_impact_3rd",
+                group: "Nhóm Honkai Star Rail",
+                title: "Honkai Impact 3rd",
+                badgeText: "Honkai Impact 3rd",
+                img: "honkai_impact_3rd.png",
+                fullImage: true,
+                cssClass: "ach-dimension ach-honkai-logo ach-hi3 ach-hsr",
+                desc: "Nhận từ sự kiện giới hạn Honkai Impact 3rd.",
+                unlocked: isAdmin || Boolean(manual.honkai_impact_3rd)
+            },
+            {
+                id: "genshin_impact",
+                group: "Nhóm Honkai Star Rail",
+                title: "Genshin Impact",
+                badgeText: "Genshin Impact",
+                img: "genshin_impact.svg",
+                fullImage: true,
+                cssClass: "ach-dimension ach-honkai-logo ach-genshin",
+                desc: "Nhận từ sự kiện giới hạn Genshin Impact.",
+                unlocked: isAdmin || Boolean(manual.genshin_impact)
+            },
+            {
+                id: "petit_planet",
+                group: "Nhóm Honkai Star Rail",
+                title: "Petit Planet",
+                badgeText: "Petit Planet",
+                img: "petit_planet.webp",
+                fullImage: true,
+                cssClass: "ach-dimension ach-honkai-logo ach-hsr",
+                desc: "Nhận từ sự kiện giới hạn Petit Planet.",
+                unlocked: isAdmin || Boolean(manual.petit_planet)
+            },
+            ...[
+            [1, "Hồng Hoa"],
+            [2, "Lục Sẫm"],
+            [3, "Tím"],
+            [4, "Xanh Ngọc"],
+            [5, "Đỏ Vàng"],
+            [6, "Xanh Tím"],
+            [7, "Hồng Đào"],
+            [8, "Đỏ Lửa"],
+            [9, "Đa Sắc"],
+            [10, "Vàng Kim"],
+            [11, "Đỏ Kim"],
+            [12, "Bong Bóng"],
+            [13, "Tử Tinh"],
+            [14, "Hoa Đào"],
+            [15, "Lửa Ngọc"],
+            [16, "Hoa Hồng"],
+            [17, "Băng Giá"],
+            [18, "Tinh Vân"],
+            [19, "Hồng Phấn"],
+            [20, "Hắc Lam"],
+            [21, "Kim Diệp"],
+            [22, "Lam Thủy"],
+            [23, "Tử Ngư"],
+            [24, "Neon"],
+            [25, "Hồng Ngọc"],
+            [26, "Kim Tuyến"],
+            [27, "Xích Diễm"],
+            [28, "Tinh Cầu"],
+            [29, "Tử Điệp"],
+            [30, "Anh Đào"],
+            [31, "Chòm Sao"],
+            [32, "Hỏa Diệp"],
+            [33, "Hắc Kim"],
+            [34, "Tử Kiếm"],
+            [35, "Hồng Lam"],
+            [36, "Fate"]
+            ].map(([n, color]) => ({
+            id: `hsr_${n}`,
+            group: "Nhóm Honkai Star Rail",
+            title: "Honkai: Star Rail",
+            adminLabel: `Honkai: Star Rail (mẫu ${n})`,
+            badgeText: "Honkai Star Rail",
+            img: `hsr_${n}.webp`,
+            fullImage: true,
+            cssClass: "ach-dimension ach-honkai-logo ach-hsr",
+            desc: "Nhận từ sự kiện giới hạn Honkai: Star Rail.",
+            unlocked: isAdmin || Boolean(manual[`hsr_${n}`])
+       }))
+        ];
+
+
 
         // --- A2. NHÓM THẦN THÚ (9 bản thường) + A3. NHÓM THẦN THÚ ĐỘNG (9 bản động) ---
         const beastNormalIds = BEAST_DEFS.map(d => `beast_${d.key}`);
@@ -1835,11 +1903,12 @@
             if (a.fullImage) { if (cls.indexOf("srl-shine-on") === -1) a.cssClass = cls + " srl-shine-on"; }
             else if (cls.indexOf("srl-shimmer") === -1) a.cssClass = cls + " srl-shimmer";
         });
-        [socialGroup, tetGroup, tetLimitedGroup, beastGroup, beastAnimGroup, specialGroup].forEach(addShimmer);
+        [socialGroup, tetGroup, tetLimitedGroup, beastGroup, beastAnimGroup, specialGroup, hsrGroup].forEach(addShimmer);
 
         // Tính tổng số huy hiệu đã mở khóa để xét Nhóm Độ Hiếm
         const preCountList = [
             ...specialGroup,
+            ...hsrGroup,
             ...beastGroup,
             ...beastAnimGroup,
             ...staffGroup,
@@ -1917,6 +1986,7 @@
             ...beastGroup,
             ...beastAnimGroup,
             ...specialGroup,
+            ...hsrGroup,
             ...staffGroup,
             ...titleGroup,
             ...rarityGroup,
@@ -2440,6 +2510,14 @@
             .ach-dimension.ach-honkai-logo.ach-genshin .srl-full-logo-img { height: 39px !important; }
             .sidebar-profile .ach-dimension.ach-honkai-logo.ach-hi3 .srl-full-logo-img { height: 39px !important; }
             .sidebar-profile .ach-dimension.ach-honkai-logo.ach-genshin .srl-full-logo-img { height: 32px !important; }
+
+            /* Nhóm Honkai Star Rail: 36 ảnh cùng khung 400x216, chữ STAR RAIL bằng nhau */
+            .ach-dimension.ach-honkai-logo.ach-hsr .srl-full-logo-img { height: 60px !important; margin: -16px auto !important; }
+            .srl-mc-preview .ach-dimension.ach-honkai-logo.ach-hsr .srl-full-logo-img { height: 100px !important; margin: -32px auto !important; }
+            .srl-mc-preview .ach-pill.is-full-img.ach-hsr { width: 100%; max-width: 220px; padding-left: 0; padding-right: 0; }
+            .sidebar-profile .ach-dimension.ach-honkai-logo.ach-hsr .srl-full-logo-img { height: 46px !important; margin: -11px auto !important; }
+
+            .srl-mc-preview .ach-dimension.ach-honkai-logo.ach-genshin .srl-full-logo-img { height: 52px !important; margin: -12px auto !important; }
 
             /* Thứ Nguyên Vệ Thần: logo 2 dòng (tỉ lệ ~2.2:1) nên cao hơn logo 1 dòng để chữ còn đọc được */
             .ach-dimension.ach-tnvt .srl-full-logo-img {
@@ -5441,6 +5519,7 @@
         "Nhóm Thần Thú":            { icon: "🐲" },
         "Nhóm Thần Thú Động":       { icon: "🔥" },
         "Nhóm Đặc Biệt":            { icon: "💫" },
+        "Nhóm Honkai Star Rail":    { icon: "🚂" },
         "Nhóm Quản Trị":            { icon: "🛡️" },
         "Nhóm Danh Hiệu":           { icon: "👑" },
         "Nhóm Độ Hiếm":             { icon: "💎" },
