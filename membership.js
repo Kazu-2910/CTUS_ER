@@ -405,7 +405,7 @@
     // Bedrock yêu cầu: MỌI huy hiệu (kể cả STREAK Infinity) + MỌI hạng trong Nhóm Cơ Bản (kể cả Infinity và ?),
     // chỉ trừ 2 nhóm Tết và chính hạng Bedrock (để không tự yêu cầu chính nó).
     function hasAllRequiredBadges(achievements, stats) {
-        const achOk = achievements.filter(a => !TIME_LIMITED_GROUPS.includes(a.group)).every(a => a.unlocked);
+        const achOk = achievements.filter(a => !TIME_LIMITED_GROUPS.includes(a.group) && !a.temporary).every(a => a.unlocked);
         const tiersOk = TIERS.filter(t => t.id !== "bedrock").every(t => hasTier(t, stats));
         return achOk && tiersOk;
     }
@@ -673,6 +673,11 @@
         { key: "ultralimited", title: "ULTRA LIMITED", need: 30, icon: "fa-infinity" },
         { key: "infinitylimited", title: "INFINITY LIMITED", need: 45, icon: "fa-crown" }
     ];
+
+    function partnerDesc(until) {
+        const base = "Quà chào mừng tài khoản mới, giữ trong 1 tháng.";
+        return until > serverMillis() ? `${base} Còn ${Math.ceil((until - serverMillis()) / 86400000)} ngày.` : base;
+    }
 
     // 3. TỔNG HỢP TẤT CẢ CÁC NHÓM HUY HIỆU
     function evaluateAchievements(s) {
@@ -972,6 +977,18 @@
         // --- B. NHÓM QUẢN TRỊ (9 huy hiệu) ---
         const staffGroup = [
             {
+                id: "partner",
+                group: "Nhóm Quản Trị",
+                title: "PARTNER",
+                badgeText: "PARTNER",
+                img: PARTNER_IMG,
+                fullImage: true,
+                cssClass: "ach-partner",
+                temporary: true,   // không tính vào độ hiếm / Bedrock vì sẽ bị thu hồi
+                desc: partnerDesc(s.partnerUntil),
+                unlocked: !revoked.partner && (isAdmin || serverMillis() < Number(s.partnerUntil || 0))
+            },
+            {
                 id: "role_owner",
                 group: "Nhóm Quản Trị",
                 title: "OWNER",
@@ -1159,6 +1176,7 @@
 
         // --- D. NHÓM THÀNH TỰU (22 huy hiệu: 21 đạt bình thường + STREAK Infinity chỉ nhận qua mã Admin) ---
         const achievementGroup = [
+            ...buildStudyBadges(s, isAdmin, manual),
             {
                 id: "night_owl",
                 group: "Nhóm Thành Tựu",
@@ -1831,7 +1849,7 @@
             ...holidayGroup,
             ...tetGroup,
             ...tetLimitedGroup
-        ].filter(a => !a.giftOnly); // huy hiệu giftOnly không tính vào tổng hiển thị / mốc độ hiếm (nhưng vẫn bắt buộc cho Bedrock)
+        ].filter(a => !a.giftOnly && !a.temporary); // huy hiệu giftOnly không tính vào tổng hiển thị / mốc độ hiếm (nhưng vẫn bắt buộc cho Bedrock)
         preCountList.forEach(a => { if (manual[a.id]) a.unlocked = true; if (revoked[a.id]) a.unlocked = false; });
         // Huy hiệu giftOnly nằm ngoài preCountList nhưng vẫn nhận được qua mã code (manual) và bị thu hồi được
         achievementGroup.filter(a => a.giftOnly).forEach(a => { if (manual[a.id]) a.unlocked = true; if (revoked[a.id]) a.unlocked = false; });
@@ -1883,6 +1901,17 @@
         ];
 
         rarityGroup.forEach(a => { if (manual[a.id]) a.unlocked = true; if (revoked[a.id]) a.unlocked = false; });
+
+        // Tiến độ cho thanh "còn bao nhiêu nữa"
+        rarityGroup.forEach((a, i) => {
+            const limited = i >= RARITY_LEVELS.length;
+            const need = limited ? LIMITED_LEVELS[i - RARITY_LEVELS.length].need : RARITY_LEVELS[i].need;
+            a.progress = { have: Math.min(limited ? specialOwnedCount : totalOwnedBadges, need), need };
+        });
+        achievementGroup.forEach(a => {
+            const m = /^STREAK (\d+)$/.exec(a.title);
+            if (m) a.progress = { have: Math.min(streak, Number(m[1])), need: Number(m[1]) };
+        });
 
         return [
             ...beastGroup,
@@ -2258,6 +2287,9 @@
             .rarity-superlimited { background: linear-gradient(90deg, #01579B, #00E5FF, #1DE9B6, #01579b); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 1.5px solid #B2EBF2; box-shadow: 0 0 18px rgba(0, 229, 255, 0.6); }
             .rarity-megalimited { background: linear-gradient(90deg, #4A148C, #FF4081, #FFAB40, #4a148c); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 1.5px solid #FF80AB; box-shadow: 0 0 18px rgba(255, 64, 129, 0.6); }
             .rarity-ultralimited { background: linear-gradient(90deg, #000000, #D50000, #FFD600, #000000); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.65); border: 1.5px solid #FFF176; box-shadow: 0 0 18px rgba(255, 214, 0, 0.6); }
+            .ach-pill.ach-study { background: linear-gradient(135deg, #0f766e, #2563eb) !important; color: #fff !important; border: 1.5px solid #99f6e4 !important; }
+            .ach-pill.ach-partner { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; overflow: visible !important; }
+            .ach-pill.ach-partner img { height: 34px !important; width: auto !important; max-width: 100% !important; display: block; }
             .rarity-infinitylimited { background: linear-gradient(90deg, #FF1744, #FFEA00, #00E5FF, #D500F9, #000000, #FF1744); background-size: 200% 100%; animation: srlGradShift 6s linear infinite; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.85); border: 2px solid #FFFFFF; box-shadow: 0 0 22px rgba(213, 0, 249, 0.7); }
 
             /* =========================================================
@@ -3765,6 +3797,9 @@
                     const d = codeSnap.data();
                     if (d.deleted === true || d.active === false
                         || (d.maxUses && Number(d.usedCount || 0) >= Number(d.maxUses))) return invalid();
+                    if (d.expiresAt && serverMillis() > d.expiresAt) {
+                        return { error: ["Mã đã hết hạn", "Mã quà tặng này đã quá hạn sử dụng."] };
+                    }
                     if (d.giftedTo && d.giftedTo !== user.uid) {
                         return { error: ["Mã này không dành cho bạn",
                             "Mã quà tặng này được tặng riêng cho một tài khoản khác."] };
@@ -4108,6 +4143,8 @@
                 activitiesCount: Number(data.activitiesCount || 0),
                 volunteerCount: Number(data.volunteerCount || 0),
                 admin: isAdmin,
+                partnerUntil: partnerUntilFrom(user.metadata?.creationTime || createdAt),
+                study: studyStats(data.activities),
                 unlockedEvents,
                 tetDays,
                 keptBadges: { ...(data.keptBadges || {}) },
@@ -4173,6 +4210,7 @@
             const fullState = { stats, currentTier, achievements, equipped };
             window.SRL_MEMBERSHIP = fullState;
             renderHeaderBadges(fullState);
+            scheduleStreakReminder(stats.streak);
             checkAndTriggerCelebration(user.uid, stats, currentTier, achievements);
             offerTetPick();
         } catch (err) {
@@ -4284,7 +4322,7 @@
                             ${sourceTag}
                         </div>
                         <div style="font-size:10.5px; color:#64748b; margin-top:3px;">
-                            Trạng thái: <strong>${isActive ? "Đang hoạt động" : "Tạm khóa"}</strong> • Đã dùng: <strong>${usageText}</strong>
+                            Trạng thái: <strong>${isActive ? "Đang hoạt động" : "Tạm khóa"}</strong> • Đã dùng: <strong>${usageText}</strong>${item.expiresAt ? ` • ${serverMillis() > item.expiresAt ? "Đã hết hạn" : "Hạn " + new Date(item.expiresAt).toLocaleString("vi-VN")}` : ""}
                         </div>
                     </div>
                     <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
@@ -4341,6 +4379,7 @@
                             active: nextActive,
                             deleted: false
                         }, { merge: true });
+                        logAdmin(nextActive ? "Mở mã" : "Tạm khóa mã", c, label);
                     } catch (err) {
                         console.error("[AdminCodes] Lỗi cập nhật trạng thái mã:", err);
                         alert("Không thể cập nhật trạng thái mã. Vui lòng kiểm tra quyền ghi Firestore cho collection rewardCodes.");
@@ -4350,6 +4389,7 @@
         });
 
         containerEl.querySelectorAll("[data-delete-code]").forEach(btn => {
+            const logDelete = () => logAdmin("Xóa mã", btn.getAttribute("data-delete-code"), "");
             btn.onclick = async () => {
                 const c = btn.getAttribute("data-delete-code");
                 const isDynamic = btn.getAttribute("data-is-dynamic") === "true";
@@ -4365,6 +4405,7 @@
                                 active: false
                             }, { merge: true });
                         }
+                        logDelete();
                     } catch (err) {
                         console.error("[AdminCodes] Lỗi xóa mã:", err);
                         alert("Không thể xóa mã code. Vui lòng kiểm tra quyền ghi Firestore cho collection rewardCodes.");
@@ -4462,14 +4503,7 @@
         }
         const image = drawQrCard(code, label).toDataURL("image/png");
         openGiftDialog(`<img src="${image}" alt="Mã QR ${escapeText(code)}" style="width:100%; border-radius:14px;">`, [
-            { text: "Tải ảnh QR", onClick: () => {
-                const a = document.createElement("a");
-                a.href = image;
-                a.download = `qr_${code}.png`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-            } },
+            { text: "Tải ảnh QR", onClick: () => downloadImage(drawQrCard(code, label), `qr_${code}.png`) },
             { text: "Sao chép link", onClick: async btn => {
                 const link = buildRedeemLink(code);
                 try {
@@ -4675,6 +4709,198 @@
         return userRef.collection("notifications").add({ ...notice, read: false, createdAt: Date.now() });
     }
 
+    // Ảnh huy hiệu PARTNER (đã xóa nền), nhúng sẵn nên không cần tải thêm file
+    const PARTNER_IMG = "data:image/webp;base64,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";
+
+    // ===== 9E. PARTNER + HUY HIỆU HỌC TẬP =====
+    // PARTNER: cấp khi tạo tài khoản, chỉ giữ 1 tháng rồi tự thu hồi
+    function partnerUntilFrom(createdAt) {
+        const d = new Date(createdAt || "");
+        if (Number.isNaN(d.getTime())) return 0;
+        const day = d.getUTCDate();
+        d.setUTCDate(1);
+        d.setUTCMonth(d.getUTCMonth() + 1);
+        const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+        d.setUTCDate(Math.min(day, lastDay));   // 31/01 -> 28/02, không tràn sang tháng 3
+        return d.getTime();
+    }
+
+    const CRITERIA_MAX = { I: 20, II: 25, III: 20, IV: 15, V: 20 };
+    const hasProof = a => Boolean(a.proofImg || a.proofImgRef);
+
+    // Điểm từng tiêu chí của một học kỳ (cùng mức trần với trang Tổng quan)
+    function scoreSemester(list) {
+        const byCriteria = { I: 0, II: 0, III: 0, IV: 0, V: 0 };
+        const used = {};
+        for (let i = list.length - 1; i >= 0; i--) {
+            const a = list[i];
+            if (!(a.criteria in byCriteria)) continue;
+            let pts = Number(a.points) || 0;
+            let key = "", max = 0;
+            if (a.criteria === "I" && a.l1 === "a" && a.l2 === "a1") { key = "Ia1"; max = 6; }
+            else if (a.criteria === "I" && a.l1 === "b" && a.l2 === "b1") { key = "Ib1"; max = 6; }
+            else if (a.criteria === "II" && a.l1 === "a") { key = "IIa"; max = 15; }
+            else if (a.criteria === "III" && a.l1 === "a") { key = "IIIa"; max = 12; }
+            else if (a.criteria === "IV" && a.l1 === "a") { key = "IVa"; max = 8; }
+            else if (a.criteria === "V" && a.l1 === "b") { key = "Vb"; max = 12; }
+            else if (a.criteria === "IV" && a.l1 === "b" && (a.l3 == 0 || String(a.criteriaName || a.name || "").includes("Tham gia đội"))) { key = "IVb"; max = 10; }
+            else if (a.criteria === "II" && a.l1 === "b") { key = `IIb_${a.l3}`; max = a.l3 == 2 ? 5 : 8; }
+            else if (a.criteria === "III" && a.l1 === "c") { key = "IIIc"; max = 6; }
+            if (key && pts > 0) {
+                pts = Math.min(pts, Math.max(0, max - (used[key] || 0)));
+                used[key] = (used[key] || 0) + pts;
+            }
+            if (pts > 0) pts = Math.min(pts, Math.max(0, CRITERIA_MAX[a.criteria] - byCriteria[a.criteria]));
+            byCriteria[a.criteria] += pts;
+        }
+        return { byCriteria, total: Math.min(100, Object.values(byCriteria).reduce((s, v) => s + v, 0)) };
+    }
+
+    // Số liệu học tập dùng cho 9 huy hiệu
+    function studyStats(activities) {
+        const list = Array.isArray(activities) ? activities.filter(Boolean) : [];
+        const dated = list.filter(a => a.date);
+        const semesters = typeof semesterData !== "undefined" ? Object.values(semesterData) : [];
+        const best = { I: 0, II: 0, III: 0, IV: 0, V: 0 };
+        let run = 0, bestRun = 0, proofSemester = false;
+        semesters.forEach(sem => {
+            const inSem = dated.filter(a => a.date >= sem.start && a.date <= sem.end);
+            if (inSem.length >= 5 && inSem.every(hasProof)) proofSemester = true;
+            if (!inSem.length) { run = 0; return; }
+            // Hoạt động không ghi ngày được tính cho mọi học kỳ, giống trang Tổng quan
+            const score = scoreSemester(list.filter(a => !a.date || inSem.includes(a)));
+            Object.keys(best).forEach(k => { best[k] = Math.max(best[k], score.byCriteria[k]); });
+            run = score.total >= 90 ? run + 1 : 0;
+            bestRun = Math.max(bestRun, run);
+        });
+        return {
+            dated: dated.length,
+            proofs: list.filter(hasProof).length,
+            months: new Set(dated.map(a => String(a.date).slice(5, 7))).size,
+            proofSemester,
+            best,
+            excellentRun: bestRun
+        };
+    }
+
+    function buildStudyBadges(s, isAdmin, manual) {
+        const st = s.study || studyStats([]);
+        const make = (id, title, icon, desc, have, need) => ({
+            id, group: "Nhóm Thành Tựu", title, badgeText: title, icon,
+            cssClass: "ach-study", desc, autoKeep: true,
+            progress: { have: Math.min(have, need), need },
+            unlocked: isAdmin || Boolean(manual[id]) || have >= need
+        });
+        return [
+            make("study_first_step", "FIRST STEP", "fa-shoe-prints", "Thêm hoạt động đầu tiên (có ghi ngày).", st.dated, 1),
+            make("study_collector", "COLLECTOR", "fa-images", "Đính kèm 10 ảnh minh chứng.", st.proofs, 10),
+            make("study_proof_master", "PROOF MASTER", "fa-file-circle-check", "Một học kỳ có từ 5 hoạt động và tất cả đều có minh chứng.", st.proofSemester ? 1 : 0, 1),
+            ...["I", "II", "III", "IV", "V"].map(k => make(`study_perfect_${k.toLowerCase()}`, `PERFECT ${k}`, "fa-bullseye", `Đạt tối đa tiêu chí ${k} trong một học kỳ.`, st.best[k], CRITERIA_MAX[k])),
+            make("study_excellent", "EXCELLENT", "fa-trophy", "ĐRL từ 90 điểm trong 2 học kỳ liên tiếp.", st.excellentRun, 2),
+            make("study_planner", "PLANNER", "fa-calendar-check", "Có hoạt động ở đủ 12 tháng.", st.months, 12)
+        ];
+    }
+
+    const activitySignature = data => JSON.stringify((data.activities || []).map(a => [a.date, a.points, a.criteria, hasProof(a)]));
+
+    // ===== 9F. NHẮC GIỮ STREAK (chỉ trên app Capacitor) =====
+    const STREAK_NOTICE_ID = 1999000001;
+    async function scheduleStreakReminder(streak) {
+        const notifier = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.LocalNotifications;
+        if (!notifier) return;
+        try {
+            await notifier.cancel({ notifications: [{ id: STREAK_NOTICE_ID }] });
+            if (!streak) return;
+            let perm = await notifier.checkPermissions();
+            if (perm.display === "prompt") perm = await notifier.requestPermissions();
+            if (perm.display !== "granted") return;
+            const at = new Date();
+            at.setDate(at.getDate() + 1);
+            at.setHours(19, 0, 0, 0);
+            await notifier.schedule({ notifications: [{
+                id: STREAK_NOTICE_ID,
+                title: "🔥 Đừng để mất chuỗi!",
+                body: `Bạn đang có chuỗi ${streak} ngày. Mở Sổ Rèn Luyện trước 0h để giữ nhé.`,
+                schedule: { at, allowWhileIdle: true }
+            }] });
+        } catch (err) {
+            console.warn("[Membership] Không đặt được nhắc streak:", err);
+        }
+    }
+
+    // ===== 9G. LỊCH SỬ THAO TÁC ADMIN =====
+    async function logAdmin(action, target, detail) {
+        try {
+            await firebase.firestore().collection("adminLogs").add({
+                action, target: String(target || ""), detail: String(detail || ""),
+                at: serverMillis(), by: firebase.auth().currentUser.email || ""
+            });
+        } catch (err) {
+            console.warn("[Membership] Không ghi được lịch sử:", err);
+        }
+    }
+
+    async function loadAdminLogs(panel) {
+        const list = panel?.querySelector("[data-log-list]");
+        if (!list) return;
+        list.textContent = "Đang tải...";
+        try {
+            const res = await firebase.firestore().collection("adminLogs").orderBy("at", "desc").limit(50).get();
+            list.innerHTML = res.empty ? "Chưa có thao tác nào." : "";
+            res.forEach(doc => {
+                const d = doc.data();
+                const row = document.createElement("div");
+                row.style.cssText = "padding:8px 0; border-top:1px solid rgba(148,163,184,0.35); overflow-wrap:anywhere;";
+                row.innerHTML = `<strong>${escapeText(d.action)}</strong> • ${escapeText(d.target)}${d.detail ? `<br>${escapeText(d.detail)}` : ""}<br><span style="opacity:.7;">${new Date(d.at).toLocaleString("vi-VN")} • ${escapeText(d.by)}</span>`;
+                list.appendChild(row);
+            });
+        } catch (err) {
+            list.textContent = `Không tải được lịch sử: ${err.message}`;
+        }
+    }
+
+    // ===== 9H. ẢNH KHOE HUY HIỆU =====
+    function downloadImage(canvas, fileName) {
+        canvas.toBlob(blob => {
+            // Trang chính có sẵn hàm lưu / chia sẻ chạy được cả trong app
+            if (typeof saveOrShareFile === "function") { saveOrShareFile(blob, fileName); return; }
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }, "image/png");
+    }
+
+    function shareBadgeCard(state) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 800; canvas.height = 800;
+        const ctx = canvas.getContext("2d");
+        const bg = ctx.createLinearGradient(0, 0, 800, 800);
+        bg.addColorStop(0, "#1e293b"); bg.addColorStop(1, "#0f172a");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 800, 800);
+        ctx.textAlign = "center";
+        const text = (value, y, font, color) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(String(value), 400, y, 720); };
+        const user = firebase.auth().currentUser;
+        const name = document.getElementById("sidebar-name")?.textContent || user?.displayName || "Sinh viên";
+        text("SỔ RÈN LUYỆN", 100, "bold 34px sans-serif", "#fbbf24");
+        text(name, 190, "bold 46px sans-serif", "#ffffff");
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(100, 260, 600, 150);
+        text(state.equipped.label, 355, "bold 54px sans-serif", "#111827");
+        text(`Hạng: ${state.currentTier.name}`, 500, "32px sans-serif", "#e2e8f0");
+        text(`${state.achievements.filter(a => a.unlocked).length} huy hiệu`, 570, "bold 44px sans-serif", "#ffffff");
+        text(`Chuỗi ${state.stats.streak} ngày liên tiếp`, 640, "32px sans-serif", "#e2e8f0");
+        text("kazu-2910.github.io/CTUS_ER", 740, "24px sans-serif", "#94a3b8");
+        openGiftDialog(`<img src="${canvas.toDataURL("image/png")}" alt="Ảnh huy hiệu" style="width:100%; border-radius:14px;">`, [
+            { text: "Lưu / chia sẻ ảnh", onClick: () => downloadImage(canvas, "huy_hieu.png") },
+            { text: "Đóng", onClick: (_, close) => close() }
+        ]);
+    }
+
     // 9D. KHÓA TÀI KHOẢN VI PHẠM: users/{uid}.locked = { active, reason, at, by, until }; until = 0 là vĩnh viễn
     let stopLockWatch = null;
     let lockTimer = null;
@@ -4703,10 +4929,26 @@
                 <h3 style="font-size:19px; font-weight:900; margin-top:8px;">Tài khoản đã bị khóa</h3>
                 <p style="margin-top:10px;">Lý do: <strong>${escapeText(info.reason || "Vi phạm quy định")}</strong></p>
                 <p style="margin-top:6px;">Thời hạn: <strong>${lockUntilText(info.until)}</strong></p>
-                <p style="margin:8px 0 16px; font-size:13px; color:#cbd5e1;">Liên hệ Ban Quản Trị nếu bạn cho rằng đây là nhầm lẫn.</p>
+                <p style="margin:8px 0 16px; font-size:13px; color:#cbd5e1;">Liên hệ Ban Quản Trị để được giải quyết trong thời gian sớm nhất.</p>
+                <textarea data-appeal rows="3" maxlength="500" placeholder="Gửi lời giải thích cho Ban Quản Trị..." style="width:100%; box-sizing:border-box; border-radius:10px; padding:10px; margin-bottom:8px;"></textarea>
+                <button type="button" class="srl-celeb-btn" data-appeal-btn style="width:100%; margin-bottom:8px;">Gửi khiếu nại</button>
                 <button type="button" class="srl-celeb-btn" style="width:100%;">Đăng xuất</button>
             </div>`;
-        screen.querySelector("button").onclick = async () => {
+        const appealBtn = screen.querySelector("[data-appeal-btn]");
+        appealBtn.onclick = async () => {
+            const message = screen.querySelector("[data-appeal]").value.trim();
+            if (!message) return;
+            appealBtn.disabled = true;
+            try {
+                const user = firebase.auth().currentUser;
+                await firebase.firestore().collection("appeals").doc(user.uid).set({ message, email: user.email || "", at: serverMillis() });
+                appealBtn.textContent = "Đã gửi khiếu nại";
+            } catch (err) {
+                appealBtn.disabled = false;
+                alert(`Không gửi được: ${err.message}`);
+            }
+        };
+        screen.querySelector("button:not([data-appeal-btn])").onclick = async () => {
             await firebase.auth().signOut();
             location.reload();
         };
@@ -4771,12 +5013,20 @@
                         if (!confirm(`Mở khóa tài khoản ${nameOf(doc)}?`)) return;
                         try {
                             await setAccountLock(doc.ref, null);
+                            logAdmin("Mở khóa", doc.data().email || doc.id, "");
+                            firebase.firestore().collection("appeals").doc(doc.id).delete().catch(() => {});
                             await loadList();
                         } catch (err) {
                             alert(`Không mở khóa được: ${err.message}`);
                         }
                     };
                     list.appendChild(row);
+                    firebase.firestore().collection("appeals").doc(doc.id).get().then(a => {
+                        if (!a.exists) return;
+                        const note = document.createElement("div");
+                        note.textContent = `💬 Khiếu nại: ${a.data().message}`;
+                        row.firstElementChild.appendChild(note);
+                    }).catch(err => console.warn("[Membership] Không đọc được khiếu nại:", err));
                 });
             } catch (err) {
                 list.textContent = `Không tải được danh sách: ${err.message}`;
@@ -4799,6 +5049,7 @@
                 const until = choice === "custom" ? customUntil : (Number(choice) ? serverMillis() + Number(choice) * 3600000 : 0);
                 if (!confirm(`Khóa tài khoản ${nameOf(snap)} (${snap.data().email || snap.id}) ${lockUntilText(until)}?`)) return;
                 await setAccountLock(snap.ref, reason, until);
+                logAdmin("Khóa tài khoản", snap.data().email || snap.id, `${reason} (${lockUntilText(until)})`);
                 keyInput.value = "";
                 reasonInput.value = "";
                 await loadList();
@@ -4874,6 +5125,8 @@
             activitiesCount: Number(data.activitiesCount || 0),
             volunteerCount: Number(data.volunteerCount || 0),
             admin: ADMIN_UIDS.includes(uid) || ADMIN_EMAILS.includes(email),
+            partnerUntil: partnerUntilFrom(data.createdAt),
+            study: studyStats(data.activities),
             unlockedEvents,
             tetDays: Array.isArray(data.tetDays) ? data.tetDays : [],
             keptBadges: data.keptBadges || {},
@@ -4969,6 +5222,7 @@
             try {
                 const key = ADMIN_VIEW_KEYS[g];
                 await ref.set({ viewGroups: { [key]: next } }, { merge: true });
+                logAdmin(next ? "Mở nhóm" : "Khóa nhóm", data.email || ref.id, g);
                 data.viewGroups = { ...(data.viewGroups || {}), [key]: next };
                 render();
                 status.textContent = `${next ? "Đã mở" : "Đã khóa"} ${g}. Người dùng sẽ thấy ngay.`;
@@ -5059,6 +5313,7 @@
                     else delete revokedBadges[id];
                 });
                 await ref.update({ revokedBadges });
+                logAdmin(isRevoke ? "Thu hồi huy hiệu" : "Khôi phục huy hiệu", latest.email || ref.id, ids.join(", "));
                 data = { ...latest, revokedBadges };
                 changed = true;
                 const top = scroll.scrollTop;
@@ -5099,6 +5354,7 @@
                 }
                 if (!code) throw new Error("Không tạo được mã duy nhất, hãy thử lại.");
 
+                logAdmin("Tạo mã tặng riêng", ref.id, code);
                 await db.collection("rewardCodes").doc(code).set({
                     badgeId: item.id,
                     label: item.title,
@@ -5272,6 +5528,7 @@
                     id: a.id,
                     title: a.title,
                     desc: a.desc,
+                    progress: a.progress,
                     unlocked: a.unlocked,
                     pillHTML: `<span class="ach-pill ${a.cssClass}${a.fullImage ? " is-full-img" : ""}">${renderBadgeContent(a, a.badgeText)}</span>`
                 }))
@@ -5346,6 +5603,10 @@
                                 <div class="srl-mc-preview">${it.pillHTML}</div>
                                 <div class="srl-mc-title">${it.title}</div>
                                 <div class="srl-mc-desc">${it.desc}</div>
+                                ${!it.unlocked && it.progress ? `<div style="font-size:11px; margin:4px 0 6px;">
+                                    <div style="height:6px; border-radius:99px; background:rgba(148,163,184,0.35); overflow:hidden;"><i style="display:block; height:100%; width:${Math.round(it.progress.have * 100 / it.progress.need)}%; background:#2563eb;"></i></div>
+                                    ${it.progress.have}/${it.progress.need} • còn ${it.progress.need - it.progress.have}
+                                </div>` : ""}
                                 ${it.unlocked
                                     ? `<button type="button" class="srl-equip-btn ${isEquipped ? "active" : ""}" data-equip-id="${it.id}">${isEquipped ? "✓ Đang gắn" : "Gắn huy hiệu"}</button>`
                                     : beast?.canFuse
@@ -5383,6 +5644,7 @@
                         <div class="srl-mm-chip"><span>Chuỗi liên tiếp</span><strong>${stats.streak} ngày</strong></div>
                         <div class="srl-mm-chip"><span>ĐRL cao nhất</span><strong>${stats.max}đ</strong></div>
                         <div class="srl-mm-equipped"><span>Đang gắn</span>${equippedPillHTML}</div>
+                        <button type="button" class="srl-mm-admin-btn" id="srlShareBadgeBtn"><i class="fas fa-share-nodes"></i> Khoe huy hiệu</button>
                     </div>
                     <div class="srl-mm-tools">
                         <div class="srl-redeem-bar srl-mm-redeem">
@@ -5403,6 +5665,7 @@
                             <button type="button" class="srl-mm-admin-btn" data-admin-tab="codes"><i class="fas fa-crown"></i> Mã code</button>
                             <button type="button" class="srl-mm-admin-btn" data-admin-tab="revoke"><i class="fas fa-user-slash"></i> Thu hồi</button>
                             <button type="button" class="srl-mm-admin-btn" data-admin-tab="lock"><i class="fas fa-lock"></i> Khóa TK</button>
+                            <button type="button" class="srl-mm-admin-btn" data-admin-tab="log"><i class="fas fa-clock-rotate-left"></i> Lịch sử</button>
                         </div>` : ""}
                     </div>
                 </div>
@@ -5431,6 +5694,14 @@
                             <div data-lock-list style="margin-top:12px; font-size:12px;"></div>
                         </div>
                     </div>
+                    <div data-admin-panel="log" hidden>
+                        <div class="srl-admin-code-box">
+                            <div class="srl-admin-code-head" style="margin-bottom:10px;">
+                                <span class="srl-admin-code-title"><i class="fas fa-clock-rotate-left"></i> Lịch Sử Thao Tác (50 gần nhất)</span>
+                            </div>
+                            <div data-log-list style="font-size:12px;"></div>
+                        </div>
+                    </div>
                     <div data-admin-panel="codes" hidden>
                         <div class="srl-admin-code-box">
                             <div class="srl-admin-code-head">
@@ -5444,7 +5715,7 @@
                                             ${[TIER_GROUP, ...groupOrder].map(g => `<option value="group:${g}" data-label="Trọn bộ ${g}">📦 Trọn bộ ${g}</option>`).join("")}
                                         </optgroup>
                                         ${groupOrder.map(gName => {
-                                            const gItems = achievements.filter(a => a.group === gName);
+                                            const gItems = achievements.filter(a => a.group === gName && !a.temporary);
                                             if (!gItems.length) return "";
                                             return `<optgroup label="${gName}">
                                                 ${gItems.map(it => `<option value="${it.id}" data-label="${it.adminLabel || it.title}">${it.adminLabel || it.title}</option>`).join("")}
@@ -5462,6 +5733,13 @@
                                         <option value="0" selected>Không giới hạn</option>
                                     </select>
                                 </div>
+
+                                <select id="srlAdminExpiry" class="srl-admin-select" title="Hạn dùng mã" style="width:100%; box-sizing:border-box; margin-bottom:8px;">
+                                    <option value="0" selected>Mã không hết hạn</option>
+                                    <option value="1">Hết hạn sau 1 ngày</option>
+                                    <option value="7">Hết hạn sau 7 ngày</option>
+                                    <option value="30">Hết hạn sau 30 ngày</option>
+                                </select>
 
                                 <div class="srl-admin-code-row">
                                     <input
@@ -5649,6 +5927,7 @@
                     const badgeId = adminBadgeSelect.value;
                     const label = selectedOpt ? (selectedOpt.getAttribute("data-label") || selectedOpt.textContent) : badgeId;
                     const maxUses = Number(adminMaxUses ? adminMaxUses.value : 0);
+                    const expiryDays = Number(wrap.querySelector("#srlAdminExpiry")?.value || 0);
 
                     adminCreateBtn.disabled = true;
                     const oldHtml = adminCreateBtn.innerHTML;
@@ -5666,12 +5945,14 @@
                             badgeId,
                             label,
                             maxUses,
+                            ...(expiryDays ? { expiresAt: serverMillis() + expiryDays * 86400000 } : {}),
                             usedCount: 0,
                             active: true,
                             createdAt: firebase.firestore.FieldValue ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString(),
                             createdBy: firebase.auth()?.currentUser?.email || "admin"
                         });
 
+                        logAdmin("Tạo mã", newCode, label);
                         adminNewInput.value = generateRandomCode8();
                         chooseGiftMethod(`Đã tạo mã ${newCode}`,
                             () => sendCodeToUser(newCode, label),
@@ -5791,9 +6072,11 @@
                 b.onclick = () => {
                     SRL_UI.admin = SRL_UI.admin === b.dataset.adminTab ? null : b.dataset.adminTab;
                     applyAdmin();
+                    if (SRL_UI.admin === "log") loadAdminLogs(drawer.querySelector('[data-admin-panel="log"]'));
                 };
             });
             applyAdmin();
+            if (SRL_UI.admin === "log") loadAdminLogs(drawer.querySelector('[data-admin-panel="log"]'));
         }
 
         const closeModal = () => {
@@ -5802,6 +6085,7 @@
             SRL_UI.admin = null;
             wrap.remove();
         };
+        wrap.querySelector("#srlShareBadgeBtn").onclick = () => shareBadgeCard(state);
         wrap.querySelector("#srlMemCloseBtn").onclick = closeModal;
         wrap.onclick = (e) => { if (e.target === wrap) closeModal(); };
     }
@@ -6088,7 +6372,17 @@
         if (!user || typeof firebase === "undefined" || !firebase.firestore) return;
 
         let last = null;
+        let lastActivities = null;
+        let studyTimer = null;
         stopWatching = firebase.firestore().collection("users").doc(user.uid).onSnapshot(async (snap) => {
+            if (snap.exists) {
+                const sig = activitySignature(snap.data());
+                if (lastActivities !== null && sig !== lastActivities) {
+                    clearTimeout(studyTimer);
+                    studyTimer = setTimeout(() => syncMembership(user), 4000);
+                }
+                lastActivities = sig;
+            }
             // Bỏ qua thay đổi do chính máy này đang ghi
             if (!snap.exists || snap.metadata?.hasPendingWrites) return;
             const signature = badgeSignature(snap.data());
