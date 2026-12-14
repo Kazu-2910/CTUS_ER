@@ -4675,6 +4675,142 @@
         return userRef.collection("notifications").add({ ...notice, read: false, createdAt: Date.now() });
     }
 
+    // 9D. KHÓA TÀI KHOẢN VI PHẠM: users/{uid}.locked = { active, reason, at, by, until }; until = 0 là vĩnh viễn
+    let stopLockWatch = null;
+    let lockTimer = null;
+
+    const serverMillis = () => getVNNow().getTime() - 7 * 3600000;
+    const isLockActive = info => Boolean(info?.active) && (!info.until || serverMillis() < info.until);
+    const lockUntilText = until => until
+        ? `đến ${new Date(until).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}`
+        : "vĩnh viễn";
+
+    const isAdminAccount = (uid, email) => ADMIN_UIDS.includes(uid) || ADMIN_EMAILS.includes(String(email || "").toLowerCase());
+
+    function showLockScreen(info) {
+        injectStyles();
+        let screen = document.getElementById("srl-lock-screen");
+        if (!screen) {
+            screen = document.createElement("div");
+            screen.id = "srl-lock-screen";
+            screen.className = "srl-celeb-overlay";
+            screen.style.cssText = "z-index:2147483647; background:#0f172a;";
+            document.body.appendChild(screen);
+        }
+        screen.innerHTML = `
+            <div class="srl-celeb-card">
+                <div style="font-size:46px;">🔒</div>
+                <h3 style="font-size:19px; font-weight:900; margin-top:8px;">Tài khoản đã bị khóa</h3>
+                <p style="margin-top:10px;">Lý do: <strong>${escapeText(info.reason || "Vi phạm quy định")}</strong></p>
+                <p style="margin-top:6px;">Thời hạn: <strong>${lockUntilText(info.until)}</strong></p>
+                <p style="margin:8px 0 16px; font-size:13px; color:#cbd5e1;">Liên hệ Ban Quản Trị nếu bạn cho rằng đây là nhầm lẫn.</p>
+                <button type="button" class="srl-celeb-btn" style="width:100%;">Đăng xuất</button>
+            </div>`;
+        screen.querySelector("button").onclick = async () => {
+            await firebase.auth().signOut();
+            location.reload();
+        };
+    }
+
+    // Theo dõi realtime: đang dùng mà bị khóa thì chặn ngay, được mở khóa thì gỡ màn chặn
+    function watchAccountLock(user) {
+        if (stopLockWatch) { stopLockWatch(); stopLockWatch = null; }
+        clearInterval(lockTimer);
+        document.getElementById("srl-lock-screen")?.remove();
+        if (!user || isAdminAccount(user.uid, user.email) || !firebase.firestore) return;
+        stopLockWatch = firebase.firestore().collection("users").doc(user.uid).onSnapshot(snap => {
+            const info = snap.data()?.locked;
+            clearInterval(lockTimer);
+            const apply = () => {
+                if (isLockActive(info)) {
+                    if (!document.getElementById("srl-lock-screen")) showLockScreen(info);
+                } else {
+                    document.getElementById("srl-lock-screen")?.remove();
+                    clearInterval(lockTimer);
+                }
+            };
+            document.getElementById("srl-lock-screen")?.remove();
+            // Khóa có thời hạn thì tự mở khi đến giờ
+            if (info?.active && info.until) lockTimer = setInterval(apply, 15000);
+            apply();
+        }, err => console.warn("[Membership] Không kiểm tra được trạng thái khóa:", err));
+    }
+
+    async function setAccountLock(ref, reason, until = 0) {
+        await ref.set({
+            locked: reason === null
+                ? firebase.firestore.FieldValue.delete()
+                : { active: true, reason, at: Date.now(), by: firebase.auth().currentUser.email || "", until }
+        }, { merge: true });
+    }
+
+    // Ngăn "Khóa TK" trong bảng Admin: khóa theo email / MSSV / UID và danh sách đang bị khóa
+    function setupLockPanel(panel) {
+        if (!panel) return;
+        const keyInput = panel.querySelector("[data-lock-key]");
+        const reasonInput = panel.querySelector("[data-lock-reason]");
+        const lockBtn = panel.querySelector("[data-lock-btn]");
+        const durationSelect = panel.querySelector("[data-lock-duration]");
+        const untilInput = panel.querySelector("[data-lock-until]");
+        durationSelect.onchange = () => { untilInput.hidden = durationSelect.value !== "custom"; };
+        const list = panel.querySelector("[data-lock-list]");
+        const nameOf = snap => snap.data().fullName || snap.data().displayName || snap.data().email || snap.id;
+
+        const loadList = async () => {
+            list.textContent = "Đang tải...";
+            try {
+                const res = await firebase.firestore().collection("users").where("locked.active", "==", true).get();
+                const docs = res.docs.filter(doc => isLockActive(doc.data().locked));
+                list.innerHTML = docs.length ? "" : "Chưa có tài khoản nào bị khóa.";
+                docs.forEach(doc => {
+                    const row = document.createElement("div");
+                    row.style.cssText = "display:flex; gap:8px; align-items:center; justify-content:space-between; padding:8px 0; border-top:1px solid rgba(148,163,184,0.35);";
+                    row.innerHTML = `<div style="min-width:0; overflow-wrap:anywhere;"><strong>${escapeText(nameOf(doc))}</strong><br>${escapeText(doc.data().email)}<br>Lý do: ${escapeText(doc.data().locked.reason)}<br>Thời hạn: ${lockUntilText(doc.data().locked.until)}</div>
+                        <button type="button" class="srl-mm-admin-btn" style="flex-shrink:0;">Mở khóa</button>`;
+                    row.querySelector("button").onclick = async () => {
+                        if (!confirm(`Mở khóa tài khoản ${nameOf(doc)}?`)) return;
+                        try {
+                            await setAccountLock(doc.ref, null);
+                            await loadList();
+                        } catch (err) {
+                            alert(`Không mở khóa được: ${err.message}`);
+                        }
+                    };
+                    list.appendChild(row);
+                });
+            } catch (err) {
+                list.textContent = `Không tải được danh sách: ${err.message}`;
+            }
+        };
+
+        lockBtn.onclick = async () => {
+            const keyword = keyInput.value.trim();
+            const reason = reasonInput.value.trim();
+            if (!keyword || !reason) { alert("Nhập tài khoản và lý do khóa."); return; }
+            const choice = durationSelect.value;
+            // datetime-local không kèm múi giờ nên gắn giờ Việt Nam
+            const customUntil = choice === "custom" ? Date.parse(untilInput.value + "+07:00") : 0;
+            if (choice === "custom" && !(customUntil > serverMillis())) { alert("Chọn thời điểm mở khóa ở tương lai."); return; }
+            lockBtn.disabled = true;
+            try {
+                const snap = await findUserDoc(keyword);
+                if (!snap || !snap.exists) { alert("Không tìm thấy tài khoản này."); return; }
+                if (snap.data().isAdmin || isAdminAccount(snap.id, snap.data().email)) { alert("Không thể khóa tài khoản Admin."); return; }
+                const until = choice === "custom" ? customUntil : (Number(choice) ? serverMillis() + Number(choice) * 3600000 : 0);
+                if (!confirm(`Khóa tài khoản ${nameOf(snap)} (${snap.data().email || snap.id}) ${lockUntilText(until)}?`)) return;
+                await setAccountLock(snap.ref, reason, until);
+                keyInput.value = "";
+                reasonInput.value = "";
+                await loadList();
+            } catch (err) {
+                alert(`Không khóa được: ${err.message}`);
+            } finally {
+                lockBtn.disabled = false;
+            }
+        };
+        loadList();
+    }
+
     // 9C. ADMIN THU HỒI / KHÔI PHỤC HUY HIỆU
     async function findUserDoc(keyword) {
         const users = firebase.firestore().collection("users");
@@ -5266,6 +5402,7 @@
                         <div class="srl-mm-admin-tabs">
                             <button type="button" class="srl-mm-admin-btn" data-admin-tab="codes"><i class="fas fa-crown"></i> Mã code</button>
                             <button type="button" class="srl-mm-admin-btn" data-admin-tab="revoke"><i class="fas fa-user-slash"></i> Thu hồi</button>
+                            <button type="button" class="srl-mm-admin-btn" data-admin-tab="lock"><i class="fas fa-lock"></i> Khóa TK</button>
                         </div>` : ""}
                     </div>
                 </div>
@@ -5273,6 +5410,27 @@
                 ${stats.admin ? `
                 <!-- NGĂN KÉO ADMIN -->
                 <div class="srl-mm-drawer" id="srlAdminDrawer" hidden>
+                    <div data-admin-panel="lock" hidden>
+                        <div class="srl-admin-code-box">
+                            <div class="srl-admin-code-head" style="margin-bottom:10px;">
+                                <span class="srl-admin-code-title"><i class="fas fa-lock"></i> Khóa Tài Khoản Vi Phạm (Admin)</span>
+                            </div>
+                            <input type="text" class="srl-admin-select" data-lock-key placeholder="Email, MSSV hoặc UID" autocomplete="off" style="width:100%; box-sizing:border-box; margin-bottom:8px;">
+                            <input type="text" class="srl-admin-select" data-lock-reason placeholder="Lý do khóa (người dùng sẽ thấy)" maxlength="200" autocomplete="off" style="width:100%; box-sizing:border-box; margin-bottom:8px;">
+                            <select class="srl-admin-select" data-lock-duration style="width:100%; box-sizing:border-box; margin-bottom:8px;">
+                                <option value="1">Khóa 1 giờ</option>
+                                <option value="24" selected>Khóa 1 ngày</option>
+                                <option value="72">Khóa 3 ngày</option>
+                                <option value="168">Khóa 7 ngày</option>
+                                <option value="720">Khóa 30 ngày</option>
+                                <option value="custom">Chọn ngày giờ mở khóa...</option>
+                                <option value="0">Khóa vĩnh viễn</option>
+                            </select>
+                            <input type="datetime-local" class="srl-admin-select" data-lock-until hidden style="width:100%; box-sizing:border-box; margin-bottom:8px;">
+                            <button type="button" class="srl-admin-create-btn" data-lock-btn style="width:100%;"><i class="fas fa-lock"></i> Khóa tài khoản</button>
+                            <div data-lock-list style="margin-top:12px; font-size:12px;"></div>
+                        </div>
+                    </div>
                     <div data-admin-panel="codes" hidden>
                         <div class="srl-admin-code-box">
                             <div class="srl-admin-code-head">
@@ -5620,6 +5778,7 @@
         // ===== NGĂN KÉO ADMIN (Mã code / Thu hồi) =====
         const drawer = wrap.querySelector("#srlAdminDrawer");
         if (drawer) {
+            setupLockPanel(drawer.querySelector('[data-admin-panel="lock"]'));
             const tabBtns = wrap.querySelectorAll("[data-admin-tab]");
             const applyAdmin = () => {
                 tabBtns.forEach(b => b.classList.toggle("active", b.dataset.adminTab === SRL_UI.admin));
@@ -6021,6 +6180,7 @@
         capturePendingRedeem();
         if (typeof firebase !== "undefined" && firebase.auth) {
             firebase.auth().onAuthStateChanged((user) => {
+                watchAccountLock(user);
                 if (user) syncMembership(user).then(() => { watchUserBadges(user); promptPendingRedeem(user); });
                 else { watchUserBadges(null); promptPendingRedeem(null); }
             });
