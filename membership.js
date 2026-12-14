@@ -4859,7 +4859,7 @@
         }
     }
 
-    // ===== 9H. ẢNH KHOE HUY HIỆU =====
+    // ===== 9H. LƯU ẢNH (dùng cho mã QR) =====
     function downloadImage(canvas, fileName) {
         canvas.toBlob(blob => {
             // Trang chính có sẵn hàm lưu / chia sẻ chạy được cả trong app
@@ -4872,33 +4872,6 @@
             a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         }, "image/png");
-    }
-
-    function shareBadgeCard(state) {
-        const canvas = document.createElement("canvas");
-        canvas.width = 800; canvas.height = 800;
-        const ctx = canvas.getContext("2d");
-        const bg = ctx.createLinearGradient(0, 0, 800, 800);
-        bg.addColorStop(0, "#1e293b"); bg.addColorStop(1, "#0f172a");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, 800, 800);
-        ctx.textAlign = "center";
-        const text = (value, y, font, color) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(String(value), 400, y, 720); };
-        const user = firebase.auth().currentUser;
-        const name = document.getElementById("sidebar-name")?.textContent || user?.displayName || "Sinh viên";
-        text("SỔ RÈN LUYỆN", 100, "bold 34px sans-serif", "#fbbf24");
-        text(name, 190, "bold 46px sans-serif", "#ffffff");
-        ctx.fillStyle = "#f59e0b";
-        ctx.fillRect(100, 260, 600, 150);
-        text(state.equipped.label, 355, "bold 54px sans-serif", "#111827");
-        text(`Hạng: ${state.currentTier.name}`, 500, "32px sans-serif", "#e2e8f0");
-        text(`${state.achievements.filter(a => a.unlocked).length} huy hiệu`, 570, "bold 44px sans-serif", "#ffffff");
-        text(`Chuỗi ${state.stats.streak} ngày liên tiếp`, 640, "32px sans-serif", "#e2e8f0");
-        text("kazu-2910.github.io/CTUS_ER", 740, "24px sans-serif", "#94a3b8");
-        openGiftDialog(`<img src="${canvas.toDataURL("image/png")}" alt="Ảnh huy hiệu" style="width:100%; border-radius:14px;">`, [
-            { text: "Lưu / chia sẻ ảnh", onClick: () => downloadImage(canvas, "huy_hieu.png") },
-            { text: "Đóng", onClick: (_, close) => close() }
-        ]);
     }
 
     // 9D. KHÓA TÀI KHOẢN VI PHẠM: users/{uid}.locked = { active, reason, at, by, until }; until = 0 là vĩnh viễn
@@ -4930,25 +4903,9 @@
                 <p style="margin-top:10px;">Lý do: <strong>${escapeText(info.reason || "Vi phạm quy định")}</strong></p>
                 <p style="margin-top:6px;">Thời hạn: <strong>${lockUntilText(info.until)}</strong></p>
                 <p style="margin:8px 0 16px; font-size:13px; color:#cbd5e1;">Liên hệ Ban Quản Trị để được giải quyết trong thời gian sớm nhất.</p>
-                <textarea data-appeal rows="3" maxlength="500" placeholder="Gửi lời giải thích cho Ban Quản Trị..." style="width:100%; box-sizing:border-box; border-radius:10px; padding:10px; margin-bottom:8px;"></textarea>
-                <button type="button" class="srl-celeb-btn" data-appeal-btn style="width:100%; margin-bottom:8px;">Gửi khiếu nại</button>
                 <button type="button" class="srl-celeb-btn" style="width:100%;">Đăng xuất</button>
             </div>`;
-        const appealBtn = screen.querySelector("[data-appeal-btn]");
-        appealBtn.onclick = async () => {
-            const message = screen.querySelector("[data-appeal]").value.trim();
-            if (!message) return;
-            appealBtn.disabled = true;
-            try {
-                const user = firebase.auth().currentUser;
-                await firebase.firestore().collection("appeals").doc(user.uid).set({ message, email: user.email || "", at: serverMillis() });
-                appealBtn.textContent = "Đã gửi khiếu nại";
-            } catch (err) {
-                appealBtn.disabled = false;
-                alert(`Không gửi được: ${err.message}`);
-            }
-        };
-        screen.querySelector("button:not([data-appeal-btn])").onclick = async () => {
+        screen.querySelector("button").onclick = async () => {
             await firebase.auth().signOut();
             location.reload();
         };
@@ -5014,19 +4971,12 @@
                         try {
                             await setAccountLock(doc.ref, null);
                             logAdmin("Mở khóa", doc.data().email || doc.id, "");
-                            firebase.firestore().collection("appeals").doc(doc.id).delete().catch(() => {});
                             await loadList();
                         } catch (err) {
                             alert(`Không mở khóa được: ${err.message}`);
                         }
                     };
                     list.appendChild(row);
-                    firebase.firestore().collection("appeals").doc(doc.id).get().then(a => {
-                        if (!a.exists) return;
-                        const note = document.createElement("div");
-                        note.textContent = `💬 Khiếu nại: ${a.data().message}`;
-                        row.firstElementChild.appendChild(note);
-                    }).catch(err => console.warn("[Membership] Không đọc được khiếu nại:", err));
                 });
             } catch (err) {
                 list.textContent = `Không tải được danh sách: ${err.message}`;
@@ -5644,7 +5594,6 @@
                         <div class="srl-mm-chip"><span>Chuỗi liên tiếp</span><strong>${stats.streak} ngày</strong></div>
                         <div class="srl-mm-chip"><span>ĐRL cao nhất</span><strong>${stats.max}đ</strong></div>
                         <div class="srl-mm-equipped"><span>Đang gắn</span>${equippedPillHTML}</div>
-                        <button type="button" class="srl-mm-admin-btn" id="srlShareBadgeBtn"><i class="fas fa-share-nodes"></i> Khoe huy hiệu</button>
                     </div>
                     <div class="srl-mm-tools">
                         <div class="srl-redeem-bar srl-mm-redeem">
@@ -6085,7 +6034,6 @@
             SRL_UI.admin = null;
             wrap.remove();
         };
-        wrap.querySelector("#srlShareBadgeBtn").onclick = () => shareBadgeCard(state);
         wrap.querySelector("#srlMemCloseBtn").onclick = closeModal;
         wrap.onclick = (e) => { if (e.target === wrap) closeModal(); };
     }
