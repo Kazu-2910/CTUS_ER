@@ -598,7 +598,8 @@
         "Nhóm Thần Thú": "than_thu",
         "Nhóm Thần Thú Động": "than_thu_dong",
         "Nhóm Đặc Biệt": "dac_biet",
-        "Nhóm Honkai Star Rail": "honkai_star_rail"
+        "Nhóm Honkai Star Rail": "honkai_star_rail",
+        "Nhóm Có Thời Hạn": "co_thoi_han"
     };
     const DEFAULT_LOCKED_GROUPS = ["Nhóm Thần Thú", "Nhóm Thần Thú Động", "Nhóm Đặc Biệt", "Nhóm Honkai Star Rail"];
 
@@ -615,7 +616,8 @@
         "Nhóm Thần Thú",
         "Nhóm Thần Thú Động",
         "Nhóm Đặc Biệt",
-        "Nhóm Honkai Star Rail"
+        "Nhóm Honkai Star Rail",
+        "Nhóm Có Thời Hạn"
     ];
     const groupRank = (name) => {
         if (name === TIER_GROUP) return -1;
@@ -639,7 +641,7 @@
         if (!id.startsWith("group:")) return null;
         const group = id.slice("group:".length);
         if (group === TIER_GROUP) return TIERS.filter(t => !t.giftOnly).map(t => t.id);
-        return achievements.filter(a => a.group === group && !a.giftOnly && !BUNDLE_EXCLUDED.includes(a.id)).map(a => a.id);
+        return achievements.filter(a => a.group === group && a.id !== "partner" && !a.giftOnly && !BUNDLE_EXCLUDED.includes(a.id)).map(a => a.id);
     }
 
     // 2d. BẢNG ĐỘ HIẾM: số huy hiệu cần sở hữu để nhận từng bậc (các bậc LIMITED tính riêng, xem LIMITED_LEVELS)
@@ -679,6 +681,37 @@
     function partnerDesc(until) {
         const base = "Quà chào mừng tài khoản mới, giữ trong 1 tháng.";
         return until > serverMillis() ? `${base} Còn ${Math.ceil((until - serverMillis()) / 86400000)} ngày.` : base;
+    }
+
+    // NHÓM CÓ THỜI HẠN: [mã, tên, số ngày]. Hạn tính từ lúc nhập mã, lưu ở users/{uid}.limitedUntil.<id>
+    const LIMITED_TIME_GROUP = "Nhóm Có Thời Hạn";
+    const LIMITED_TIME_BADGES = [
+        ["curator", "Curator", 14],
+        ["host", "Host", 5],
+        ["speaker", "Speaker", 7],
+        ["judge", "Judge", 7],
+        ["advisor", "Advisor", 21],
+        ["co_host", "Co-Host", 3],
+        ["donation", "Donation", 7],
+        ["donate", "Donate", 5],
+        ["patron", "Patron", 30],
+        ["affiliate", "Affiliate", 14],
+        ["media", "Media", 10],
+        ["organizer", "Organizer", 10],
+        ["alumni", "Alumni", 30],
+        ["mentor", "Mentor", 21],
+        ["contributor", "Contributor", 14],
+        ["creator", "Creator", 14],
+        ["sponsor", "Sponsor", 30],
+        ["ambassador", "Ambassador", 30],
+        ["verified", "Verified", 30],
+        ["influencer", "Influencer", 14],
+        ["delegate", "Delegate", 7],
+        ["pioneer", "Pioneer", 30]
+    ].map(([key, title, days]) => ({ id: `limited_${key}`, title, days }));
+    function limitedUpdates(ids) {
+        const until = LIMITED_TIME_BADGES.filter(b => ids.includes(b.id)).map(b => [b.id, serverMillis() + b.days * 86400000]);
+        return until.length ? { limitedUntil: Object.fromEntries(until) } : {};
     }
 
     // 3. TỔNG HỢP TẤT CẢ CÁC NHÓM HUY HIỆU
@@ -1042,11 +1075,29 @@
         const beastGroup = BEAST_DEFS.map(d => buildBeast(d, false));
         const beastAnimGroup = BEAST_DEFS.map(d => buildBeast(d, true));
 
+        // --- NHÓM CÓ THỜI HẠN (temporary: không tính vào độ hiếm / Bedrock) ---
+        const limitedGroup = LIMITED_TIME_BADGES.map(b => {
+            const until = Number(s.limitedUntil?.[b.id] || 0);
+            const left = until - serverMillis();
+            return {
+                id: b.id,
+                group: LIMITED_TIME_GROUP,
+                title: b.title,
+                badgeText: b.title,
+                img: `${b.id}.webp`,
+                fullImage: true,
+                cssClass: "ach-timed",
+                temporary: true,
+                desc: `Có thời hạn ${b.days} ngày kể từ khi nhận.${left > 0 ? ` Còn ${Math.ceil(left / 86400000)} ngày.` : ""}`,
+                unlocked: !revoked[b.id] && (isAdmin || left > 0)
+            };
+        });
+
         // --- B. NHÓM QUẢN TRỊ (9 huy hiệu) ---
         const staffGroup = [
             {
                 id: "partner",
-                group: "Nhóm Quản Trị",
+                group: LIMITED_TIME_GROUP,
                 title: "PARTNER",
                 badgeText: "PARTNER",
                 img: PARTNER_IMG,
@@ -1987,6 +2038,7 @@
             ...beastAnimGroup,
             ...specialGroup,
             ...hsrGroup,
+            ...limitedGroup,
             ...staffGroup,
             ...titleGroup,
             ...rarityGroup,
@@ -2518,6 +2570,10 @@
             .sidebar-profile .ach-dimension.ach-honkai-logo.ach-hsr .srl-full-logo-img { height: 46px !important; margin: -11px auto !important; }
 
             .srl-mc-preview .ach-dimension.ach-honkai-logo.ach-genshin .srl-full-logo-img { height: 52px !important; margin: -12px auto !important; }
+
+            /* Nhóm Có Thời Hạn: cùng cỡ với huy hiệu PARTNER */
+            .ach-pill.ach-timed { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; overflow: visible !important; }
+            .ach-pill.ach-timed img { height: 34px !important; width: auto !important; max-width: 100% !important; margin: 0 auto !important; display: block; }
 
             /* Thứ Nguyên Vệ Thần: logo 2 dòng (tỉ lệ ~2.2:1) nên cao hơn logo 1 dòng để chữ còn đọc được */
             .ach-dimension.ach-tnvt .srl-full-logo-img {
@@ -3421,8 +3477,8 @@
                 .srl-mm-stats .srl-mm-equipped { grid-column: 1 / -1; }
                 .srl-mm-stats .srl-mm-chip { display: flex; justify-content: space-between; align-items: center; gap: 6px; box-sizing: border-box; white-space: nowrap; }
                 .srl-mm-tools { gap: 8px; }
-                .srl-mm-admin-tabs { width: 100%; }
-                .srl-mm-admin-btn { flex: 1; }
+                .srl-mm-admin-tabs { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                .srl-mm-admin-btn { flex: 1; min-width: 0; }
                 .srl-mm-drawer { padding: 10px 14px; max-height: 44vh; }
                 .srl-mm-body { flex-direction: column; }
                 .srl-mm-nav {
@@ -3444,7 +3500,7 @@
 
             /* Điện thoại: cả bảng cuộn chung 1 khối, chỉ ghim tiêu đề và thanh Nhóm */
             @media (max-width: 760px) {
-                .srl-mem-modal.srl-mm { display: block !important; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+                .srl-mem-modal.srl-mm { display: block !important; overflow-x: hidden !important; overflow-x: clip !important; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
                 .srl-mm-head { position: sticky; top: 0; z-index: 30; background: inherit; height: 56px; box-sizing: border-box; padding: 8px 14px; align-items: center; }
                 .srl-mm-head h3 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
                 .srl-mm-head > div { min-width: 0; }
@@ -3457,6 +3513,7 @@
                 .srl-mc { padding: 8px; gap: 6px; }
                 .srl-mc:hover { transform: none; }
                 .srl-mc-preview { min-height: 56px; padding: 10px 2px; }
+                .srl-mc-preview .ach-dimension.ach-honkai-logo.ach-hsr .srl-full-logo-img { height: 84px !important; margin: -24px auto !important; }
                 #srlRevokeUserInput { flex: 1 1 0 !important; width: 0 !important; }
                 #srlViewUserBtn { flex: 0 0 auto !important; width: auto !important; }
             }
@@ -3936,6 +3993,7 @@
                     localStorage.setItem(storageKey, JSON.stringify(seen));
                 } catch (_) {}
 
+                Object.assign(updates, limitedUpdates(bundleIds || [matched.badgeId]));
                 tx.set(userRef, updates, { merge: true });
                 if (codeSnap.exists) {
                     tx.update(codeRef, { usedCount: firebase.firestore.FieldValue.increment(1) });
@@ -4156,6 +4214,25 @@
     }
 
     // 9. ĐỒNG BỘ VỚI FIRESTORE & HIỂN THỊ DUY NHẤT 1 HUY HIỆU ĐANG GẮN
+    // QUÀ ĐẦU THÁNG: lần đầu vào web trong tháng, tặng ngẫu nhiên 1 huy hiệu Nhóm Có Thời Hạn (PARTNER không nằm trong danh sách này).
+    // users/{uid}.monthlyGift = { month: "YYYY-MM", id, at }. Transaction để 2 thiết bị mở cùng lúc chỉ nhận 1 lần.
+    async function grantMonthlyBadge(db, userRef, month) {
+        return db.runTransaction(async tx => {
+            const snap = await tx.get(userRef);
+            const data = snap.exists ? snap.data() : {};
+            if (data.monthlyGift?.month >= month) return null;
+            // Ưu tiên huy hiệu chưa bị thu hồi và đang không sở hữu
+            const allowed = LIMITED_TIME_BADGES.filter(b => !data.revokedBadges?.[b.id]);
+            const idle = allowed.filter(b => !(Number(data.limitedUntil?.[b.id] || 0) > serverMillis()));
+            const pool = idle.length ? idle : allowed;
+            if (!pool.length) return null;
+            const badge = pool[Math.floor(Math.random() * pool.length)];
+            const changes = { monthlyGift: { month, id: badge.id, at: serverMillis() }, ...limitedUpdates([badge.id]) };
+            tx.set(userRef, changes, { merge: true });
+            return { badge, changes };
+        });
+    }
+
     async function syncMembership(user) {
         if (!user || typeof firebase === "undefined" || !firebase.firestore) return;
         injectStyles();
@@ -4169,6 +4246,27 @@
             const yesterday = addDaysToDateStr(today, -1);
             const snap = await userRef.get();
             const data = snap.exists ? snap.data() : {};
+
+            // Chỉ tặng khi có giờ máy chủ, tránh chỉnh đồng hồ máy để nhận thêm
+            const month = today.slice(0, 7);
+            if (hasServerTime() && !(data.monthlyGift?.month >= month)) {
+                try {
+                    const gift = await grantMonthlyBadge(db, userRef, month);
+                    if (gift) {
+                        data.limitedUntil = { ...(data.limitedUntil || {}), ...gift.changes.limitedUntil };
+                        data.monthlyGift = gift.changes.monthlyGift;
+                        userRef.collection("notifications").doc(`monthly_${month}`).set({
+                            type: "restore",
+                            title: "🎁 Quà đầu tháng",
+                            body: `Bạn nhận được huy hiệu ${gift.badge.title}, dùng trong ${gift.badge.days} ngày.`,
+                            read: false,
+                            createdAt: Date.now()
+                        }).catch(err => console.warn("[Membership] Không gửi được thông báo quà tháng:", err));
+                    }
+                } catch (err) {
+                    console.warn("[Membership] Không tặng được quà tháng:", err);
+                }
+            }
 
             const createdAt = data.createdAt || user.metadata?.creationTime || new Date().toISOString();
             let activeDays = Number(data.activeDays || 0);
@@ -4229,6 +4327,7 @@
                 tetPicks: data.tetPicks || {},
                 tetLimitedPicks: data.tetLimitedPicks || {},
                 revokedBadges: data.revokedBadges || {},
+                limitedUntil: data.limitedUntil || {},
                 viewGroups: data.viewGroups || {},
                 usedRewardCodes: Array.isArray(data.usedRewardCodes) ? data.usedRewardCodes : []
             };
@@ -5158,7 +5257,8 @@
             unlockedEvents,
             tetDays: Array.isArray(data.tetDays) ? data.tetDays : [],
             keptBadges: data.keptBadges || {},
-            revokedBadges: data.revokedBadges || {}
+            revokedBadges: data.revokedBadges || {},
+            limitedUntil: data.limitedUntil || {}
         };
         const achievements = evaluateAchievements(stats);
         stats.hasAllBadges = stats.admin || hasAllRequiredBadges(achievements, stats);
@@ -5520,6 +5620,7 @@
         "Nhóm Thần Thú Động":       { icon: "🔥" },
         "Nhóm Đặc Biệt":            { icon: "💫" },
         "Nhóm Honkai Star Rail":    { icon: "🚂" },
+        "Nhóm Có Thời Hạn":         { icon: "⌛" },
         "Nhóm Quản Trị":            { icon: "🛡️" },
         "Nhóm Danh Hiệu":           { icon: "👑" },
         "Nhóm Độ Hiếm":             { icon: "💎" },
@@ -5743,7 +5844,7 @@
                                             ${[TIER_GROUP, ...groupOrder].map(g => `<option value="group:${g}" data-label="Trọn bộ ${g}">📦 Trọn bộ ${g}</option>`).join("")}
                                         </optgroup>
                                         ${groupOrder.map(gName => {
-                                            const gItems = achievements.filter(a => a.group === gName && !a.temporary);
+                                            const gItems = achievements.filter(a => a.group === gName && (!a.temporary || (a.group === LIMITED_TIME_GROUP && a.id !== "partner")));
                                             if (!gItems.length) return "";
                                             return `<optgroup label="${gName}">
                                                 ${gItems.map(it => `<option value="${it.id}" data-label="${it.adminLabel || it.title}">${it.adminLabel || it.title}</option>`).join("")}
@@ -6053,6 +6154,10 @@
             filterBtns.forEach(b => b.classList.toggle("active", b.dataset.filter === SRL_UI.filter));
         };
 
+        const centerNav = btn => {
+            const a = btn.getBoundingClientRect(), n = navEl.getBoundingClientRect();
+            navEl.scrollLeft += a.left - n.left - (n.width - a.width) / 2;
+        };
         navBtns.forEach(b => {
             b.onclick = () => {
                 activeIdx = Number(b.dataset.nav);
@@ -6062,7 +6167,7 @@
                 applyView();
                 scrollEl.scrollTop = 0;
                 scrollToListTop(wrap);
-                if (b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" });
+                centerNav(b);
             };
         });
         filterBtns.forEach(b => {
@@ -6081,7 +6186,7 @@
         if (!old) {
             // Lần mở đầu: cuộn thanh Nhóm tới mục đang chọn
             const activeNav = wrap.querySelector(".srl-nav-item.active");
-            if (activeNav && activeNav.scrollIntoView) activeNav.scrollIntoView({ block: "nearest", inline: "center" });
+            if (activeNav) centerNav(activeNav);
         }
 
         // ===== NGĂN KÉO ADMIN (Mã code / Thu hồi) =====
@@ -6391,7 +6496,7 @@
 
     function badgeSignature(data) {
         const keys = obj => Object.keys(obj || {}).filter(k => obj[k]).sort();
-        return JSON.stringify([keys(data.revokedBadges), keys(data.unlockedEvents), (data.usedRewardCodes || []).length, Object.entries(data.viewGroups || {}).sort()]);
+        return JSON.stringify([keys(data.revokedBadges), keys(data.unlockedEvents), (data.usedRewardCodes || []).length, data.limitedUntil || {}, Object.entries(data.viewGroups || {}).sort()]);
     }
 
     function watchUserBadges(user) {
